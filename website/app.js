@@ -1,0 +1,1101 @@
+// ============================================================
+// PHARMA VAULT — MISSION CONTROL APP.JS v2.0
+// ============================================================
+
+const API_BASE = window.WAREHOUSE_API_BASE || 'http://127.0.0.1:1880';
+const API_KEY = window.WAREHOUSE_API_KEY || '';
+const REFRESH_INTERVAL = 3000;
+const MAX_CHART_POINTS = 20;
+
+let isConnected = false;
+let lastData = null;
+let refreshController = null;
+
+// Chart.js Instances
+let envChart = null;
+let inventoryChart = null;
+const chartHistory = {
+    labels: [],
+    temp: [],
+    hum: [],
+    shelf1: [],
+    shelf2: []
+};
+
+// ============================================================
+// DATA FETCHING & API ACTION POSTING
+// ============================================================
+async function fetchDashboard() {
+    if (refreshController) refreshController.abort();
+    refreshController = new AbortController();
+    try {
+        const res = await fetch(`${API_BASE}/api/dashboard`, {
+            headers: API_KEY ? { 'x-api-key': API_KEY } : {},
+            signal: refreshController.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        isConnected = true;
+        lastData = data;
+        updateUI(data);
+        updateConnectionStatus(true);
+    } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('Fetch error:', err);
+        isConnected = false;
+        updateConnectionStatus(false);
+        document.body.classList.add('data-stale');
+    } finally {
+        refreshController = null;
+    }
+}
+
+async function postAction(payload) {
+    try {
+        const res = await fetch(`${API_BASE}/api/action`, {
+            method: 'POST',
+            headers: Object.assign({
+                'Content-Type': 'application/json'
+            }, API_KEY ? { 'x-api-key': API_KEY } : {}),
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast(result.message || 'Action executed successfully!', 'success');
+            fetchDashboard(); // Immediate refresh
+        } else {
+            showToast(result.error || 'Action failed.', 'danger');
+        }
+    } catch (err) {
+        console.error('Action error:', err);
+        showToast('Failed to reach Node-RED server.', 'danger');
+    }
+}
+
+// ============================================================
+// UI UPDATE — MASTER DISPATCHER
+// ============================================================
+function updateUI(data) {
+    if (!data) return;
+    updateHeader(data);
+    updateActiveTaskBanner(data.activePick);
+    updateHealthRing(data.health);
+    updateEnvironment(data.environment);
+    updateInventory(data.inventory);
+    updateIncidents(data.incidents);
+    updateSensorHealth(data.sensorHealth);
+    updateEventTimeline(data.eventLog);
+    updateTamperLog(data.tamperHistory);
+    updateBLE(data.bleWhitelist, data.detectedDevices);
+    updateAnalytics(data.workerStats, data.shelfStats, data.shelfConfig);
+    updateFloorplan(data);
+    updatePotencyAndPOs(data);
+    updateCharts(data);
+
+    // Trigger siren if critical incident exists
+    const hasCrit = (data.incidents || []).some(i => (i.status === 'OPEN' || i.status === 'ACKNOWLEDGED') && i.severity === 'CRITICAL');
+    if (hasCrit) playAlarmSiren();
+}
+
+// ============================================================
+// UI SECTIONS & COMPONENT RENDERERS
+// ============================================================
+function updateHeader(data) {
+    const modeBadge = document.getElementById('mode-badge');
+    const modeText = document.getElementById('mode-text');
+    const lastUpdate = document.getElementById('last-update');
+
+    const mode = (data.operatingMode || 'NORMAL').toUpperCase();
+    if (modeBadge && modeText) {
+        modeText.textContent = mode;
+        modeBadge.className = `mode-badge ${mode.toLowerCase()}`;
+    }
+
+    if (lastUpdate) {
+        const ts = data.timestamp ? new Date(data.timestamp) : new Date();
+        lastUpdate.textContent = `Updated ${ts.toLocaleTimeString()}`;
+    }
+}
+
+function updateActiveTaskBanner(activePick) {
+    const banner = document.getElementById('active-task-banner');
+    const text = document.getElementById('task-banner-text');
+    if (!banner || !text) return;
+
+    if (activePick && activePick.workerId) {
+        text.textContent = `Worker ${activePick.workerId} assigned to ${activePick.targetShelf} (Expected Qty: ${activePick.expectedCount || 1})`;
+        banner.style.display = 'flex';
+    } else {
+        banner.style.display = 'none';
+    }
+}
+
+function updateHealthRing(health) {
+    const scoreEl = document.getElementById('health-score');
+    const ratingEl = document.getElementById('health-rating');
+    const ringCircle = document.getElementById('health-ring-circle');
+    const badgeEl = document.getElementById('health-badge');
+
+    if (!health) return;
+    const score = Math.max(0, Math.min(100, health.score ?? 100));
+    const rating = health.rating || 'Good';
+
+    if (scoreEl) scoreEl.textContent = score;
+    if (ratingEl) ratingEl.textContent = rating;
+    if (badgeEl) badgeEl.textContent = `${score}/100`;
+
+    if (ringCircle) {
+        const circumference = 2 * Math.PI * 80;
+        const offset = circumference * (1 - score / 100);
+        ringCircle.style.strokeDasharray = `${circumference}`;
+        ringCircle.style.strokeDashoffset = `${offset}`;
+
+        let color = '#10b981';
+        if (score < 50) color = '#ef4444';
+        else if (score < 80) color = '#f59e0b';
+        ringCircle.setAttribute('stroke', color);
+    }
+}
+
+function updateEnvironment(env) {
+    if (!env) return;
+
+    if (env.temperature) {
+        const val = env.temperature.value != null ? env.temperature.value : 0;
+        const state = env.temperature.state || 'SAFE';
+        const valEl = document.getElementById('temp-value');
+        const stateEl = document.getElementById('temp-state');
+        const ringCircle = document.getElementById('temp-ring-circle');
+
+        if (valEl) valEl.textContent = `${val.toFixed(1)}°C`;
+        if (stateEl) {
+            stateEl.textContent = state;
+            stateEl.className = `env-status-badge ${state.toLowerCase()}`;
+        }
+        if (ringCircle) {
+            const circumference = 2 * Math.PI * 38;
+            const pct = Math.min(100, Math.max(0, (val / 50) * 100));
+            ringCircle.style.strokeDashoffset = `${circumference * (1 - pct / 100)}`;
+            let color = '#10b981';
+            if (state === 'CRITICAL') color = '#ef4444';
+            else if (state === 'WARNING') color = '#f59e0b';
+            ringCircle.setAttribute('stroke', color);
+        }
+    }
+
+    if (env.humidity) {
+        const val = env.humidity.value != null ? env.humidity.value : 0;
+        const state = env.humidity.state || 'SAFE';
+        const valEl = document.getElementById('hum-value');
+        const stateEl = document.getElementById('hum-state');
+        const ringCircle = document.getElementById('hum-ring-circle');
+
+        if (valEl) valEl.textContent = `${Math.round(val)}%`;
+        if (stateEl) {
+            stateEl.textContent = state;
+            stateEl.className = `env-status-badge ${state.toLowerCase()}`;
+        }
+        if (ringCircle) {
+            const circumference = 2 * Math.PI * 38;
+            ringCircle.style.strokeDashoffset = `${circumference * (1 - val / 100)}`;
+            let color = '#38bdf8';
+            if (state === 'CRITICAL') color = '#ef4444';
+            else if (state === 'WARNING') color = '#f59e0b';
+            ringCircle.setAttribute('stroke', color);
+        }
+    }
+}
+
+function updateInventory(inv) {
+    if (!inv) return;
+
+    ['shelf1', 'shelf2'].forEach((shelfKey, idx) => {
+        const data = inv[shelfKey];
+        if (!data) return;
+        const prefix = `shelf${idx + 1}`;
+        const pct = data.pct != null ? data.pct : 100;
+        const dist = data.distance != null ? data.distance : 0;
+        const state = data.state || 'FULL';
+
+        const fillEl = document.getElementById(`${prefix}-fill`);
+        const pctEl = document.getElementById(`${prefix}-pct`);
+        const distEl = document.getElementById(`${prefix}-distance`);
+        const stateEl = document.getElementById(`${prefix}-state`);
+
+        if (fillEl) {
+            fillEl.style.height = `${pct}%`;
+            fillEl.className = `shelf-fill ${state.toLowerCase()}`;
+        }
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (distEl) distEl.textContent = `${dist} cm`;
+        if (stateEl) {
+            stateEl.textContent = state;
+            stateEl.className = `status-badge ${state.toLowerCase()}`;
+        }
+    });
+}
+
+function updateIncidents(incidents) {
+    const listEl = document.getElementById('incidents-list');
+    const countEl = document.getElementById('incidents-count');
+    if (!listEl) return;
+
+    const activeList = (incidents || []).filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
+    if (countEl) countEl.textContent = activeList.length;
+
+    if (activeList.length === 0) {
+        listEl.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-text">No active incidents. Systems secure.</div>
+            </div>`;
+        return;
+    }
+
+    listEl.innerHTML = activeList.map(inc => {
+        const severity = (inc.severity || 'HIGH').toLowerCase();
+        const timeAgo = formatRelativeTime(inc.openedAt || inc.timestamp);
+        return `
+            <div class="incident-item ${severity}">
+                <div class="incident-item-header">
+                    <span class="severity-badge ${severity}">${inc.severity || 'HIGH'}</span>
+                    <span class="incident-id">${inc.id}</span>
+                    <span class="incident-time">${timeAgo}</span>
+                </div>
+                <div class="incident-title">${inc.type ? inc.type.replace(/_/g, ' ') : 'SECURITY ANOMALY'}</div>
+                <div class="incident-details">${inc.details || inc.recommendation || ''}</div>
+                <div class="incident-actions">
+                    ${inc.status === 'OPEN' ? `
+                        <button class="btn btn-sm btn-action" onclick="postAction({ action: 'acknowledge_incident', incidentId: '${inc.id}' })">
+                            👁️ Acknowledge
+                        </button>
+                    ` : '<span class="status-badge warning">ACKNOWLEDGED</span>'}
+                    <button class="btn btn-sm btn-success" onclick="postAction({ action: 'resolve_incident', incidentId: '${inc.id}' })">
+                        ✅ Resolve
+                    </button>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function updateSensorHealth(sensors) {
+    const gridEl = document.getElementById('sensor-health-grid');
+    if (!gridEl) return;
+
+    const list = sensors || [
+        { sensor: 'Temperature Sensor', status: 'ONLINE' },
+        { sensor: 'Humidity Sensor', status: 'ONLINE' },
+        { sensor: 'Shelf 1 Ultrasonic', status: 'ONLINE' },
+        { sensor: 'Shelf 2 Ultrasonic', status: 'ONLINE' },
+        { sensor: 'BLE Scanner Host', status: 'ONLINE' }
+    ];
+
+    gridEl.innerHTML = list.map(s => {
+        const online = (s.status || 'ONLINE') === 'ONLINE';
+        return `
+            <div class="sensor-health-item">
+                <span class="sensor-dot ${online ? 'online' : 'offline'}"></span>
+                <span class="sensor-name">${s.sensor || s.name}</span>
+                <span class="status-badge ${online ? 'safe' : 'critical'}">${s.status || 'ONLINE'}</span>
+            </div>`;
+    }).join('');
+}
+
+function updateEventTimeline(events) {
+    const listEl = document.getElementById('events-list');
+    const countEl = document.getElementById('events-count');
+    if (!listEl) return;
+
+    const list = events || [];
+    if (countEl) countEl.textContent = list.length;
+
+    if (list.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-text">No entries in log.</div></div>`;
+        return;
+    }
+
+    listEl.innerHTML = list.slice(0, 15).map(evt => {
+        const severity = (evt.severity || 'INFO').toLowerCase();
+        const type = (evt.eventType || evt.type || 'EVENT').replace(/_/g, ' ');
+        const time = evt.time || (evt.timestamp ? new Date(evt.timestamp).toLocaleTimeString() : '--:--');
+        return `
+            <div class="timeline-item ${severity}">
+                <div class="timeline-meta">
+                    <span class="timeline-time">${time}</span>
+                    <span class="timeline-source">${evt.source || 'SYSTEM'}</span>
+                </div>
+                <div class="timeline-type">${type}</div>
+            </div>`;
+    }).join('');
+}
+
+function updateTamperLog(tamperHistory) {
+    const bodyEl = document.getElementById('tamper-body');
+    const countEl = document.getElementById('tamper-count');
+    if (!bodyEl) return;
+
+    const list = tamperHistory || [];
+    if (countEl) countEl.textContent = list.length;
+
+    if (list.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="6" class="empty-cell">No anomalies logged.</td></tr>`;
+        return;
+    }
+
+    bodyEl.innerHTML = list.slice(0, 10).map(t => `
+        <tr>
+            <td>${t.time || 'Now'}</td>
+            <td><strong>${t.shelf || t.source || 'Shelf'}</strong></td>
+            <td>${t.previous != null ? t.previous + ' cm' : '—'}</td>
+            <td>${t.current != null ? t.current + ' cm' : '—'}</td>
+            <td>${t.delta ? (t.delta > 0 ? '+' : '') + t.delta + ' cm' : '—'}</td>
+            <td><span class="status-badge ${(t.severity || 'HIGH').toLowerCase()}">${t.severity || 'HIGH'}</span></td>
+        </tr>
+    `).join('');
+}
+
+function updateBLE(whitelist, detectedDevices) {
+    const listEl = document.getElementById('ble-list');
+    const countEl = document.getElementById('ble-count');
+    if (!listEl) return;
+
+    const wl = whitelist || [];
+    const detected = detectedDevices || [];
+    if (countEl) countEl.textContent = detected.length || wl.length;
+
+    if (wl.length === 0 && detected.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-text">No active beacons...</div></div>`;
+        return;
+    }
+
+    // Render registered workers first
+    let html = wl.map(w => `
+        <div class="ble-item registered">
+            <div class="ble-icon">👤</div>
+            <div class="ble-info">
+                <div class="ble-name">${w.workerId || 'Worker'}${w.customName ? ' (' + w.customName + ')' : ''}</div>
+                <div class="ble-mac">MAC: ${w.mac} | Role: ${w.role || 'SENIOR'}</div>
+            </div>
+            <span class="status-badge safe">REGISTERED</span>
+        </div>
+    `).join('');
+
+    // Render un-registered detected BLE devices with a quick Register button
+    detected.forEach(d => {
+        const isWhitelisted = wl.some(w => w.mac === d.mac);
+        if (!isWhitelisted) {
+            html += `
+                <div class="ble-item unwhitelisted">
+                    <div class="ble-icon">📡</div>
+                    <div class="ble-info">
+                        <div class="ble-name">${d.name || 'Unknown Device'}</div>
+                        <div class="ble-mac">${d.mac} (${d.rssi} dBm)</div>
+                    </div>
+                    <button class="btn btn-sm btn-action" onclick="openRegisterModalWithMac('${d.mac}')">
+                        ➕ Register
+                    </button>
+                </div>`;
+        }
+    });
+
+    listEl.innerHTML = html;
+}
+
+function updateAnalytics(workerStats, shelfStats, shelfConfig) {
+    const workerListEl = document.getElementById('analytics-worker-list');
+    const shelfListEl = document.getElementById('analytics-shelf-list');
+
+    if (workerListEl) {
+        const workers = Object.keys(workerStats || {});
+        if (workers.length === 0) {
+            workerListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No worker activity logged.</div></div>`;
+        } else {
+            workerListEl.innerHTML = workers.map(w => {
+                const s = workerStats[w] || {};
+                const errs = (s.unplannedMovements || 0) + (s.personnelMismatches || 0);
+                const acc = s.accuracyPct != null ? s.accuracyPct : 100;
+                const dwell = s.avgDwellSec != null ? s.avgDwellSec : 0;
+                const rating = s.rating || (acc >= 90 ? 'HIGH' : acc >= 70 ? 'MEDIUM' : 'NEEDS_RETRAINING');
+                const isOk = rating === 'HIGH';
+                return `
+                    <div class="stat-row">
+                        <div>
+                            <span class="stat-worker-name">${w}</span>
+                            <div class="stat-sub">Picks: ${s.authorizedPicks || 0} | Err: ${errs} | Dwell: ${dwell}s</div>
+                        </div>
+                        <div class="stat-val ${isOk ? 'ok' : 'err'}">
+                            ${rating} (${acc}%)
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+    }
+
+    if (shelfListEl) {
+        const shelves = Object.keys(shelfStats || {});
+        const sc = shelfConfig || { s1Id: 'Shelf 1', s2Id: 'Shelf 2' };
+        if (shelves.length === 0) {
+            shelfListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No traffic logged.</div></div>`;
+        } else {
+            shelfListEl.innerHTML = shelves.map(s => {
+                const stats = shelfStats[s] || {};
+                const name = s === 'SHELF_1' ? (sc.s1Id || 'Shelf 1') : s === 'SHELF_2' ? (sc.s2Id || 'Shelf 2') : s;
+                const dwell = stats.avgDwellSec != null ? stats.avgDwellSec : 0;
+                return `
+                    <div class="stat-row">
+                        <div>
+                            <span class="stat-worker-name">${name}</span>
+                            <div class="stat-sub">Moves: ${stats.totalMovements || 0} | Avg Dwell: ${dwell}s</div>
+                        </div>
+                        <div class="stat-val ok">
+                            Picks: ${stats.authorizedPicks || 0}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+    }
+}
+
+let sirenEnabled = true;
+let audioCtx = null;
+
+function playAlarmSiren() {
+    if (!sirenEnabled) return;
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+    } catch (e) {}
+}
+
+function updateFloorplan(data) {
+    const s1Container = document.getElementById('avatar-container-s1');
+    const s2Container = document.getElementById('avatar-container-s2');
+    const aisleContainer = document.getElementById('avatar-container-aisle');
+    const bay1Status = document.getElementById('bay1-status');
+    const bay2Status = document.getElementById('bay2-status');
+
+    if (bay1Status && data.inventory && data.inventory.shelf1) {
+        bay1Status.textContent = `State: ${data.inventory.shelf1.state || 'FULL'}`;
+    }
+    if (bay2Status && data.inventory && data.inventory.shelf2) {
+        bay2Status.textContent = `State: ${data.inventory.shelf2.state || 'FULL'}`;
+    }
+
+    if (!s1Container || !s2Container || !aisleContainer) return;
+
+    s1Container.innerHTML = '';
+    s2Container.innerHTML = '';
+    aisleContainer.innerHTML = '';
+
+    const bleState = data.bleState || {};
+    const activePick = data.activePick;
+    const detected = data.detectedDevices || [];
+
+    const activeWorkers = detected.filter(d => d.active).map(d => d.workerId || 'Worker');
+    if (bleState.active && bleState.workerId && !activeWorkers.includes(bleState.workerId)) {
+        activeWorkers.push(bleState.workerId);
+    }
+
+    if (activeWorkers.length === 0) {
+        aisleContainer.innerHTML = `<div class="avatar-chip idle">No workers in zone</div>`;
+        return;
+    }
+
+    activeWorkers.forEach(w => {
+        const isPick = activePick && activePick.workerId === w;
+        const targetShelf = isPick ? activePick.targetShelf : (data.simShelf || 'SHELF_1');
+        const chip = document.createElement('div');
+        chip.className = `avatar-chip ${isPick ? 'picking' : 'active'}`;
+        chip.textContent = `👷 ${w}`;
+
+        if (targetShelf === 'SHELF_1') {
+            s1Container.appendChild(chip);
+        } else if (targetShelf === 'SHELF_2') {
+            s2Container.appendChild(chip);
+        } else {
+            aisleContainer.appendChild(chip);
+        }
+    });
+}
+
+function updatePotencyAndPOs(data) {
+    const potencyValEl = document.getElementById('potency-val');
+    const potencyFillEl = document.getElementById('potency-gauge-fill');
+    const mktTextEl = document.getElementById('mkt-info-text');
+    const poListEl = document.getElementById('po-list');
+
+    const potency = data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100;
+    const mkt = data.mktTemp != null ? data.mktTemp : (data.environment && data.environment.temperature ? data.environment.temperature.value : 4.2);
+
+    if (potencyValEl) potencyValEl.textContent = `${potency}%`;
+    if (potencyFillEl) {
+        potencyFillEl.style.width = `${potency}%`;
+        potencyFillEl.className = `gauge-fill ${potency > 85 ? 'safe' : potency > 70 ? 'warning' : 'critical'}`;
+    }
+    if (mktTextEl) {
+        mktTextEl.textContent = `MKT: ${mkt}°C (Arrhenius Thermal Stability ${potency > 85 ? 'Safe' : 'Degrading'})`;
+    }
+
+    if (poListEl) {
+        const pos = data.reorderPOs || [];
+        if (pos.length === 0) {
+            poListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No active PO requisitions. Stock levels healthy.</div></div>`;
+        } else {
+            poListEl.innerHTML = pos.slice(0, 5).map(po => `
+                <div class="stat-row">
+                    <div>
+                        <span class="stat-worker-name">${po.poId} — ${po.item}</span>
+                        <div class="stat-sub">Reorder Qty: ${po.neededQty || 5} Boxes</div>
+                    </div>
+                    <div class="stat-val ok">
+                        ${po.status || 'AUTO_APPROVED'}
+                    </div>
+                </div>`).join('');
+        }
+    }
+}
+
+// ============================================================
+// REAL-TIME CHARTS INTEGRATION (CHART.JS)
+// ============================================================
+function initCharts() {
+    const envCtx = document.getElementById('env-chart')?.getContext('2d');
+    const invCtx = document.getElementById('inventory-chart')?.getContext('2d');
+
+    if (envCtx) {
+        envChart = new Chart(envCtx, {
+            type: 'line',
+            data: {
+                labels: chartHistory.labels,
+                datasets: [
+                    {
+                        label: 'Temperature (°C)',
+                        data: chartHistory.temp,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Humidity (%)',
+                        data: chartHistory.hum,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: getChartOptions('Environment (°C / %)')
+        });
+    }
+
+    if (invCtx) {
+        inventoryChart = new Chart(invCtx, {
+            type: 'line',
+            data: {
+                labels: chartHistory.labels,
+                datasets: [
+                    {
+                        label: 'Shelf 1 Distance (cm)',
+                        data: chartHistory.shelf1,
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Shelf 2 Distance (cm)',
+                        data: chartHistory.shelf2,
+                        borderColor: '#a855f7',
+                        backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: getChartOptions('Distance (cm)')
+        });
+    }
+}
+
+function updateCharts(data) {
+    if (!data) return;
+    const now = new Date().toLocaleTimeString();
+
+    chartHistory.labels.push(now);
+    chartHistory.temp.push(data.environment?.temperature?.value ?? 0);
+    chartHistory.hum.push(data.environment?.humidity?.value ?? 0);
+    chartHistory.shelf1.push(data.inventory?.shelf1?.distance ?? 0);
+    chartHistory.shelf2.push(data.inventory?.shelf2?.distance ?? 0);
+
+    if (chartHistory.labels.length > MAX_CHART_POINTS) {
+        chartHistory.labels.shift();
+        chartHistory.temp.shift();
+        chartHistory.hum.shift();
+        chartHistory.shelf1.shift();
+        chartHistory.shelf2.shift();
+    }
+
+    if (envChart) envChart.update('quiet');
+    if (inventoryChart) inventoryChart.update('quiet');
+}
+
+function getChartOptions(yAxisTitle) {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 500 },
+        scales: {
+            x: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            y: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } }
+            }
+        },
+        plugins: {
+            legend: {
+                labels: { color: '#e2e8f0', font: { family: 'Inter', size: 11 } }
+            }
+        }
+    };
+}
+
+// ============================================================
+// INTERACTIVE MODALS & EVENT HANDLERS
+// ============================================================
+function setupModalEvents() {
+    // Modal Openers
+    document.getElementById('btn-open-task-modal')?.addEventListener('click', () => openModal('modal-task'));
+    document.getElementById('btn-open-calib-modal')?.addEventListener('click', () => openModal('modal-calib'));
+    document.getElementById('btn-open-register-modal')?.addEventListener('click', () => openModal('modal-register'));
+    document.getElementById('btn-open-help-modal')?.addEventListener('click', () => openModal('modal-help'));
+    
+    // Auto-Pilot Toggle
+    document.getElementById('btn-toggle-autopilot')?.addEventListener('click', toggleAutoPilot);
+
+    // 1-Click Fast Scenarios
+    document.getElementById('btn-scenario-pick')?.addEventListener('click', async () => {
+        showToast('⚡ Running 1-Click Authorized Pick...', 'info');
+        await postAction({ action: 'assign_task', workerId: 'W-104', targetShelf: 'SHELF_1', expectedCount: 1 });
+        await postAction({ action: 'set_sim_presence', workerId: 'W-104', targetShelf: 'SHELF_1' });
+        setTimeout(() => postAction({ action: 'clear_pick' }), 3000);
+    });
+
+    document.getElementById('btn-scenario-theft')?.addEventListener('click', async () => {
+        showToast('🛑 Injecting Stock Removal / Theft on Shelf 2...', 'danger');
+        await postAction({ action: 'clear_pick' });
+        await postAction({ action: 'set_sim_presence', workerId: 'UNKNOWN', targetShelf: 'SHELF_2' });
+    });
+
+    document.getElementById('btn-scenario-junior')?.addEventListener('click', async () => {
+        showToast('🚨 Injecting Junior Worker Clearance Warning...', 'warning');
+        await postAction({ action: 'clear_pick' });
+        await postAction({ action: 'set_sim_presence', workerId: 'W-105', targetShelf: 'SHELF_2' });
+    });
+
+    document.getElementById('btn-scenario-temp')?.addEventListener('click', async () => {
+        showToast('🌡️ Injecting Temperature Hazard Warning (25°C threshold)...', 'danger');
+        await postAction({ action: 'calibrate', topic: 'twarn', value: 25 });
+    });
+
+    // Intel Mode Toggle
+    document.getElementById('btn-toggle-intel-mode')?.addEventListener('click', toggleIntelMode);
+
+    // Keyboard hotkey 'I' for Intel HUD
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'i' || e.key === 'I') {
+            if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+                toggleIntelMode();
+            }
+        }
+    });
+
+    // Intel Drawer Closers
+    document.getElementById('close-intel-drawer')?.addEventListener('click', closeIntelDrawer);
+    document.getElementById('intel-drawer-overlay')?.addEventListener('click', closeIntelDrawer);
+
+    // Click handler for all Intel Cards
+    document.querySelectorAll('.intel-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            const intelId = card.getAttribute('data-intel-id');
+            if (intelId) openIntelDrawer(intelId);
+        });
+    });
+    document.getElementById('btn-toggle-siren')?.addEventListener('click', () => {
+        sirenEnabled = !sirenEnabled;
+        const btnText = document.getElementById('siren-btn-text');
+        if (btnText) btnText.textContent = sirenEnabled ? '🔊 Siren ON' : '🔇 Siren OFF';
+    });
+
+    // OpenFDA Medicine Search & Auto Temperature Adjuster
+    document.getElementById('btn-fda-fetch')?.addEventListener('click', async () => {
+        const input = document.getElementById('fda-drug-input');
+        const resultBox = document.getElementById('fda-result-box');
+        if (!input || !input.value.trim()) return;
+        const drugName = input.value.trim();
+        if (resultBox) resultBox.textContent = `Searching OpenFDA database for "${drugName}"...`;
+        
+        try {
+            const res = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(drugName)}"+AND+_exists_:storage_and_handling&limit=1`);
+            if (!res.ok) throw new Error('Drug not found in FDA database');
+            const data = await res.json();
+            if (!data.results || data.results.length === 0) throw new Error('No storage info found for this drug');
+            
+            const text = data.results[0].storage_and_handling.join(' ');
+            const match = text.match(/(\d+)[^\d]*?(to|-|-|-)[^\d]*?(\d+)[^\d]*?(C|Celsius)/i);
+            let tWarn = 30, tCrit = 32;
+            if (match) {
+                tWarn = parseInt(match[3], 10);
+                tCrit = tWarn + 2;
+            }
+            
+            await postAction({ action: 'calibrate', topic: 'twarn', value: tWarn });
+            await postAction({ action: 'calibrate', topic: 'tcrit', value: tCrit });
+            
+            if (resultBox) {
+                resultBox.innerHTML = `✅ <strong>FDA Guidelines for ${drugName}:</strong><br>Max Temp: ${tWarn}°C | Critical: ${tCrit}°C.<br><span style="color:var(--green)">Auto-calibrated temperature warning threshold to ${tWarn}°C!</span>`;
+            }
+        } catch (err) {
+            if (resultBox) resultBox.textContent = `⚠️ ${err.message}. Defaulting to standard pharma spec (30°C).`;
+        }
+    });
+
+    // Modal Closers
+    ['task', 'calib', 'register', 'help'].forEach(key => {
+        document.getElementById(`close-modal-${key}`)?.addEventListener('click', () => closeModal(`modal-${key}`));
+        document.getElementById(`cancel-modal-${key}`)?.addEventListener('click', () => closeModal(`modal-${key}`));
+    });
+
+    // Clear Task Button
+    document.getElementById('btn-clear-task')?.addEventListener('click', () => {
+        postAction({ action: 'clear_pick' });
+    });
+
+    // Submit Task
+    document.getElementById('submit-modal-task')?.addEventListener('click', () => {
+        const workerId = document.getElementById('task-worker-id')?.value;
+        const targetShelf = document.getElementById('task-target-shelf')?.value;
+        const expectedCount = parseInt(document.getElementById('task-expected-count')?.value || 1, 10);
+
+        postAction({
+            action: 'assign_task',
+            workerId: workerId,
+            targetShelf: targetShelf,
+            expectedCount: expectedCount
+        });
+        closeModal('modal-task');
+    });
+
+    // Calibration Buttons
+    document.getElementById('btn-calib-s1-e')?.addEventListener('click', () => postAction({ action: 'calibrate', topic: 's1_empty' }));
+    document.getElementById('btn-calib-s1-f')?.addEventListener('click', () => postAction({ action: 'calibrate', topic: 's1_full' }));
+    document.getElementById('btn-calib-s2-e')?.addEventListener('click', () => postAction({ action: 'calibrate', topic: 's2_empty' }));
+    document.getElementById('btn-calib-s2-f')?.addEventListener('click', () => postAction({ action: 'calibrate', topic: 's2_full' }));
+
+    // Submit Register Worker
+    document.getElementById('submit-modal-register')?.addEventListener('click', () => {
+        const mac = document.getElementById('reg-mac')?.value;
+        const workerId = document.getElementById('reg-worker-id')?.value;
+        const name = document.getElementById('reg-name')?.value;
+
+        if (!mac) {
+            showToast('Please enter a MAC address.', 'warning');
+            return;
+        }
+
+        postAction({
+            action: 'register_worker',
+            mac: mac,
+            workerId: workerId || 'W-100',
+            name: name || 'Worker'
+        });
+        closeModal('modal-register');
+    // Auto-update modal dropdowns if available
+    const regSelect = document.getElementById('reg-mac');
+    if (regSelect && data.detectedDevices) {
+        // Can be used for quick fill
+    }
+}
+
+// ============================================================
+// MISSION CONTROL SLIDE-OUT INTEL DRAWER & INTEL MODE
+// ============================================================
+const INTEL_DATABASE = {
+    health: {
+        icon: '🛡️',
+        title: 'Warehouse Security & Health Rating',
+        tag: 'SECURITY EVALUATION ENGINE',
+        purpose: 'Calculates the overall security and environmental health rating of your warehouse on a 0-100 scale. 100 means optimal operating conditions.',
+        logic: 'Deducts score penalties: -20 for CRITICAL incidents (theft/spoilage), -10 for WARNINGs, -15 for offline sensors, and -15 for humidity spikes.',
+        sop: 'If score drops below 70, check the Security Incident Command panel immediately. Resolve open incidents to restore score to 100.'
+    },
+    environment: {
+        icon: '🌡️',
+        title: 'Environmental Climate Control HUD',
+        tag: 'DHT11 / DHT22 SENSOR FEED',
+        purpose: 'Monitors real-time cold-room storage temperature and humidity levels to prevent drug spoilage.',
+        logic: 'Reads DHT11 sensor data via MQTT (bkl/Sensor/Temperature & Humidity). Compares value against dynamic warning (30°C) and critical (32°C) limits.',
+        sop: 'If Temperature state reaches WARNING or CRITICAL, inspect cooling units and verify cold-room doors are sealed.'
+    },
+    inventory: {
+        icon: '📦',
+        title: 'Ultrasonic Depth Inventory Sensing',
+        tag: 'HC-SR04 SENSOR FEED',
+        purpose: 'Detects exact stock capacity on Shelf 1 (Vaccines) and Shelf 2 (Narcotics) using ultrasonic distance measurements.',
+        logic: 'Calculates distance depth: Short distance (3cm) = 100% FULL. Long distance (30cm) = 0% EMPTY. Applies smart capacity clamping.',
+        sop: 'Restock shelves when inventory reaches LOW (20%). Perform auto-calibration via the "Calibrate Shelves" menu when changing box sizes.'
+    },
+    ble: {
+        icon: '📡',
+        title: 'Active Worker BLE Beacon Proximity',
+        tag: 'ESP32 BLE DEVICE SCANNER',
+        purpose: 'Tracks active warehouse personnel (W-104, W-105, W-101) using Bluetooth Smart Badges to match worker identity with physical picks.',
+        logic: 'ESP32 scans BLE advertisements every 3s, measuring RSSI signal strength. If a worker is within 15s window, presence is verified.',
+        sop: 'Ensure all shift personnel wear registered BLE beacons. Register new worker badges via "Register Worker".'
+    },
+    floorplan: {
+        icon: '🗺️',
+        title: 'Real-Time 2D Spatial Floorplan Map',
+        tag: 'SPATIAL DIGITAL TWIN',
+        purpose: 'Visualizes live worker locations across warehouse zones (Bay 1: Vaccines, Central Aisle, Bay 2: Narcotics).',
+        logic: 'Maps RSSI signal strength and active pick assignments to position worker avatar pins dynamically.',
+        sop: 'Monitor spatial distribution to ensure junior workers do not enter restricted drug zones without authorization.'
+    },
+    potency: {
+        icon: '🧪',
+        title: 'Cold-Chain MKT & Auto-Restock POs',
+        tag: 'FDA ARRHENIUS DEGRADATION ENGINE',
+        purpose: 'Computes Mean Kinetic Temperature (MKT) over thermal history to predict Vaccine Potency % & generates automated stock purchase orders.',
+        logic: 'Applies FDA Arrhenius equation: MKT = (-ΔH / R) / ln(avg(exp(-ΔH / R*T))). Automatically triggers Purchase Requisition POs when stock drops.',
+        sop: 'Review generated POs for stock reordering. If potency drops below 85%, quarantine temperature-compromised vaccine lots.'
+    },
+    analytics: {
+        icon: '📊',
+        title: 'Operations & Productivity Analytics',
+        tag: 'SHIFT METRICS ENGINE',
+        purpose: 'Evaluates worker compliance accuracy ratings (HIGH, MEDIUM, NEEDS_RETRAINING) and pick dwell search times.',
+        logic: 'Calculates Accuracy % = (Authorized Picks / Total Operations) * 100%. Tracks dwell time from zone entry to pick completion.',
+        sop: 'Assign compliance retraining to any worker whose scorecard rating drops to NEEDS_RETRAINING.'
+    },
+    incidents: {
+        icon: '🚨',
+        title: 'Security Incident Command',
+        tag: 'ASYMMETRIC CORRELATION ENGINE',
+        purpose: 'Automatically flags theft attempts, personnel task mismatches, and Junior worker clearance violations.',
+        logic: 'Correlates stock decrease events against task dispatches. Stock decrease without task = POSSIBLE_UNAUTHORIZED_REMOVAL (Score 75-99).',
+        sop: 'Click "Acknowledge" to claim an alert for investigation. Click "Resolve" with notes once physical security check is complete.'
+    },
+    events: {
+        icon: '📋',
+        title: 'Operations Audit Timeline',
+        tag: 'EVENT LOGGING BUS',
+        purpose: 'A tamper-proof chronological log recording every pick, restock, temperature spike, and system transition.',
+        logic: 'All state classifiers emit immutable event payloads (EVT-0001) stored in circular memory (up to 100 entries).',
+        sop: 'Use timeline audit logs during shift handovers or regulatory GxP compliance reviews.'
+    },
+    tamper: {
+        icon: '🔒',
+        title: 'Asymmetric Movement Log (Tamper History)',
+        tag: 'PHYSICAL AUDIT TRAIL',
+        purpose: 'Logs exact before-and-after physical depth readings in centimeters whenever stock is removed or added.',
+        logic: 'Records delta change (e.g. 3cm -> 25cm = +22cm change) and tags movement severity.',
+        sop: 'Cross-reference physical shelf counts against asymmetric delta distance records during inventory audits.'
+    }
+};
+
+let intelModeActive = false;
+let autoPilotActive = false;
+let autoPilotTimer = null;
+
+function toggleAutoPilot() {
+    autoPilotActive = !autoPilotActive;
+    const btnText = document.getElementById('autopilot-btn-text');
+    if (btnText) {
+        btnText.textContent = autoPilotActive ? '⏸️ Auto-Pilot: RUNNING' : '▶️ Auto-Pilot: START';
+    }
+    const btn = document.getElementById('btn-toggle-autopilot');
+    if (btn) {
+        btn.style.borderColor = autoPilotActive ? '#22c55e' : '#22c55e';
+        btn.style.background = autoPilotActive ? 'rgba(34, 197, 94, 0.2)' : 'transparent';
+    }
+    
+    showToast(autoPilotActive ? '🚀 Auto-Pilot Started! Simulating autonomous shift operations.' : 'Auto-Pilot Stopped', autoPilotActive ? 'success' : 'warning');
+
+    if (autoPilotActive) {
+        runAutoPilotCycle();
+    } else if (autoPilotTimer) {
+        clearTimeout(autoPilotTimer);
+    }
+}
+
+async function runAutoPilotCycle() {
+    if (!autoPilotActive) return;
+
+    const workers = ['W-104', 'W-105', 'W-101'];
+    const shelves = ['SHELF_1', 'SHELF_2'];
+    const w = workers[Math.floor(Math.random() * workers.length)];
+    const s = shelves[Math.floor(Math.random() * shelves.length)];
+    const r = Math.random();
+
+    try {
+        if (r < 0.65) {
+            // Authorized Pick Cycle
+            await postAction({ action: 'assign_task', workerId: w, targetShelf: s, expectedCount: 1 });
+            await postAction({ action: 'set_sim_presence', workerId: w, targetShelf: s });
+            await new Promise(res => setTimeout(res, 2500));
+            await postAction({ action: 'clear_pick' });
+        } else if (r < 0.85) {
+            // Unplanned Movement (Theft)
+            await postAction({ action: 'clear_pick' });
+            await postAction({ action: 'set_sim_presence', workerId: w, targetShelf: s });
+            await new Promise(res => setTimeout(res, 2000));
+        } else {
+            // Junior Lingering Violation
+            await postAction({ action: 'clear_pick' });
+            await postAction({ action: 'set_sim_presence', workerId: 'W-105', targetShelf: 'SHELF_2' });
+            await new Promise(res => setTimeout(res, 3000));
+        }
+    } catch (e) {
+        console.error('Auto-pilot error:', e);
+    }
+
+    if (autoPilotActive) {
+        autoPilotTimer = setTimeout(runAutoPilotCycle, 3500);
+    }
+}
+
+function toggleIntelMode() {
+    intelModeActive = !intelModeActive;
+    document.body.classList.toggle('intel-mode-active', intelModeActive);
+    const btnText = document.getElementById('intel-btn-text');
+    if (btnText) {
+        btnText.textContent = intelModeActive ? '🔍 Intel HUD: ON (Click Card)' : '🔍 Intel HUD: OFF';
+    }
+    showToast(intelModeActive ? 'Intel HUD Activated! Click any card to inspect explanation.' : 'Intel HUD Deactivated', intelModeActive ? 'success' : 'warning');
+}
+
+function openIntelDrawer(intelId) {
+    const data = INTEL_DATABASE[intelId];
+    if (!data) return;
+
+    document.getElementById('intel-drawer-icon').textContent = data.icon;
+    document.getElementById('intel-drawer-title').textContent = data.title;
+    document.getElementById('intel-drawer-tag').textContent = data.tag;
+    document.getElementById('intel-drawer-purpose').textContent = data.purpose;
+    document.getElementById('intel-drawer-logic').textContent = data.logic;
+    document.getElementById('intel-drawer-sop').textContent = data.sop;
+
+    const jsonEl = document.getElementById('intel-drawer-json');
+    if (jsonEl && lastData) {
+        let snippet = {};
+        if (intelId === 'health') snippet = lastData.health;
+        else if (intelId === 'environment') snippet = lastData.environment;
+        else if (intelId === 'inventory') snippet = lastData.inventory;
+        else if (intelId === 'ble') snippet = { whitelist: lastData.bleWhitelist, detected: lastData.detectedDevices };
+        else if (intelId === 'floorplan') snippet = { activePick: lastData.activePick, detected: lastData.detectedDevices };
+        else if (intelId === 'potency') snippet = { mkt: lastData.mktTemp, potency: lastData.vaccinePotencyPct, pos: lastData.reorderPOs };
+        else if (intelId === 'analytics') snippet = { workerStats: lastData.workerStats, shelfStats: lastData.shelfStats };
+        else if (intelId === 'incidents') snippet = lastData.incidents ? lastData.incidents.slice(0, 2) : [];
+        else if (intelId === 'events') snippet = lastData.eventLog ? lastData.eventLog.slice(0, 2) : [];
+        else if (intelId === 'tamper') snippet = lastData.tamperHistory ? lastData.tamperHistory.slice(0, 2) : [];
+        
+        jsonEl.textContent = JSON.stringify(snippet, null, 2);
+    }
+
+    document.getElementById('intel-drawer-overlay').classList.add('open');
+    document.getElementById('intel-drawer').classList.add('open');
+}
+
+function closeIntelDrawer() {
+    document.getElementById('intel-drawer-overlay').classList.remove('open');
+    document.getElementById('intel-drawer').classList.remove('open');
+}
+
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+}
+
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+}
+
+function openRegisterModalWithMac(mac) {
+    const macInput = document.getElementById('reg-mac');
+    if (macInput) macInput.value = mac;
+    openModal('modal-register');
+}
+
+// ============================================================
+// UTILITIES & HELPERS
+// ============================================================
+function updateConnectionStatus(connected) {
+    const dot = document.getElementById('connection-dot');
+    const label = document.getElementById('connection-label');
+    if (!dot || !label) return;
+
+    if (connected) {
+        dot.className = 'connection-dot connected';
+        label.textContent = 'SYSTEM ONLINE';
+    } else {
+        dot.className = 'connection-dot disconnected';
+        label.textContent = 'DISCONNECTED';
+    }
+}
+
+function updateClock() {
+    const el = document.getElementById('live-clock');
+    if (el) el.textContent = new Date().toLocaleTimeString();
+}
+
+function formatRelativeTime(timestamp) {
+    if (!timestamp) return 'Just now';
+    const diffMs = Date.now() - timestamp;
+    const diffSec = Math.floor(diffMs / 1000);
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    return `${diffHr}h ago`;
+}
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => toast.remove(), 400);
+    }, 3500);
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    initCharts();
+    setupModalEvents();
+    fetchDashboard();
+    setInterval(fetchDashboard, REFRESH_INTERVAL);
+    setInterval(updateClock, 1000);
+    updateClock();
+});

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Intelligent Warehouse Control Room — Real-time IoT Event & Incident Management Console">
+    <title>Pharma Vault — Mission Control Center</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <!-- Chart.js for real-time trend analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <main class="dashboard">
+        <!-- ============================================================ -->
+        <!-- HEADER HUD & QUICK ACTIONS                                  -->
+        <!-- ============================================================ -->
+        <header class="header">
+            <div class="header-logo">
+                <div class="header-icon">🛡️</div>
+                <div>
+                    <h1 class="header-title">Pharma Vault Control</h1>
+                    <p class="header-subtitle">Intelligent IoT Operations & Security Console</p>
+                </div>
+            </div>
+
+            <!-- Quick Action Toolbar -->
+            <div class="header-actions">
+                <button class="btn btn-action" id="btn-open-task-modal">
+                    <span>⚡ Dispatch Task</span>
+                </button>
+                <button class="btn btn-action" id="btn-open-calib-modal">
+                    <span>🎯 Calibrate Shelves</span>
+                </button>
+                <button class="btn btn-action" id="btn-open-register-modal">
+                    <span>👤 Register Worker</span>
+                </button>
+                <button class="btn btn-action" id="btn-toggle-siren" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444;">
+                    <span id="siren-btn-text">🔊 Siren ON</span>
+                </button>
+                <button class="btn btn-action" id="btn-toggle-intel-mode" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
+                    <span id="intel-btn-text">🔍 Intel HUD: OFF</span>
+                </button>
+                <button class="btn btn-action" id="btn-toggle-autopilot" style="border-color: #22c55e; color: #22c55e; font-weight: 700;">
+                    <span id="autopilot-btn-text">▶️ Auto-Pilot: START</span>
+                </button>
+            </div>
+
+            <div class="header-right">
+                <div class="mode-badge normal" id="mode-badge">
+                    <span class="mode-dot"></span>
+                    <span id="mode-text">NORMAL</span>
+                </div>
+                <div class="live-clock" id="live-clock">--:--:--</div>
+                <div class="connection-status">
+                    <span class="connection-dot connected" id="connection-dot"></span>
+                    <span class="connection-label" id="connection-label">Connecting...</span>
+                </div>
+                <div class="last-update" id="last-update">—</div>
+            </div>
+        </header>
+
+        <!-- ACTIVE TASK & QUICK SCENARIOS BANNER -->
+        <div class="active-task-banner" id="active-task-banner" style="display: none;">
+            <div class="task-info">
+                <span class="task-badge">ACTIVE PICK TASK</span>
+                <span class="task-text" id="task-banner-text">Worker W-104 assigned to SHELF_1 (Qty: 1)</span>
+            </div>
+            <button class="btn btn-sm btn-danger" id="btn-clear-task">Clear Task</button>
+        </div>
+
+        <!-- 1-CLICK AUTONOMOUS SCENARIO TOOLBAR -->
+        <div class="quick-scenarios-bar" style="grid-column: span 12; display: flex; align-items: center; justify-content: space-between; background: var(--surface-raised); padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 10px;">
+            <div style="font-family: var(--font-heading); font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
+                <span>🚀 1-Click Fast Scenarios:</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-sm" id="btn-scenario-pick" style="background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid var(--green);">⚡ Auto Pick (W-104)</button>
+                <button class="btn btn-sm" id="btn-scenario-theft" style="background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid var(--red);">🛑 Inject Theft (Shelf 2)</button>
+                <button class="btn btn-sm" id="btn-scenario-junior" style="background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid var(--amber);">🚨 Inject Junior Violation</button>
+                <button class="btn btn-sm" id="btn-scenario-temp" style="background: rgba(168, 85, 247, 0.15); color: var(--purple); border: 1px solid var(--purple);">🌡️ Inject Temp Spike (34°C)</button>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TOP SECTION: HEALTH SCORE & REAL-TIME GAUGES                -->
+        <!-- ============================================================ -->
+        <div class="col-left">
+            <!-- HEALTH SCORE -->
+            <section class="card health-ring-card intel-card" id="health-card" data-intel-id="health">
+                <div class="card-header">
+                    <span class="card-title">Warehouse Health</span>
+                    <span class="card-badge" id="health-badge">—</span>
+                </div>
+                <div class="card-body health-ring-body">
+                    <div class="health-ring">
+                        <svg viewBox="0 0 200 200" class="health-svg">
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="#0e1322" stroke-width="12" />
+                            <circle cx="100" cy="100" r="80" fill="none" stroke-width="12" stroke-linecap="round"
+                                id="health-ring-circle"
+                                class="health-ring-progress"
+                                stroke="#10b981"
+                                stroke-dasharray="502.65"
+                                stroke-dashoffset="502.65"
+                                transform="rotate(-90 100 100)" />
+                        </svg>
+                        <div class="health-value-group">
+                            <div class="health-score" id="health-score">--</div>
+                            <div class="health-rating" id="health-rating">Initializing</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ENVIRONMENT MONITORING -->
+            <section class="card environment-card intel-card" data-intel-id="environment">
+                <div class="card-header">
+                    <span class="card-title">Environment HUD</span>
+                    <span class="card-badge">DHT11 / DHT22</span>
+                </div>
+                <div class="card-body env-body">
+                    <div class="env-metrics-grid">
+                        <!-- Temperature Circular Gauge -->
+                        <div class="env-metric-circle">
+                            <svg viewBox="0 0 100 100" width="100" height="100" class="health-svg">
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="#0e1322" stroke-width="6" />
+                                <circle cx="50" cy="50" r="38" fill="none" stroke-width="6" stroke-linecap="round"
+                                    id="temp-ring-circle"
+                                    stroke="#10b981"
+                                    stroke-dasharray="238.76"
+                                    stroke-dashoffset="238.76"
+                                    transform="rotate(-90 50 50)" />
+                                <text x="50" y="55" text-anchor="middle" font-family="'JetBrains Mono'" font-size="14" fill="#f1f5f9" font-weight="700" id="temp-value" transform="rotate(90 50 50)">0°C</text>
+                            </svg>
+                            <span class="env-label">Temperature</span>
+                            <span class="env-status-badge safe" id="temp-state">SAFE</span>
+                        </div>
+                        
+                        <!-- Humidity Circular Gauge -->
+                        <div class="env-metric-circle">
+                            <svg viewBox="0 0 100 100" width="100" height="100" class="health-svg">
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="#0e1322" stroke-width="6" />
+                                <circle cx="50" cy="50" r="38" fill="none" stroke-width="6" stroke-linecap="round"
+                                    id="hum-ring-circle"
+                                    stroke="#10b981"
+                                    stroke-dasharray="238.76"
+                                    stroke-dashoffset="238.76"
+                                    transform="rotate(-90 50 50)" />
+                                <text x="50" y="55" text-anchor="middle" font-family="'JetBrains Mono'" font-size="14" fill="#f1f5f9" font-weight="700" id="hum-value" transform="rotate(90 50 50)">0%</text>
+                            </svg>
+                            <span class="env-label">Humidity</span>
+                            <span class="env-status-badge safe" id="hum-state">SAFE</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHELF STOCK LEVEL -->
+            <section class="card inventory-card intel-card" data-intel-id="inventory">
+                <div class="card-header">
+                    <span class="card-title">Inventory HUD</span>
+                    <span class="card-badge">HC-SR04 Sensors</span>
+                </div>
+                <div class="card-body">
+                    <div class="shelves-container">
+                        <!-- Shelf 1 -->
+                        <div class="shelf-unit">
+                            <span class="shelf-name">Shelf 1</span>
+                            <div class="shelf-bar">
+                                <div class="shelf-fill safe" id="shelf1-fill" style="height: 100%"></div>
+                            </div>
+                            <div class="shelf-pct" id="shelf1-pct">100%</div>
+                            <div class="shelf-dist-value" id="shelf1-distance">0 cm</div>
+                            <span class="status-badge safe" id="shelf1-state">FULL</span>
+                        </div>
+
+                        <!-- Shelf 2 -->
+                        <div class="shelf-unit">
+                            <span class="shelf-name">Shelf 2</span>
+                            <div class="shelf-bar">
+                                <div class="shelf-fill safe" id="shelf2-fill" style="height: 100%"></div>
+                            </div>
+                            <div class="shelf-pct" id="shelf2-pct">100%</div>
+                            <div class="shelf-dist-value" id="shelf2-distance">0 cm</div>
+                            <span class="status-badge safe" id="shelf2-state">FULL</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- RIGHT COLUMN (BLE Beacons & Worker Management)               -->
+        <!-- ============================================================ -->
+        <div class="col-right">
+            <section class="card ble-card intel-card" data-intel-id="ble">
+                <div class="card-header">
+                    <span class="card-title">Active Worker Beacons</span>
+                    <span class="card-badge" id="ble-count">0</span>
+                </div>
+                <div class="card-body">
+                    <div class="ble-list" id="ble-list">
+                        <div class="empty-state">
+                            <div class="empty-text">No active beacons...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SENSOR HEALTH MATRIX -->
+            <section class="card sensor-health-card">
+                <div class="card-header">
+                    <span class="card-title">Hardware Telemetry</span>
+                    <span class="card-badge">Live Ping</span>
+                </div>
+                <div class="card-body">
+                    <div class="sensor-health-grid" id="sensor-health-grid">
+                        <!-- Dynamic sensor dots -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- REAL-TIME TELEMETRY CHARTS SECTION                            -->
+        <!-- ============================================================ -->
+        <div class="row-full">
+            <section class="card chart-card">
+                <div class="card-header">
+                    <span class="card-title">Environment Trend Analytics</span>
+                    <span class="card-badge">Live Stream</span>
+                </div>
+                <div class="card-body chart-body">
+                    <canvas id="env-chart" height="180"></canvas>
+                </div>
+            </section>
+
+            <section class="card chart-card">
+                <div class="card-header">
+                    <span class="card-title">Inventory Distance Telemetry</span>
+                    <span class="card-badge">HC-SR04 History</span>
+                </div>
+                <div class="card-body chart-body">
+                    <canvas id="inventory-chart" height="180"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- 2D WAREHOUSE SPATIAL FLOORPLAN & VACCINE POTENCY CARD         -->
+        <!-- ============================================================ -->
+        <div class="row-full">
+            <section class="card floorplan-card intel-card" data-intel-id="floorplan">
+                <div class="card-header">
+                    <span class="card-title">🗺️ Real-Time 2D Spatial Floorplan Map</span>
+                    <span class="card-badge">Live Avatars</span>
+                </div>
+                <div class="card-body">
+                    <div class="floorplan-grid">
+                        <div class="floorplan-bay" id="bay-shelf1">
+                            <div class="bay-title">BAY 1: VACCINES (SHELF 1)</div>
+                            <div class="bay-status" id="bay1-status">State: FULL</div>
+                            <div class="avatar-container" id="avatar-container-s1"></div>
+                        </div>
+                        <div class="floorplan-aisle">
+                            <div class="aisle-title">CENTRAL WAREHOUSE AISLE</div>
+                            <div class="avatar-container" id="avatar-container-aisle"></div>
+                        </div>
+                        <div class="floorplan-bay" id="bay-shelf2">
+                            <div class="bay-title">BAY 2: NARCOTICS (SHELF 2)</div>
+                            <div class="bay-status" id="bay2-status">State: FULL</div>
+                            <div class="avatar-container" id="avatar-container-s2"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VACCINE POTENCY, MKT & AUTO-RESTOCK PO SECTION              -->
+        <!-- ============================================================ -->
+        <div class="row-full">
+            <section class="card potency-card intel-card" data-intel-id="potency">
+                <div class="card-header">
+                    <span class="card-title">🧪 Cold-Chain MKT & Auto-Restock PO Requisitions</span>
+                    <span class="card-badge">FDA Quality</span>
+                </div>
+                <div class="card-body potency-body">
+                    <div class="potency-grid">
+                        <div class="potency-sub-card">
+                            <h4 class="potency-sub-title">Mean Kinetic Temp (MKT) & Potency</h4>
+                            <div class="potency-metric">
+                                <span class="potency-val" id="potency-val">100%</span>
+                                <span class="potency-lbl">Vaccine Potency</span>
+                            </div>
+                            <div class="gauge-bar" style="margin: 8px 0;">
+                                <div class="gauge-fill safe" id="potency-gauge-fill" style="width: 100%;"></div>
+                            </div>
+                            <div class="mkt-info" id="mkt-info-text">MKT: 4.2°C (Arrhenius Stability Safe)</div>
+                        </div>
+                        <div class="potency-sub-card">
+                            <h4 class="potency-sub-title">FIFO Batch & Auto-Restock POs</h4>
+                            <div class="po-list" id="po-list">
+                                <div class="empty-state"><div class="empty-text">No active PO requisitions.</div></div>
+                            </div>
+                        </div>
+                        <div class="potency-sub-card">
+                            <h4 class="potency-sub-title">🔍 OpenFDA Medicine Storage Search</h4>
+                            <div class="fda-search-form" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                                <input type="text" class="form-input" id="fda-drug-input" placeholder="Enter drug name (e.g. insulin, morphine)..." style="flex: 1; padding: 6px 10px; font-size: 11px;">
+                                <button class="btn btn-primary" id="btn-fda-fetch" style="padding: 6px 12px; font-size: 11px;">Search FDA</button>
+                            </div>
+                            <div class="mkt-info" id="fda-result-box" style="font-size: 10px; color: var(--text-secondary);">
+                                Search FDA database to auto-adjust temperature warning & critical limits.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="row-full">
+            <section class="card analytics-card intel-card" data-intel-id="analytics">
+                <div class="card-header">
+                    <span class="card-title">📊 Operations & Productivity Analytics</span>
+                    <span class="card-badge">Productivity HUD</span>
+                </div>
+                <div class="card-body analytics-body">
+                    <div class="analytics-grid">
+                        <div class="analytics-sub-card">
+                            <h4 class="analytics-sub-title">Worker Activity</h4>
+                            <div class="analytics-list" id="analytics-worker-list">
+                                <div class="empty-state"><div class="empty-text">No worker activity logged.</div></div>
+                            </div>
+                        </div>
+                        <div class="analytics-sub-card">
+                            <h4 class="analytics-sub-title">Shelf Traffic</h4>
+                            <div class="analytics-list" id="analytics-shelf-list">
+                                <div class="empty-state"><div class="empty-text">No traffic logged.</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- BOTTOM ROW (Security Incidents & Operations Log)            -->
+        <!-- ============================================================ -->
+        <div class="row-full">
+            <!-- ACTIVE SECURITY INCIDENTS WITH ACTIONS -->
+            <section class="card incidents-card intel-card" data-intel-id="incidents">
+                <div class="card-header">
+                    <span class="card-title">Security Incident Command</span>
+                    <span class="card-badge" id="incidents-count">0</span>
+                </div>
+                <div class="card-body incidents-body">
+                    <div class="incidents-list" id="incidents-list">
+                        <div class="empty-state">
+                            <div class="empty-text">No active incidents. Systems secure.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- OPERATIONS TIMELINE LOG -->
+            <section class="card events-card intel-card" data-intel-id="events">
+                <div class="card-header">
+                    <span class="card-title">Operations Audit Timeline</span>
+                    <span class="card-badge" id="events-count">0</span>
+                </div>
+                <div class="card-body events-body">
+                    <div class="events-list" id="events-list">
+                        <div class="empty-state">
+                            <div class="empty-text">No entries in log.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAMPER HISTORY LOG -->
+            <section class="card tamper-card intel-card" data-intel-id="tamper">
+                <div class="card-header">
+                    <span class="card-title">Asymmetric Movement Log</span>
+                    <span class="card-badge" id="tamper-count">0</span>
+                </div>
+                <div class="card-body">
+                    <div class="tamper-table-wrap">
+                        <table class="tamper-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Asset Source</th>
+                                    <th>Prior Distance</th>
+                                    <th>Current Distance</th>
+                                    <th>Delta Impact</th>
+                                    <th>Severity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tamper-body">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">No anomalies logged.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- ACTION MODALS                                                -->
+    <!-- ============================================================ -->
+
+    <!-- DISPATCH TASK MODAL -->
+    <div class="modal-overlay" id="modal-task">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">⚡ Dispatch Worker Pick Task</h3>
+                <button class="modal-close" id="close-modal-task">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Worker ID</label>
+                    <select class="form-input" id="task-worker-id">
+                        <option value="AUTO">📡 Auto-Select Nearest Worker (BLE RSSI)</option>
+                        <option value="W-104">W-104 (Vishal - Senior)</option>
+                        <option value="W-105">W-105 (Staff - Junior)</option>
+                        <option value="W-101">W-101 (Admin - Manager)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Shelf</label>
+                    <select class="form-input" id="task-target-shelf">
+                        <option value="SHELF_1">Shelf 1 (Vaccines)</option>
+                        <option value="SHELF_2">Shelf 2 (Narcotics)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expected Quantity</label>
+                    <input type="number" class="form-input" id="task-expected-count" value="1" min="1" max="10">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal-task">Cancel</button>
+                <button class="btn btn-primary" id="submit-modal-task">Dispatch Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONE-CLICK AUTO CALIBRATION MODAL -->
+    <div class="modal-overlay" id="modal-calib">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🎯 One-Click Auto-Calibration</h3>
+                <button class="modal-close" id="close-modal-calib">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Empty or stock your physical shelf, then click the corresponding button to lock in the ultrasonic sensor baseline.</p>
+                
+                <div class="calib-section">
+                    <h4>Shelf 1 Calibration</h4>
+                    <div class="calib-btn-group">
+                        <button class="btn btn-danger" id="btn-calib-s1-e">📥 Set S1 Empty</button>
+                        <button class="btn btn-success" id="btn-calib-s1-f">📥 Set S1 Full</button>
+                    </div>
+                </div>
+
+                <div class="calib-section">
+                    <h4>Shelf 2 Calibration</h4>
+                    <div class="calib-btn-group">
+                        <button class="btn btn-danger" id="btn-calib-s2-e">📥 Set S2 Empty</button>
+                        <button class="btn btn-success" id="btn-calib-s2-f">📥 Set S2 Full</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal-calib">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER WORKER MODAL -->
+    <div class="modal-overlay" id="modal-register">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 Register Worker BLE Tag</h3>
+                <button class="modal-close" id="close-modal-register">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Device MAC Address</label>
+                    <input type="text" class="form-input" id="reg-mac" placeholder="e.g. 11:22:33:44:55:66">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Worker ID</label>
+                    <input type="text" class="form-input" id="reg-worker-id" placeholder="e.g. W-104">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Custom Name / Tag</label>
+                    <input type="text" class="form-input" id="reg-name" placeholder="e.g. Vishal Phone">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal-register">Cancel</button>
+                <button class="btn btn-primary" id="submit-modal-register">Register Device</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPERATOR GUIDE & FEATURE EXPLANATION MODAL -->
+    <div class="modal-overlay" id="modal-help">
+        <div class="modal" style="max-width: 680px; max-height: 85vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 class="modal-title">📖 Warehouse Operator Feature Guide</h3>
+                <button class="modal-close" id="close-modal-help">&times;</button>
+            </div>
+            <div class="modal-body" style="font-size: 12px; line-height: 1.6;">
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🛡️ 1. Warehouse Health Score (0-100)</h4>
+                    <p>Calculates the overall security & thermal safety status of the warehouse in real time. Score of 100 means all systems are safe. Spoilage hazards, unauthorized pick attempts, or offline sensors drop this score.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🌡️ 2. Environment HUD (Climate Control)</h4>
+                    <p>Monitors cold-room storage temperature and humidity. Pharma standards require Temperature ≤ 30°C and Humidity ≤ 70%. Spikes automatically notify supervisors.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">📦 3. Inventory HUD (Ultrasonic Stock Sensing)</h4>
+                    <p>Measures shelf depth via ultrasonic sensors mounted above. Short distance (e.g. 3cm) = 100% Full shelf. Long distance (e.g. 30cm) = Empty shelf. Auto-clamps to 100% when full.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🗺️ 4. Real-Time 2D Spatial Floorplan Map</h4>
+                    <p>Visual digital twin displaying worker locations in real time (`Bay 1: Vaccines`, `Central Aisle`, `Bay 2: Narcotics`) based on BLE beacon proximity.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🧪 5. Cold-Chain MKT & Vaccine Potency</h4>
+                    <p>Uses FDA Arrhenius thermodynamic equations to compute Mean Kinetic Temperature (MKT) and output remaining Vaccine Potency %.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🔍 6. OpenFDA Medicine Storage Search</h4>
+                    <p>Allows operators to search official US FDA drug labels (e.g. `insulin`, `morphine`) to automatically set temperature warning thresholds.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">🚨 7. Security Incident Command</h4>
+                    <p>Flags unauthorized theft attempts, worker task mismatches, and Junior worker lingering violations. Click `Acknowledge` or `Resolve` to clear active alerts.</p>
+                </div>
+                <div class="help-section" style="margin-bottom: 14px;">
+                    <h4 style="color: var(--cyan); margin-bottom: 4px;">📊 8. Operations & Productivity Analytics</h4>
+                    <p>Tracks worker compliance accuracy ratings (`HIGH`, `MEDIUM`, `NEEDS_RETRAINING`), average pick dwell times, and shelf traffic velocity.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal-help">Close Guide</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- MISSION CONTROL SLIDE-OUT INTEL DRAWER -->
+    <div class="intel-drawer-overlay" id="intel-drawer-overlay"></div>
+    <aside class="intel-drawer" id="intel-drawer">
+        <div class="intel-drawer-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="intel-drawer-icon" id="intel-drawer-icon">🛡️</span>
+                <h3 class="intel-drawer-title" id="intel-drawer-title">Feature Intelligence</h3>
+            </div>
+            <button class="intel-drawer-close" id="close-intel-drawer">&times;</button>
+        </div>
+        <div class="intel-drawer-body">
+            <div class="intel-tag" id="intel-drawer-tag">SYSTEM MODULE</div>
+            
+            <div class="intel-box">
+                <h4>🎯 Purpose for Warehouse Staff</h4>
+                <p id="intel-drawer-purpose">Loading feature summary...</p>
+            </div>
+
+            <div class="intel-box">
+                <h4>⚡ Behind the Scenes (Sensors & Logic)</h4>
+                <p id="intel-drawer-logic">Loading technical details...</p>
+            </div>
+
+            <div class="intel-box">
+                <h4>📋 Standard Operating Procedure (SOP)</h4>
+                <p id="intel-drawer-sop">Loading action protocol...</p>
+            </div>
+
+            <div class="intel-box">
+                <h4>📊 Live Telemetry Ingest</h4>
+                <pre class="intel-live-json" id="intel-drawer-json">Connecting to live feed...</pre>
+            </div>
+        </div>
+    </aside>
+
+    <footer class="footer">
+        <span>Warehouse Control v2.0 — Interactive Control Room Edition</span>
+        <span>Connected to Node-RED Engine</span>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

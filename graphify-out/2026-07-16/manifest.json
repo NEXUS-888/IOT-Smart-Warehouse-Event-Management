@@ -1,0 +1,317 @@
+{
+  ".agents/skills/2slides-ppt-generator/scripts/api_constants.py": {
+    "mtime": 1783954808.5484395,
+    "ast_hash": "d38e0a07dde5d2700c6f1a8c6ece7b39",
+    "semantic_hash": "d38e0a07dde5d2700c6f1a8c6ece7b39"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/create_pdf_slides.py": {
+    "mtime": 1783954808.5484395,
+    "ast_hash": "451bdef557367bc3e1e0ab1dd9c1e793",
+    "semantic_hash": "451bdef557367bc3e1e0ab1dd9c1e793"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/download_slides_pages_voices.py": {
+    "mtime": 1783954808.5511007,
+    "ast_hash": "3b07f0fe4a560d21cfd951f66e3ba7d4",
+    "semantic_hash": "3b07f0fe4a560d21cfd951f66e3ba7d4"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/generate_narration.py": {
+    "mtime": 1783954808.5511007,
+    "ast_hash": "4dd8ac10987e5fae7be095487cb5d1a9",
+    "semantic_hash": "4dd8ac10987e5fae7be095487cb5d1a9"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/generate_slides.py": {
+    "mtime": 1783954808.5511007,
+    "ast_hash": "376e484e56921717eeabaff7c16a0596",
+    "semantic_hash": "376e484e56921717eeabaff7c16a0596"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/get_job_status.py": {
+    "mtime": 1783954808.5511007,
+    "ast_hash": "2fb8dd533db541163e18a8d09215d42d",
+    "semantic_hash": "2fb8dd533db541163e18a8d09215d42d"
+  },
+  ".agents/skills/2slides-ppt-generator/scripts/search_themes.py": {
+    "mtime": 1783954808.5511007,
+    "ast_hash": "f4d20e4e74392761fd6bbb59861b3f9b",
+    "semantic_hash": "f4d20e4e74392761fd6bbb59861b3f9b"
+  },
+  ".agents/skills/pdf-official/scripts/check_bounding_boxes.py": {
+    "mtime": 1783954812.0819542,
+    "ast_hash": "4ec3df8156ec09d1aab4a2e083c12333",
+    "semantic_hash": "4ec3df8156ec09d1aab4a2e083c12333"
+  },
+  ".agents/skills/pdf-official/scripts/check_bounding_boxes_test.py": {
+    "mtime": 1783954812.0819542,
+    "ast_hash": "3fa1b83c978720906409f509dfca686d",
+    "semantic_hash": "3fa1b83c978720906409f509dfca686d"
+  },
+  ".agents/skills/pdf-official/scripts/check_fillable_fields.py": {
+    "mtime": 1783954812.0819542,
+    "ast_hash": "9639fef6cfee750630df0ef21f12c487",
+    "semantic_hash": "9639fef6cfee750630df0ef21f12c487"
+  },
+  ".agents/skills/pdf-official/scripts/convert_pdf_to_images.py": {
+    "mtime": 1783954812.0819542,
+    "ast_hash": "19c262e5906c8896afbcfcb454f9b4bf",
+    "semantic_hash": "19c262e5906c8896afbcfcb454f9b4bf"
+  },
+  ".agents/skills/pdf-official/scripts/create_validation_image.py": {
+    "mtime": 1783954812.083961,
+    "ast_hash": "ecfedc38b247dd19f6493c9ff2f9d0df",
+    "semantic_hash": "ecfedc38b247dd19f6493c9ff2f9d0df"
+  },
+  ".agents/skills/pdf-official/scripts/extract_form_field_info.py": {
+    "mtime": 1783954812.0847275,
+    "ast_hash": "2090c6622e8e0e0353043fe5cc498314",
+    "semantic_hash": "2090c6622e8e0e0353043fe5cc498314"
+  },
+  ".agents/skills/pdf-official/scripts/fill_fillable_fields.py": {
+    "mtime": 1783954812.0857468,
+    "ast_hash": "e2e1f1eda02049916263184cd5f72748",
+    "semantic_hash": "e2e1f1eda02049916263184cd5f72748"
+  },
+  ".agents/skills/pdf-official/scripts/fill_pdf_form_with_annotations.py": {
+    "mtime": 1783954812.0857468,
+    "ast_hash": "bea3aed4247a827a73915af01c011733",
+    "semantic_hash": "bea3aed4247a827a73915af01c011733"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/pack.py": {
+    "mtime": 1783954812.1899886,
+    "ast_hash": "76d453fbae235eb93c7451749b3e02da",
+    "semantic_hash": "76d453fbae235eb93c7451749b3e02da"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/unpack.py": {
+    "mtime": 1783954812.1899886,
+    "ast_hash": "4adca330c97a4c1df2352eccc3a15f1a",
+    "semantic_hash": "4adca330c97a4c1df2352eccc3a15f1a"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validate.py": {
+    "mtime": 1783954812.19153,
+    "ast_hash": "f2bd2cad3117ec501a8b62eab8969a1e",
+    "semantic_hash": "f2bd2cad3117ec501a8b62eab8969a1e"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validation/__init__.py": {
+    "mtime": 1783954812.1922302,
+    "ast_hash": "6ae13697412ab8c9b99b3268b717970b",
+    "semantic_hash": "6ae13697412ab8c9b99b3268b717970b"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validation/base.py": {
+    "mtime": 1783954812.1922302,
+    "ast_hash": "e2703081d66065f39f8042aad53e0892",
+    "semantic_hash": "e2703081d66065f39f8042aad53e0892"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validation/docx.py": {
+    "mtime": 1783954812.1922302,
+    "ast_hash": "a59be6d5dd2a604583c90cdb75a1926a",
+    "semantic_hash": "a59be6d5dd2a604583c90cdb75a1926a"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validation/pptx.py": {
+    "mtime": 1783954812.194237,
+    "ast_hash": "453c4e9fdbc6f0a8a95b4c29c7a8b54f",
+    "semantic_hash": "453c4e9fdbc6f0a8a95b4c29c7a8b54f"
+  },
+  ".agents/skills/pptx-official/ooxml/scripts/validation/redlining.py": {
+    "mtime": 1783954812.195244,
+    "ast_hash": "de8262f2e144db2ab208470961d6c8e3",
+    "semantic_hash": "de8262f2e144db2ab208470961d6c8e3"
+  },
+  ".agents/skills/pptx-official/scripts/html2pptx.js": {
+    "mtime": 1783954812.195244,
+    "ast_hash": "d92a5f97aafc130e339335732b2c67e9",
+    "semantic_hash": "d92a5f97aafc130e339335732b2c67e9"
+  },
+  ".agents/skills/pptx-official/scripts/inventory.py": {
+    "mtime": 1783954812.1972706,
+    "ast_hash": "3cfe76fdbc302918c1cecbffb9c5b004",
+    "semantic_hash": "3cfe76fdbc302918c1cecbffb9c5b004"
+  },
+  ".agents/skills/pptx-official/scripts/rearrange.py": {
+    "mtime": 1783954812.1972706,
+    "ast_hash": "f19962366446349f9f403b0176d3793a",
+    "semantic_hash": "f19962366446349f9f403b0176d3793a"
+  },
+  ".agents/skills/pptx-official/scripts/replace.py": {
+    "mtime": 1783954812.1972706,
+    "ast_hash": "df904898934a3eb4bb686f8704820af1",
+    "semantic_hash": "df904898934a3eb4bb686f8704820af1"
+  },
+  ".agents/skills/pptx-official/scripts/thumbnail.py": {
+    "mtime": 1783954812.19928,
+    "ast_hash": "eee97c9a92b6f0d670f9f151cc029e95",
+    "semantic_hash": "eee97c9a92b6f0d670f9f151cc029e95"
+  },
+  "Versions/cla(all logic working except led and ui sucks ).json": {
+    "mtime": 1784007027.5982568,
+    "ast_hash": "dcddedc5830e90a709a0d15f8abb53cb",
+    "semantic_hash": "dcddedc5830e90a709a0d15f8abb53cb"
+  },
+  "Versions/cla1(moved the ui into different groups).json": {
+    "mtime": 1784006066.2261548,
+    "ast_hash": "0d08b24cf3ce10f1e1d90a9d187f9868",
+    "semantic_hash": "0d08b24cf3ce10f1e1d90a9d187f9868"
+  },
+  "cla.json": {
+    "mtime": 1784093905.0362797,
+    "ast_hash": "7fdf8aee161f1c784a7aa5d1685d09cd",
+    "semantic_hash": ""
+  },
+  "generate_flow.js": {
+    "mtime": 1784093904.9604552,
+    "ast_hash": "da7ba3e53824d736ab0015bf48cebd12",
+    "semantic_hash": ""
+  },
+  "read_all_slides.js": {
+    "mtime": 1783956979.060745,
+    "ast_hash": "fb6605f61d30eb433e686e835214a228",
+    "semantic_hash": "fb6605f61d30eb433e686e835214a228"
+  },
+  ".agents/rules/graphify.md": {
+    "mtime": 1784089424.240387,
+    "ast_hash": "a0e4d192b9e2e17256124dbfc8e24e6a",
+    "semantic_hash": "a0e4d192b9e2e17256124dbfc8e24e6a"
+  },
+  ".agents/skills/2slides-ppt-generator/SKILL.md": {
+    "mtime": 1783954808.5464232,
+    "ast_hash": "d21c0122b14979d7774f7e1d843ee489",
+    "semantic_hash": "d21c0122b14979d7774f7e1d843ee489"
+  },
+  ".agents/skills/2slides-ppt-generator/references/api-reference.md": {
+    "mtime": 1783954808.5464232,
+    "ast_hash": "159175e6eb57bb75782440df164b9ea6",
+    "semantic_hash": "159175e6eb57bb75782440df164b9ea6"
+  },
+  ".agents/skills/2slides-ppt-generator/references/mcp-integration.md": {
+    "mtime": 1783954808.5484395,
+    "ast_hash": "6e76f7b8ea5e916202d3069c6d771fb5",
+    "semantic_hash": "6e76f7b8ea5e916202d3069c6d771fb5"
+  },
+  ".agents/skills/2slides-ppt-generator/references/pricing.md": {
+    "mtime": 1783954808.5484395,
+    "ast_hash": "d803101e60504a55db1f4a2f27a1611a",
+    "semantic_hash": "d803101e60504a55db1f4a2f27a1611a"
+  },
+  ".agents/skills/2slides-ppt-generator/requirements.txt": {
+    "mtime": 1783954808.5484395,
+    "ast_hash": "8df651f06a179105b78735f8d9c96e37",
+    "semantic_hash": "8df651f06a179105b78735f8d9c96e37"
+  },
+  ".agents/skills/c-pro/SKILL.md": {
+    "mtime": 1783954809.0485668,
+    "ast_hash": "ae246edd63cf383dd1d23d8efb4ead4d",
+    "semantic_hash": "ae246edd63cf383dd1d23d8efb4ead4d"
+  },
+  ".agents/skills/cc-skill-frontend-patterns/SKILL.md": {
+    "mtime": 1783954809.190894,
+    "ast_hash": "70877a69ca26863f3bede481c16b2de5",
+    "semantic_hash": "70877a69ca26863f3bede481c16b2de5"
+  },
+  ".agents/skills/modern-javascript-patterns/SKILL.md": {
+    "mtime": 1783954811.8319044,
+    "ast_hash": "dec605a36d1450c546a052564c1fda75",
+    "semantic_hash": "dec605a36d1450c546a052564c1fda75"
+  },
+  ".agents/skills/modern-javascript-patterns/resources/implementation-playbook.md": {
+    "mtime": 1783954811.833911,
+    "ast_hash": "408b1ff6fcca99b992bb067c426be97e",
+    "semantic_hash": "408b1ff6fcca99b992bb067c426be97e"
+  },
+  ".agents/skills/nodejs-best-practices/SKILL.md": {
+    "mtime": 1783954811.9777112,
+    "ast_hash": "0d52b1fea15d509c62cb4150f52febe7",
+    "semantic_hash": "0d52b1fea15d509c62cb4150f52febe7"
+  },
+  ".agents/skills/pdf-official/LICENSE.txt": {
+    "mtime": 1783954812.0781174,
+    "ast_hash": "03077c38ac09b5515927eb4d5cf12484",
+    "semantic_hash": "03077c38ac09b5515927eb4d5cf12484"
+  },
+  ".agents/skills/pdf-official/SKILL.md": {
+    "mtime": 1783954812.0781174,
+    "ast_hash": "eafb793dd5a26ea90e47778a2c34234a",
+    "semantic_hash": "eafb793dd5a26ea90e47778a2c34234a"
+  },
+  ".agents/skills/pdf-official/forms.md": {
+    "mtime": 1783954812.0781174,
+    "ast_hash": "f8d7a1b365b061e708e33b00c91cee58",
+    "semantic_hash": "f8d7a1b365b061e708e33b00c91cee58"
+  },
+  ".agents/skills/pdf-official/reference.md": {
+    "mtime": 1783954812.0806422,
+    "ast_hash": "e648d10ba8cb9629ed12312b6da4279e",
+    "semantic_hash": "e648d10ba8cb9629ed12312b6da4279e"
+  },
+  ".agents/skills/pptx-official/LICENSE.txt": {
+    "mtime": 1783954812.1623428,
+    "ast_hash": "03077c38ac09b5515927eb4d5cf12484",
+    "semantic_hash": "03077c38ac09b5515927eb4d5cf12484"
+  },
+  ".agents/skills/pptx-official/SKILL.md": {
+    "mtime": 1783954812.1648674,
+    "ast_hash": "0276823867cf95a546ba4ce6a660e444",
+    "semantic_hash": "0276823867cf95a546ba4ce6a660e444"
+  },
+  ".agents/skills/pptx-official/html2pptx.md": {
+    "mtime": 1783954812.1648674,
+    "ast_hash": "c61c4b31af707ee3e7e92f3a217abf13",
+    "semantic_hash": "c61c4b31af707ee3e7e92f3a217abf13"
+  },
+  ".agents/skills/pptx-official/ooxml.md": {
+    "mtime": 1783954812.1648674,
+    "ast_hash": "b3d54a8060e470274b1d453395789fac",
+    "semantic_hash": "b3d54a8060e470274b1d453395789fac"
+  },
+  ".agents/skills/ui-skills/SKILL.md": {
+    "mtime": 1783954813.1550422,
+    "ast_hash": "bcae868d501873e07e2d0d75efe2cf97",
+    "semantic_hash": "bcae868d501873e07e2d0d75efe2cf97"
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1784089424.2419086,
+    "ast_hash": "637776aa6f7496d069afe7520c845c8a",
+    "semantic_hash": "637776aa6f7496d069afe7520c845c8a"
+  },
+  "template-content.md": {
+    "mtime": 1783956821.2880986,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "unpacked_ppt/docProps/thumbnail.jpeg": {
+    "mtime": 1783956258.0,
+    "ast_hash": "2e2bf5bb98f959c4dd065bfe159e7287",
+    "semantic_hash": "2e2bf5bb98f959c4dd065bfe159e7287"
+  },
+  "unpacked_ppt/ppt/media/image1.png": {
+    "mtime": 1783956258.0,
+    "ast_hash": "f96943385dcb94881cbabf56068a093a",
+    "semantic_hash": "f96943385dcb94881cbabf56068a093a"
+  },
+  "unpacked_ppt/ppt/media/image2.PNG": {
+    "mtime": 1783956258.0,
+    "ast_hash": "08a193164cfe7cb8764252e665469bb6",
+    "semantic_hash": "08a193164cfe7cb8764252e665469bb6"
+  },
+  "unpacked_ppt/ppt/media/image3.jpeg": {
+    "mtime": 1783956258.0,
+    "ast_hash": "2e98352cf1904cbfed06ee119b3dd21b",
+    "semantic_hash": "2e98352cf1904cbfed06ee119b3dd21b"
+  },
+  "unpacked_ppt/ppt/media/image4.jpeg": {
+    "mtime": 1783956258.0,
+    "ast_hash": "7f9c4d705b1db96e73cd280bb0b29dea",
+    "semantic_hash": "7f9c4d705b1db96e73cd280bb0b29dea"
+  },
+  "unpacked_ppt/ppt/media/image5.png": {
+    "mtime": 1783956258.0,
+    "ast_hash": "c32a2d701ba8fd40a10015454ef580df",
+    "semantic_hash": "c32a2d701ba8fd40a10015454ef580df"
+  },
+  "unpacked_ppt/ppt/media/image6.png": {
+    "mtime": 1783956258.0,
+    "ast_hash": "a3577b5390fc37d3daa4b40a3815af8e",
+    "semantic_hash": "a3577b5390fc37d3daa4b40a3815af8e"
+  },
+  "Versions/cla(the right working version with updated ui).json": {
+    "mtime": 1784047120.450625,
+    "ast_hash": "b436b1d509b0fd076796b12e7d3870ec",
+    "semantic_hash": ""
+  }
+}

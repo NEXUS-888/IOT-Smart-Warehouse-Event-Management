@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/warehouse.test.js",
+    "check:js": "node --check website/app.js && node --check deploy.js && node --check generate_flow.js",
+    "check:python": "python -m py_compile pharma_simulator_gui.py"
+  },
+  "dependencies": {
+    "mqtt": "^5.15.2"
+  }
+}
