@@ -692,7 +692,7 @@
         "type": "function",
         "z": "tab03_correlation",
         "name": "Event Logger",
-        "func": "// Centralized Event Logger\n// Stores all events in chronological order (newest first)\n// Timeline is NEVER severity-sorted, only chronological\nvar event = msg.payload;\nif (!event || !event.eventId) return null;\nvar log = global.get(\"eventLog\") || [];\nlog.unshift({\n    time: new Date(event.timestamp).toLocaleTimeString(),\n    date: new Date(event.timestamp).toLocaleDateString(),\n    eventId: event.eventId,\n    eventType: event.eventType,\n    source: event.source,\n    severity: event.severity,\n    data: event.data\n});\nlog = log.slice(0, 100);\nglobal.set(\"eventLog\", log);\nmsg.payload = log;\nmsg.topic = \"timeline\";\nreturn msg;",
+        "func": "// Centralized Event Logger\n// Stores all events in chronological order (newest first)\n// Timeline is NEVER severity-sorted, only chronological\nvar event = msg.payload;\nif (!event || !event.eventId) return null;\nvar log = global.get(\"eventLog\") || [];\nlog.unshift({\n    time: new Date(event.timestamp).toLocaleTimeString(),\n    date: new Date(event.timestamp).toLocaleDateString(),\n    eventId: event.eventId,\n    eventType: event.eventType,\n    source: event.source,\n    severity: event.severity,\n    data: event.data\nlog = log.slice(0, 100);\nlog.sort(function(a, b) {\n    var numA = parseInt((a.eventId || \"\").replace(/\\D/g, \"\") || 0, 10);\n    var numB = parseInt((b.eventId || \"\").replace(/\\D/g, \"\") || 0, 10);\n    return numB - numA;\n});\nglobal.set(\"eventLog\", log);\nmsg.payload = log;\nmsg.topic = \"timeline\";\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
