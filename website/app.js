@@ -26,27 +26,27 @@ const chartHistory = {
 // DATA FETCHING & API ACTION POSTING
 // ============================================================
 async function fetchDashboard() {
-    if (refreshController) refreshController.abort();
-    refreshController = new AbortController();
     try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
         const res = await fetch(`${API_BASE}/api/dashboard`, {
             headers: API_KEY ? { 'x-api-key': API_KEY } : {},
-            signal: refreshController.signal,
+            signal: controller.signal,
         });
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         isConnected = true;
         lastData = data;
+        document.body.classList.remove('data-stale');
         updateUI(data);
         updateConnectionStatus(true);
     } catch (err) {
-        if (err.name === 'AbortError') return;
-        console.error('Fetch error:', err);
+        if (err.name === 'AbortError') console.warn('Fetch request timed out (6s)');
+        else console.error('Fetch error:', err);
         isConnected = false;
         updateConnectionStatus(false);
         document.body.classList.add('data-stale');
-    } finally {
-        refreshController = null;
     }
 }
 
