@@ -305,25 +305,33 @@ function updateEventTimeline(events) {
     const countEl = document.getElementById('events-count');
     if (!listEl) return;
 
-    const list = events || [];
-    if (countEl) countEl.textContent = list.length;
+    const rawList = events || [];
+    if (countEl) countEl.textContent = rawList.length;
 
-    if (list.length === 0) {
+    if (rawList.length === 0) {
         listEl.innerHTML = `<div class="empty-state"><div class="empty-text">No entries in log.</div></div>`;
         return;
     }
 
-    listEl.innerHTML = list.slice(0, 15).map(evt => {
+    // Sort strictly in descending order by eventId number or timestamp so newest is ALWAYS on top
+    const sortedList = [...rawList].sort((a, b) => {
+        const idA = parseInt((a.eventId || '').replace('EVT-', ''), 10) || a.timestamp || 0;
+        const idB = parseInt((b.eventId || '').replace('EVT-', ''), 10) || b.timestamp || 0;
+        return idB - idA;
+    });
+
+    listEl.innerHTML = sortedList.map(evt => {
         const severity = (evt.severity || 'INFO').toLowerCase();
         const type = (evt.eventType || evt.type || 'EVENT').replace(/_/g, ' ');
         const time = evt.time || (evt.timestamp ? new Date(evt.timestamp).toLocaleTimeString() : '--:--');
+        const idBadge = evt.eventId ? `<span style="opacity: 0.85; font-family: var(--font-mono); font-size: 11px; margin-right: 6px;">[${evt.eventId}]</span>` : '';
         return `
             <div class="timeline-item ${severity}">
                 <div class="timeline-meta">
                     <span class="timeline-time">${time}</span>
                     <span class="timeline-source">${evt.source || 'SYSTEM'}</span>
                 </div>
-                <div class="timeline-type">${type}</div>
+                <div class="timeline-type">${idBadge}${type}</div>
             </div>`;
     }).join('');
 }
