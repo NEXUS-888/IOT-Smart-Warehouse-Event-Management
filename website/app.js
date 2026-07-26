@@ -581,63 +581,77 @@ function updatePotencyAndPOs(data) {
 // REAL-TIME CHARTS INTEGRATION (CHART.JS)
 // ============================================================
 function initCharts() {
-    const envCtx = document.getElementById('env-chart')?.getContext('2d');
-    const invCtx = document.getElementById('inventory-chart')?.getContext('2d');
-
-    if (envCtx) {
-        envChart = new Chart(envCtx, {
-            type: 'line',
-            data: {
-                labels: chartHistory.labels,
-                datasets: [
-                    {
-                        label: 'Temperature (°C)',
-                        data: chartHistory.temp,
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    },
-                    {
-                        label: 'Humidity (%)',
-                        data: chartHistory.hum,
-                        borderColor: '#38bdf8',
-                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }
-                ]
-            },
-            options: getChartOptions('Environment (°C / %)')
-        });
+    if (typeof Chart === 'undefined') {
+        console.warn('Chart.js CDN not loaded. Skipping chart initialization.');
+        return;
     }
+    try {
+        const envCtx = document.getElementById('env-chart')?.getContext('2d');
+        const invCtx = document.getElementById('inventory-chart')?.getContext('2d');
 
-    if (invCtx) {
-        inventoryChart = new Chart(invCtx, {
-            type: 'line',
-            data: {
-                labels: chartHistory.labels,
-                datasets: [
-                    {
-                        label: 'Shelf 1 Distance (cm)',
-                        data: chartHistory.shelf1,
-                        borderColor: '#22c55e',
-                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
-                        tension: 0.3
-                    },
-                    {
-                        label: 'Shelf 2 Distance (cm)',
-                        data: chartHistory.shelf2,
-                        borderColor: '#a855f7',
-                        backgroundColor: 'rgba(168, 85, 247, 0.1)',
-                        tension: 0.3
-                    }
-                ]
-            },
-            options: getChartOptions('Distance (cm)')
-        });
+        if (envCtx) {
+            envChart = new Chart(envCtx, {
+                type: 'line',
+                data: {
+                    labels: chartHistory.labels,
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: chartHistory.temp,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Humidity (%)',
+                            data: chartHistory.hum,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: getChartOptions('Environment (°C / %)')
+            });
+        }
+
+        if (invCtx) {
+            inventoryChart = new Chart(invCtx, {
+                type: 'line',
+                data: {
+                    labels: chartHistory.labels,
+                    datasets: [
+                        {
+                            label: 'Shelf 1 Distance (cm)',
+                            data: chartHistory.shelf1,
+                            borderColor: '#22c55e',
+                            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Shelf 2 Distance (cm)',
+                            data: chartHistory.shelf2,
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: getChartOptions('Stock Depth (cm)')
+            });
+        }
+    } catch (chartErr) {
+        console.error('Chart initialization error:', chartErr);
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    initCharts();
+});
 
 function updateCharts(data) {
     if (!data) return;
@@ -835,11 +849,7 @@ function setupModalEvents() {
             name: name || 'Worker'
         });
         closeModal('modal-register');
-    // Auto-update modal dropdowns if available
-    const regSelect = document.getElementById('reg-mac');
-    if (regSelect && data.detectedDevices) {
-        // Can be used for quick fill
-    }
+    });
 }
 
 // ============================================================
@@ -1104,10 +1114,14 @@ function showToast(message, type = 'info') {
 // INITIALIZATION
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-    initCharts();
-    setupModalEvents();
-    fetchDashboard();
+    // 1. Clock & Modals first
+    try { updateClock(); setInterval(updateClock, 1000); } catch (e) {}
+    try { setupModalEvents(); } catch (e) {}
+
+    // 2. Fetch telemetry data
+    try { fetchDashboard(); } catch (e) {}
     setInterval(fetchDashboard, REFRESH_INTERVAL);
-    setInterval(updateClock, 1000);
-    updateClock();
+
+    // 3. Init Charts defensively
+    try { initCharts(); } catch (e) {}
 });
