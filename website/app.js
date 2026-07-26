@@ -38,9 +38,13 @@ async function fetchDashboard() {
         const data = await res.json();
         isConnected = true;
         lastData = data;
-        document.body.classList.remove('data-stale');
-        updateUI(data);
         updateConnectionStatus(true);
+        document.body.classList.remove('data-stale');
+        try {
+            updateUI(data);
+        } catch (uiErr) {
+            console.error('Error rendering UI components:', uiErr);
+        }
     } catch (err) {
         if (err.name === 'AbortError') console.warn('Fetch request timed out (6s)');
         else console.error('Fetch error:', err);
