@@ -1254,6 +1254,7 @@ const eventLogCode = [
 '    source: event.source,',
 '    severity: event.severity,',
 '    data: event.data',
+'});',
 'log = log.slice(0, 100);',
 'log.sort(function(a, b) {',
 '    var numA = parseInt((a.eventId || "").replace(/\\D/g, "") || 0, 10);',
