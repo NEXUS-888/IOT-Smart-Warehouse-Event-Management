@@ -11,8 +11,20 @@ graphify-out/
 .claude/
 agent/
 
-# Temp backups & scratch dumps
+# Temp backups, scratch dumps, and intermediate scripts
 Versions/
+Report_Generation_Scripts/
+docs/
+tests/
 cla.json
 skills-lock.json
 read_all_slides.js
+aurdino_code.ino
+esp32_ble_scanner.ino
+flow.json
+generate_flow.js
+deploy.js
+simulator.js
+pharma_simulator_gui.py
+college_logo_check.jpeg
+template-content.md
