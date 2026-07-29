@@ -4,3 +4,15 @@ secrets.h
 __pycache__/
 *.pyc
 node_modules/
+
+# Internal agent tooling & cache
+graphify-out/
+.agents/
+.claude/
+agent/
+
+# Temp backups & scratch dumps
+Versions/
+cla.json
+skills-lock.json
+read_all_slides.js
