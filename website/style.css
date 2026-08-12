@@ -1265,6 +1265,13 @@ body.intel-mode-active .intel-card::after {
   align-items: center;
 }
 
+.chatbot-settings-panel {
+  padding: 14px 18px;
+  background: rgba(15, 23, 42, 0.98);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+  animation: chatMsgFade 0.2s ease forwards;
+}
+
 .chatbot-header-info {
   display: flex;
   align-items: center;

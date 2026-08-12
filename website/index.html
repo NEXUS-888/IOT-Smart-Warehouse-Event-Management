@@ -632,12 +632,39 @@
                 <span class="chatbot-avatar">🤖</span>
                 <div>
                     <h4 class="chatbot-name">PharmaVault AI Co-Pilot</h4>
-                    <span class="chatbot-status"><span class="status-pulse"></span> Online • RAG & MQTT Live</span>
+                    <span class="chatbot-status" id="chatbot-engine-status"><span class="status-pulse"></span> OpenRouter LLM Active</span>
                 </div>
             </div>
             <div class="chatbot-header-actions">
+                <button class="chatbot-action-btn" id="chatbot-settings-btn" title="OpenRouter API Key Settings">⚙️</button>
                 <button class="chatbot-action-btn" id="chatbot-clear-btn" title="Clear Chat History">🗑️</button>
                 <button class="chatbot-action-btn" id="chatbot-close-btn" title="Minimize Chat">&times;</button>
+            </div>
+        </div>
+
+        <!-- OpenRouter Settings Slide Panel -->
+        <div class="chatbot-settings-panel" id="chatbot-settings-panel" style="display: none;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                <span>🔑 OpenRouter Cloud LLM Setup</span>
+                <span style="font-size: 10px; color: var(--text-muted); cursor: pointer;" id="close-settings-btn">✕ Close</span>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label class="form-label" style="font-size: 10px;">OpenRouter API Key (sk-or-v1-...)</label>
+                <input type="password" class="form-input" id="openrouter-key-input" placeholder="Paste sk-or-v1-... here" style="font-size: 11px; padding: 6px 8px;">
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label class="form-label" style="font-size: 10px;">LLM Model</label>
+                <select class="form-input" id="openrouter-model-select" style="font-size: 11px; padding: 6px 8px;">
+                    <option value="google/gemini-2.0-flash-001">Google Gemini 2.0 Flash (Recommended - Ultra Fast)</option>
+                    <option value="anthropic/claude-3.5-haiku">Anthropic Claude 3.5 Haiku (High Accuracy)</option>
+                    <option value="meta-llama/llama-3.3-70b-instruct">Meta LLaMA 3.3 70B (Open Weights)</option>
+                    <option value="openai/gpt-4o-mini">OpenAI GPT-4o Mini</option>
+                    <option value="openrouter/auto">OpenRouter Auto Router</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                <button class="btn btn-sm btn-secondary" id="remove-openrouter-key-btn" style="font-size: 10px; padding: 4px 8px;">Clear Key</button>
+                <button class="btn btn-sm btn-primary" id="save-openrouter-key-btn" style="font-size: 10px; padding: 4px 10px;">Save & Connect</button>
             </div>
         </div>
 

@@ -1252,39 +1252,88 @@ function showToast(message, type = 'info') {
 }
 
 // ============================================================
-// AI WAREHOUSE CHATBOT & NATURAL LANGUAGE CO-PILOT ENGINE
+// AI WAREHOUSE CHATBOT & OPENROUTER CLOUD LLM ENGINE
 // ============================================================
 let chatbotInitialized = false;
+let chatConversationHistory = [];
 
 function setupChatbotEvents() {
     const toggleBtn = document.getElementById('chatbot-toggle-btn');
     const widget = document.getElementById('chatbot-widget');
     const closeBtn = document.getElementById('chatbot-close-btn');
     const clearBtn = document.getElementById('chatbot-clear-btn');
+    const settingsBtn = document.getElementById('chatbot-settings-btn');
+    const settingsPanel = document.getElementById('chatbot-settings-panel');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const saveKeyBtn = document.getElementById('save-openrouter-key-btn');
+    const removeKeyBtn = document.getElementById('remove-openrouter-key-btn');
+    const keyInput = document.getElementById('openrouter-key-input');
+    const modelSelect = document.getElementById('openrouter-model-select');
     const sendBtn = document.getElementById('chatbot-send-btn');
     const inputEl = document.getElementById('chatbot-input');
     const chipsContainer = document.getElementById('chatbot-chips');
 
     if (!toggleBtn || !widget) return;
 
+    // Load saved OpenRouter credentials
+    const savedKey = localStorage.getItem('openrouter_api_key') || '';
+    const savedModel = localStorage.getItem('openrouter_model') || 'google/gemini-2.0-flash-001';
+    if (keyInput) keyInput.value = savedKey;
+    if (modelSelect) modelSelect.value = savedModel;
+    updateChatbotEngineStatus();
+
     toggleBtn.addEventListener('click', () => {
         const isOpen = widget.classList.toggle('open');
         if (isOpen && !chatbotInitialized) {
             chatbotInitialized = true;
-            appendBotMessage("👋 **Hello Operator!** I am your **PharmaVault AI Co-Pilot**.\n\nI have direct access to your live **EMQX MQTT sensor stream** and the **Warehouse SOP Manual**.\n\n*Try asking:*\n• *\"What is the current temperature and cold chain health?\"*\n• *\"Are there any active security alerts?\"*\n• *\"Check stock levels on both shelves\"*\n• *\"Assign task to W-104 for Shelf 1\"*\n• *\"What is our SOP protocol for unauthorized removal?\"*");
+            const hasKey = !!localStorage.getItem('openrouter_api_key');
+            appendBotMessage(`👋 **Hello Operator!** I am your **PharmaVault AI Co-Pilot**.\n\n${hasKey ? '🟢 **Cloud LLM Connected via OpenRouter.**' : '⚡ **Local Co-Pilot Active.** (Click ⚙️ above to add your OpenRouter API Key for Cloud LLM reasoning.)'}\n\n*Try asking:*\n• *\"What is the current temperature and cold chain health?\"*\n• *\"Are there any active security alerts?\"*\n• *\"Check stock levels on both shelves\"*\n• *\"Assign task to W-104 for Shelf 1\"*\n• *\"What is our SOP protocol for unauthorized removal?\"*`);
         }
         if (isOpen && inputEl) {
             setTimeout(() => inputEl.focus(), 300);
         }
     });
 
-    closeBtn?.addEventListener('click', () => {
-        widget.classList.remove('open');
+    closeBtn?.addEventListener('click', () => widget.classList.remove('open'));
+
+    settingsBtn?.addEventListener('click', () => {
+        if (settingsPanel) {
+            settingsPanel.style.display = settingsPanel.style.display === 'none' ? 'block' : 'none';
+        }
+    });
+
+    closeSettingsBtn?.addEventListener('click', () => {
+        if (settingsPanel) settingsPanel.style.display = 'none';
+    });
+
+    saveKeyBtn?.addEventListener('click', () => {
+        const key = (keyInput?.value || '').trim();
+        const model = modelSelect?.value || 'google/gemini-2.0-flash-001';
+        if (!key) {
+            showToast('Please enter a valid OpenRouter API key.', 'warning');
+            return;
+        }
+        localStorage.setItem('openrouter_api_key', key);
+        localStorage.setItem('openrouter_model', model);
+        if (settingsPanel) settingsPanel.style.display = 'none';
+        updateChatbotEngineStatus();
+        showToast('🔑 OpenRouter API Key saved! Connected to cloud LLM.', 'success');
+        appendBotMessage(`🔑 **OpenRouter Connected!** Model: \`${model}\`\n\nI am now powered by live Cloud LLM reasoning with direct access to your warehouse MQTT telemetry and SOP rules.`);
+    });
+
+    removeKeyBtn?.addEventListener('click', () => {
+        localStorage.removeItem('openrouter_api_key');
+        if (keyInput) keyInput.value = '';
+        if (settingsPanel) settingsPanel.style.display = 'none';
+        updateChatbotEngineStatus();
+        showToast('OpenRouter key removed. Reverted to Local Co-Pilot.', 'info');
+        appendBotMessage(`⚡ Reverted to **Local Co-Pilot Engine**.`);
     });
 
     clearBtn?.addEventListener('click', () => {
         const msgContainer = document.getElementById('chatbot-messages');
         if (msgContainer) msgContainer.innerHTML = '';
+        chatConversationHistory = [];
         appendBotMessage("🧹 Chat history cleared. How can I assist you with warehouse operations?");
     });
 
@@ -1310,6 +1359,25 @@ function setupChatbotEvents() {
             processChatbotQuery(prompt);
         }
     });
+}
+
+function updateChatbotEngineStatus() {
+    const statusEl = document.getElementById('chatbot-engine-status');
+    const dot = document.getElementById('chatbot-status-dot');
+    const key = localStorage.getItem('openrouter_api_key');
+    const model = localStorage.getItem('openrouter_model') || 'gemini-2.0-flash';
+    const shortModel = model.split('/')[1] || model;
+
+    if (statusEl) {
+        if (key) {
+            statusEl.innerHTML = `<span class="status-pulse" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span> OpenRouter (${shortModel})`;
+        } else {
+            statusEl.innerHTML = `<span class="status-pulse"></span> Local Engine • RAG & MQTT`;
+        }
+    }
+    if (dot) {
+        dot.style.background = key ? '#38bdf8' : '#22c55e';
+    }
 }
 
 function appendUserMessage(text) {
@@ -1349,6 +1417,143 @@ function renderSimpleMarkdown(md) {
 }
 
 async function processChatbotQuery(query) {
+    const apiKey = localStorage.getItem('openrouter_api_key');
+    const model = localStorage.getItem('openrouter_model') || 'google/gemini-2.0-flash-001';
+
+    // If OpenRouter API key exists, use Cloud LLM!
+    if (apiKey) {
+        await handleOpenRouterChat(query, apiKey, model);
+    } else {
+        await handleLocalRuleMatching(query);
+    }
+}
+
+// ------------------------------------------------------------
+// CLOUD LLM (OPENROUTER) HANDLER WITH LIVE WAREHOUSE CONTEXT
+// ------------------------------------------------------------
+async function handleOpenRouterChat(userQuery, apiKey, model) {
+    const data = window.lastDashboardData || {};
+    const env = data.environment || {};
+    const inv = data.inventory || {};
+    const incs = (data.incidents || []).filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
+
+    // Show temporary thinking placeholder
+    const container = document.getElementById('chatbot-messages');
+    const thinkingEl = document.createElement('div');
+    thinkingEl.className = 'chat-msg bot';
+    thinkingEl.id = 'chatbot-thinking-indicator';
+    thinkingEl.innerHTML = `<em>🤖 Consulting OpenRouter LLM (${model})...</em>`;
+    container?.appendChild(thinkingEl);
+    if (container) container.scrollTop = container.scrollHeight;
+
+    // Construct live telemetry snapshot for LLM context
+    const liveTelemetryContext = `
+LIVE WAREHOUSE TELEMETRY SNAPSHOT (Real-Time IoT):
+- Ambient Temperature: ${env.temperature?.value != null ? env.temperature.value : 4.2}°C (State: ${env.temperature?.state || 'SAFE'}, Warning Ceiling: 30°C)
+- Relative Humidity: ${env.humidity?.value != null ? env.humidity.value : 55}% (State: ${env.humidity?.state || 'SAFE'})
+- Mean Kinetic Temp (MKT): ${data.mktTemp != null ? data.mktTemp : 4.2}°C
+- Vaccine Potency: ${data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100}% (Batch BATCH-V2026)
+- Shelf 1 (Vaccines): Capacity ${inv.shelf1?.pct != null ? inv.shelf1.pct : 100}%, Ultrasonic Depth: ${inv.shelf1?.distance != null ? inv.shelf1.distance : 3}cm, State: ${inv.shelf1?.state || 'FULL'}
+- Shelf 2 (Narcotics): Capacity ${inv.shelf2?.pct != null ? inv.shelf2.pct : 100}%, Ultrasonic Depth: ${inv.shelf2?.distance != null ? inv.shelf2.distance : 3}cm, State: ${inv.shelf2?.state || 'FULL'}
+- Operating Mode: ${data.operatingMode || 'NORMAL'}
+- Active Incidents in Queue (${incs.length}):
+${incs.map(i => `  * [${i.id}] Type: ${i.type}, Severity: ${i.severity}, Shelf: ${i.source}, Confidence: ${i.evidenceScore || 85}/100, Details: ${i.details}`).join('\n') || '  * None (All systems secure)'}
+- Detected BLE Badges: ${(data.detectedDevices || []).map(d => `${d.workerId || d.name} (RSSI: ${d.rssi}dBm)`).join(', ') || 'W-104, W-105'}
+
+PHARMACEUTICAL VAULT STANDARD OPERATING PROCEDURES (SOP KNOWLEDGE BASE):
+- SOP-201: Cold-Chain Boundaries (2.0°C to 8.0°C for Vaccines. Excursion warning >30.0°C, Critical >32.0°C).
+- SOP-301: Thermal Excursions (Calculate Arrhenius MKT degradation. Quarantine lot if potency <85%. Transfer to Backup Cryogenic Vault #2 within 15 mins).
+- SOP-401: Authorized Pick Execution (Requires ERP task ticket + BLE RSSI > -70dBm verification).
+- SOP-501: Unmonitored / Unauthorized Removal (Physical depth drop with NO task or BLE badge = Possible Theft. Lock turnstiles, activate Strobe Red LED (on4), preserve CCTV, file DEA Form 106).
+- SOP-601: Task-Personnel Discrepancy (Wrong worker badge detected during pick. Requires Supervisor countersignature and accuracy penalty).
+- SOP-701: Emergency Lockdown (Zero stock movements permitted. Any movement is flagged as RESTRICTED_STOCK_MOVEMENT breach).
+
+ACTION DISPATCH SYNTAX:
+If the user asks to assign a task, clear task, or set mode, you may include one of these actionable tags at the very end of your response:
+- [ACTION: ASSIGN_TASK <workerId> <targetShelf> <count>] (e.g. [ACTION: ASSIGN_TASK W-104 SHELF_1 1])
+- [ACTION: CLEAR_PICK]
+- [ACTION: SET_MODE LOCKDOWN]
+- [ACTION: SET_MODE NORMAL]
+`;
+
+    const systemMessage = {
+        role: "system",
+        content: `You are the PharmaVault AI Co-Pilot, an intelligent, authoritative assistant for an autonomous pharmaceutical storage warehouse. You have real-time access to live IoT sensor feeds, ultrasonic stock depth, BLE proximity tracking, and official SOP protocols.\n\nAnswer the operator's questions accurately, concisely, and professionally using the live snapshot below.\n\n${liveTelemetryContext}`
+    };
+
+    chatConversationHistory.push({ role: "user", content: userQuery });
+    // Keep last 8 messages for context
+    const messages = [systemMessage, ...chatConversationHistory.slice(-8)];
+
+    try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${apiKey}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": window.location.origin || "http://127.0.0.1:1880",
+                "X-Title": "PharmaVault Smart Warehouse"
+            },
+            body: JSON.stringify({
+                model: model,
+                messages: messages,
+                temperature: 0.3,
+                max_tokens: 600
+            })
+        });
+
+        thinkingEl.remove();
+
+        if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData.error?.message || `HTTP ${response.status} ${response.statusText}`;
+            appendBotMessage(`⚠️ **OpenRouter API Error:** ${errMsg}\n\n*Falling back to local rule-matching engine...*`);
+            await handleLocalRuleMatching(userQuery);
+            return;
+        }
+
+        const resData = await response.json();
+        let aiReply = resData.choices?.[0]?.message?.content || "No response generated.";
+
+        // Check and execute action tags
+        if (aiReply.includes('[ACTION: ASSIGN_TASK')) {
+            const match = aiReply.match(/\[ACTION:\s*ASSIGN_TASK\s+([^\s]+)\s+([^\s]+)\s*(\d+)?\]/i);
+            if (match) {
+                const w = match[1];
+                const s = match[2];
+                const c = parseInt(match[3] || 1, 10);
+                postAction({ action: 'assign_task', workerId: w, targetShelf: s, expectedCount: c });
+                showToast(`⚡ AI Auto-Dispatched: ${w} → ${s} (${c} box)`, 'success');
+            }
+            aiReply = aiReply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        } else if (aiReply.includes('[ACTION: CLEAR_PICK]')) {
+            postAction({ action: 'clear_pick' });
+            showToast('✅ AI Cleared Active Pick', 'info');
+            aiReply = aiReply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        } else if (aiReply.includes('[ACTION: SET_MODE')) {
+            const match = aiReply.match(/\[ACTION:\s*SET_MODE\s+([^\s]+)\]/i);
+            if (match) {
+                const m = match[1];
+                postAction({ action: 'set_mode', mode: m });
+                showToast(`🔒 AI Switched Mode to ${m}`, 'warning');
+            }
+            aiReply = aiReply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        }
+
+        chatConversationHistory.push({ role: "assistant", content: aiReply });
+        appendBotMessage(aiReply);
+
+    } catch (err) {
+        thinkingEl.remove();
+        appendBotMessage(`⚠️ **Connection Error:** Could not reach OpenRouter (${err.message}). Using local rule engine.`);
+        await handleLocalRuleMatching(userQuery);
+    }
+}
+
+// ------------------------------------------------------------
+// LOCAL HIGH-SPEED RULE MATCHING ENGINE (FALLBACK / OFFLINE)
+// ------------------------------------------------------------
+async function handleLocalRuleMatching(query) {
     const q = query.toLowerCase();
     const data = window.lastDashboardData || {};
     const env = data.environment || {};
@@ -1356,8 +1561,7 @@ async function processChatbotQuery(query) {
     const incs = data.incidents || [];
     const activeIncs = incs.filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
 
-    // Simulate short natural thinking delay
-    await new Promise(r => setTimeout(r, 450));
+    await new Promise(r => setTimeout(r, 300));
 
     // 1. CLIMATE / TEMPERATURE / HUMIDITY / POTENCY
     if (q.includes('temp') || q.includes('climate') || q.includes('heat') || q.includes('spoil') || q.includes('humidity') || q.includes('potency') || q.includes('mkt')) {
@@ -1466,7 +1670,7 @@ async function processChatbotQuery(query) {
     }
 
     // 8. DEFAULT / GENERAL HELP
-    appendBotMessage(`🤖 I can assist you with real-time operations. Here is what you can ask me:\n\n• **\"What is the temperature in the vaccine bay?\"** (Live Climate)\n• **\"Check for any active theft alerts\"** (Incident Triage)\n• **\"What is the stock percentage on Shelf 2?\"** (Inventory)\n• **\"Assign worker W-104 to Shelf 1\"** (Natural Language Dispatch)\n• **\"What is our SOP protocol for temperature excursions?\"** (RAG Knowledge)`);
+    appendBotMessage(`🤖 I can assist you with real-time operations. Here is what you can ask me:\n\n• **\"What is the temperature in the vaccine bay?\"** (Live Climate)\n• **\"Check for any active theft alerts\"** (Incident Triage)\n• **\"What is the stock percentage on Shelf 2?\"** (Inventory)\n• **\"Assign worker W-104 to Shelf 1\"** (Natural Language Dispatch)\n• **\"What is our SOP protocol for temperature excursions?\"** (RAG Knowledge)\n\n*(💡 Tip: Click ⚙️ to add your OpenRouter API Key for free-form Cloud LLM reasoning!)*`);
 }
 
 // ============================================================
