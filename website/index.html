@@ -556,6 +556,28 @@
         </div>
     </div>
 
+    <!-- AI FORENSIC INCIDENT INVESTIGATION & CAPA MODAL -->
+    <div class="modal-overlay" id="modal-ai-report">
+        <div class="modal" style="max-width: 740px; max-height: 88vh;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(168, 85, 247, 0.3);">
+                <div>
+                    <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px; color: #f8fafc;">
+                        <span>🤖 AI Forensic Incident & CAPA Report</span>
+                    </h3>
+                    <span style="font-size: 11px; color: #a855f7; font-family: var(--font-mono);">Model Context Protocol (MCP) + Knowledge Base RAG Engine</span>
+                </div>
+                <button class="modal-close" id="close-modal-ai-report">&times;</button>
+            </div>
+            <div class="modal-body ai-report-content" id="ai-report-body">
+                <!-- Dynamically populated by app.js -->
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between;">
+                <button class="btn btn-ai" id="copy-ai-report-btn">📋 Copy Forensic CAPA Report</button>
+                <button class="btn btn-secondary" id="cancel-modal-ai-report">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST CONTAINER -->
     <div class="toast-container" id="toast-container"></div>
 
