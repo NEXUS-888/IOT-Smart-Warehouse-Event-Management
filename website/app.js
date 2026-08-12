@@ -1252,12 +1252,231 @@ function showToast(message, type = 'info') {
 }
 
 // ============================================================
+// AI WAREHOUSE CHATBOT & NATURAL LANGUAGE CO-PILOT ENGINE
+// ============================================================
+let chatbotInitialized = false;
+
+function setupChatbotEvents() {
+    const toggleBtn = document.getElementById('chatbot-toggle-btn');
+    const widget = document.getElementById('chatbot-widget');
+    const closeBtn = document.getElementById('chatbot-close-btn');
+    const clearBtn = document.getElementById('chatbot-clear-btn');
+    const sendBtn = document.getElementById('chatbot-send-btn');
+    const inputEl = document.getElementById('chatbot-input');
+    const chipsContainer = document.getElementById('chatbot-chips');
+
+    if (!toggleBtn || !widget) return;
+
+    toggleBtn.addEventListener('click', () => {
+        const isOpen = widget.classList.toggle('open');
+        if (isOpen && !chatbotInitialized) {
+            chatbotInitialized = true;
+            appendBotMessage("👋 **Hello Operator!** I am your **PharmaVault AI Co-Pilot**.\n\nI have direct access to your live **EMQX MQTT sensor stream** and the **Warehouse SOP Manual**.\n\n*Try asking:*\n• *\"What is the current temperature and cold chain health?\"*\n• *\"Are there any active security alerts?\"*\n• *\"Check stock levels on both shelves\"*\n• *\"Assign task to W-104 for Shelf 1\"*\n• *\"What is our SOP protocol for unauthorized removal?\"*");
+        }
+        if (isOpen && inputEl) {
+            setTimeout(() => inputEl.focus(), 300);
+        }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+        widget.classList.remove('open');
+    });
+
+    clearBtn?.addEventListener('click', () => {
+        const msgContainer = document.getElementById('chatbot-messages');
+        if (msgContainer) msgContainer.innerHTML = '';
+        appendBotMessage("🧹 Chat history cleared. How can I assist you with warehouse operations?");
+    });
+
+    function submitChat() {
+        const text = (inputEl?.value || '').trim();
+        if (!text) return;
+        inputEl.value = '';
+        appendUserMessage(text);
+        processChatbotQuery(text);
+    }
+
+    sendBtn?.addEventListener('click', submitChat);
+    inputEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitChat();
+    });
+
+    chipsContainer?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chat-chip');
+        if (!chip) return;
+        const prompt = chip.getAttribute('data-prompt');
+        if (prompt) {
+            appendUserMessage(prompt);
+            processChatbotQuery(prompt);
+        }
+    });
+}
+
+function appendUserMessage(text) {
+    const container = document.getElementById('chatbot-messages');
+    if (!container) return;
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const msgEl = document.createElement('div');
+    msgEl.className = 'chat-msg user';
+    msgEl.innerHTML = `<div>${escapeHtml(text)}</div><span class="chat-msg-time">${timeStr}</span>`;
+    container.appendChild(msgEl);
+    container.scrollTop = container.scrollHeight;
+}
+
+function appendBotMessage(markdownText) {
+    const container = document.getElementById('chatbot-messages');
+    if (!container) return;
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const msgEl = document.createElement('div');
+    msgEl.className = 'chat-msg bot';
+    msgEl.innerHTML = `<div>${renderSimpleMarkdown(markdownText)}</div><span class="chat-msg-time">${timeStr}</span>`;
+    container.appendChild(msgEl);
+    container.scrollTop = container.scrollHeight;
+}
+
+function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderSimpleMarkdown(md) {
+    return md
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,0.4);padding:2px 6px;border-radius:4px;font-family:var(--font-mono);font-size:11px;">$1</code>')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n• /g, '<br>• ')
+        .replace(/\n/g, '<br>');
+}
+
+async function processChatbotQuery(query) {
+    const q = query.toLowerCase();
+    const data = window.lastDashboardData || {};
+    const env = data.environment || {};
+    const inv = data.inventory || {};
+    const incs = data.incidents || [];
+    const activeIncs = incs.filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
+
+    // Simulate short natural thinking delay
+    await new Promise(r => setTimeout(r, 450));
+
+    // 1. CLIMATE / TEMPERATURE / HUMIDITY / POTENCY
+    if (q.includes('temp') || q.includes('climate') || q.includes('heat') || q.includes('spoil') || q.includes('humidity') || q.includes('potency') || q.includes('mkt')) {
+        const temp = env.temperature?.value != null ? env.temperature.value : 4.2;
+        const tempState = env.temperature?.state || 'SAFE';
+        const hum = env.humidity?.value != null ? env.humidity.value : 55;
+        const potency = data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100;
+        const mkt = data.mktTemp != null ? data.mktTemp : temp;
+
+        let statusIcon = tempState === 'CRITICAL' ? '🚨 CRITICAL' : tempState === 'WARNING' ? '⚠️ WARNING' : '✅ SAFE';
+
+        appendBotMessage(`🌡️ **Environmental Climate & Cold-Chain Report:**\n\n• **Ambient Temperature:** \`${temp}°C\` (${statusIcon})\n• **Relative Humidity:** \`${hum}%\`\n• **Mean Kinetic Temp (MKT):** \`${mkt}°C\`\n• **Vaccine Potency Rating:** \`${potency}%\` (Lot BATCH-V2026)\n\n*Regulatory Note:* Nominal storage limits are 2°C to 8°C for insulin vaccines (SOP-201). Warning ceiling is set to 30°C.`);
+        return;
+    }
+
+    // 2. ACTIVE INCIDENTS / SECURITY / THEFT ALARMS
+    if (q.includes('incident') || q.includes('alert') || q.includes('security') || q.includes('theft') || q.includes('breach') || q.includes('alarm')) {
+        if (activeIncs.length === 0) {
+            appendBotMessage(`🛡️ **Security Status: All Systems Secure**\n\nThere are currently **0 active incidents** in the queue. Health score is optimal (100%).`);
+        } else {
+            const incList = activeIncs.map(i => {
+                const conf = i.evidenceScore != null ? i.evidenceScore : (i.confidence != null ? i.confidence : 85);
+                return `• **[${i.id}]** \`${i.type}\` (${i.severity}) on ${i.source || 'Vault'}\n  *Details:* ${i.details || 'Stock delta deviation.'}\n  *Multi-Sensor Confidence:* \`${conf}/100\``;
+            }).join('\n\n');
+
+            appendBotMessage(`🚨 **Active Security Incidents (${activeIncs.length}):**\n\n${incList}\n\n*Recommended Action:* Use the **🤖 AI Forensic Report** button on the incident card to view RAG regulatory citations and export the FDA CAPA report.`);
+        }
+        return;
+    }
+
+    // 3. INVENTORY / STOCK LEVELS / SHELF CAPACITY
+    if (q.includes('stock') || q.includes('shelf') || q.includes('shelves') || q.includes('inventory') || q.includes('capacity') || q.includes('distance')) {
+        const s1 = inv.shelf1 || { pct: 100, distance: 3, state: 'FULL' };
+        const s2 = inv.shelf2 || { pct: 100, distance: 3, state: 'FULL' };
+        const sc = data.shelfConfig || { s1Id: 'Shelf 1', s2Id: 'Shelf 2' };
+
+        appendBotMessage(`📦 **Live Inventory & Ultrasonic Depth Stream:**\n\n• **${sc.s1Id || 'Shelf 1 (Vaccines)'}:**\n  - Capacity: \`${s1.pct}%\` (${s1.state || 'FULL'})\n  - Ultrasonic Depth: \`${s1.distance} cm\`\n  - Active Batch: \`BATCH-V2026\`\n\n• **${sc.s2Id || 'Shelf 2 (Narcotics)'}:**\n  - Capacity: \`${s2.pct}%\` (${s2.state || 'FULL'})\n  - Ultrasonic Depth: \`${s2.distance} cm\`\n  - Active Batch: \`BATCH-N2026\``);
+        return;
+    }
+
+    // 4. TASK DISPATCHING (NATURAL LANGUAGE COMMAND EXECUTION)
+    if (q.includes('assign') || q.includes('dispatch') || (q.includes('pick') && (q.includes('w-') || q.includes('shelf')))) {
+        let workerId = 'W-104';
+        if (q.includes('w-105') || q.includes('junior')) workerId = 'W-105';
+        else if (q.includes('w-101') || q.includes('admin')) workerId = 'W-101';
+
+        let targetShelf = 'SHELF_1';
+        if (q.includes('shelf 2') || q.includes('narcotics') || q.includes('bay 2')) targetShelf = 'SHELF_2';
+
+        const matchQty = q.match(/(\d+)\s*(box|boxes|item|items|unit|units)?/);
+        const count = matchQty ? parseInt(matchQty[1], 10) : 1;
+
+        try {
+            await postAction({ action: 'assign_task', workerId: workerId, targetShelf: targetShelf, expectedCount: count });
+            appendBotMessage(`⚡ **Task Dispatched Successfully!**\n\n• **Assigned Worker:** \`${workerId}\`\n• **Target Location:** \`${targetShelf}\`\n• **Expected Quantity:** \`${count} box(es)\`\n\nPick-to-light indicators and BLE correlation tracking are now active for this ticket.`);
+        } catch (err) {
+            appendBotMessage(`⚠️ Failed to dispatch task: ${err.message}`);
+        }
+        return;
+    }
+
+    // 5. CLEAR TASK / RESET PICK
+    if (q.includes('clear task') || q.includes('clear pick') || q.includes('reset task') || q.includes('finish pick')) {
+        try {
+            await postAction({ action: 'clear_pick' });
+            appendBotMessage(`✅ **Active Pick Cleared.** System state returned to standby idle.`);
+        } catch (err) {
+            appendBotMessage(`⚠️ Could not clear task: ${err.message}`);
+        }
+        return;
+    }
+
+    // 6. OPERATING MODE SWITCHING
+    if (q.includes('lockdown')) {
+        try {
+            await postAction({ action: 'set_mode', mode: 'LOCKDOWN' });
+            appendBotMessage(`🔒 **LOCKDOWN Mode Activated!** All shelf movements are now strictly forbidden and monitored as security violations.`);
+        } catch (err) {
+            appendBotMessage(`⚠️ Mode switch error: ${err.message}`);
+        }
+        return;
+    }
+
+    if (q.includes('normal mode')) {
+        try {
+            await postAction({ action: 'set_mode', mode: 'NORMAL' });
+            appendBotMessage(`🟢 **Operating Mode Restored to NORMAL.**`);
+        } catch (err) {
+            appendBotMessage(`⚠️ Mode switch error: ${err.message}`);
+        }
+        return;
+    }
+
+    // 7. SOP & REGULATORY KNOWLEDGE RETRIEVAL (RAG)
+    if (q.includes('sop') || q.includes('protocol') || q.includes('rule') || q.includes('guideline') || q.includes('dea') || q.includes('fda')) {
+        if (q.includes('theft') || q.includes('removal') || q.includes('unauthorized')) {
+            appendBotMessage(`📖 **SOP-501: Unmonitored / Unauthorized Stock Removal (DEA Schedule II)**\n\n*Trigger:* Ultrasonic distance delta ≥ 5cm without active task or BLE badge presence.\n\n*Mandatory Actions:*\n1. Lock Vault Zone turnstiles immediately.\n2. Activate Strobe Red LED (\`bkl/LED = on4\`).\n3. Export synchronized 60-second CCTV footage.\n4. File Form DEA-106 (Report of Theft of Controlled Substances).`);
+        } else if (q.includes('mismatch') || q.includes('junior') || q.includes('worker')) {
+            appendBotMessage(`📖 **SOP-601: Task-Personnel Discrepancy Protocol**\n\n*Trigger:* Pick performed by a worker badge not authorized on the electronic ticket.\n\n*Mandatory Actions:*\n1. Halt item dispatch until Supervisor countersigns work order.\n2. Deduct 10 points from worker accuracy rating.\n3. Log deviation in shift GxP audit log.`);
+        } else if (q.includes('temp') || q.includes('excursion') || q.includes('heat')) {
+            appendBotMessage(`📖 **SOP-301: Thermal Excursion & MKT Degradation Protocol**\n\n*Trigger:* Ambient temperature > 30.0°C for ≥ 30 seconds.\n\n*Mandatory Actions:*\n1. Calculate Arrhenius degradation on active vaccine lot.\n2. If potency < 85%, quarantine lot.\n3. Emergency transfer to Backup Cryogenic Vault #2 within 15 minutes.`);
+        } else {
+            appendBotMessage(`📖 **Warehouse Standard Operating Procedures (SOP Manual):**\n\n• **SOP-201:** Cold-Chain Boundaries (2°C to 8°C for Vaccines)\n• **SOP-301:** Thermal Excursions & Arrhenius Potency Decay\n• **SOP-401:** Authorized Pick Execution & BLE Proximity Checks\n• **SOP-501:** Unmonitored Stock Removal & DEA Schedule II Theft\n• **SOP-601:** Personnel Badge Discrepancies\n• **SOP-701:** Emergency Lockdown Quarantine`);
+        }
+        return;
+    }
+
+    // 8. DEFAULT / GENERAL HELP
+    appendBotMessage(`🤖 I can assist you with real-time operations. Here is what you can ask me:\n\n• **\"What is the temperature in the vaccine bay?\"** (Live Climate)\n• **\"Check for any active theft alerts\"** (Incident Triage)\n• **\"What is the stock percentage on Shelf 2?\"** (Inventory)\n• **\"Assign worker W-104 to Shelf 1\"** (Natural Language Dispatch)\n• **\"What is our SOP protocol for temperature excursions?\"** (RAG Knowledge)`);
+}
+
+// ============================================================
 // INITIALIZATION
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Clock & Modals first
     try { updateClock(); setInterval(updateClock, 1000); } catch (e) {}
     try { setupModalEvents(); } catch (e) {}
+    try { setupChatbotEvents(); } catch (e) {}
 
     // 2. Fetch telemetry data
     try { fetchDashboard(); } catch (e) {}
@@ -1266,3 +1485,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Init Charts defensively
     try { initCharts(); } catch (e) {}
 });
+

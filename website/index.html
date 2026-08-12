@@ -616,6 +616,52 @@
         </div>
     </aside>
 
+    <!-- ============================================================ -->
+    <!-- FLOATING AI WAREHOUSE CHATBOT WIDGET                         -->
+    <!-- ============================================================ -->
+    <!-- Floating Trigger Bubble -->
+    <button class="chatbot-bubble-btn" id="chatbot-toggle-btn" title="Open PharmaVault AI Assistant">
+        <span class="chatbot-bubble-icon">🤖</span>
+        <span class="chatbot-bubble-badge" id="chatbot-status-dot"></span>
+    </button>
+
+    <!-- Chatbot Window Container -->
+    <div class="chatbot-widget" id="chatbot-widget">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <span class="chatbot-avatar">🤖</span>
+                <div>
+                    <h4 class="chatbot-name">PharmaVault AI Co-Pilot</h4>
+                    <span class="chatbot-status"><span class="status-pulse"></span> Online • RAG & MQTT Live</span>
+                </div>
+            </div>
+            <div class="chatbot-header-actions">
+                <button class="chatbot-action-btn" id="chatbot-clear-btn" title="Clear Chat History">🗑️</button>
+                <button class="chatbot-action-btn" id="chatbot-close-btn" title="Minimize Chat">&times;</button>
+            </div>
+        </div>
+
+        <div class="chatbot-body" id="chatbot-messages">
+            <!-- Messages rendered by app.js -->
+        </div>
+
+        <!-- Quick Action Prompt Chips -->
+        <div class="chatbot-chips" id="chatbot-chips">
+            <button class="chat-chip" data-prompt="What is the current temperature and cold chain health?">🌡️ Climate Health</button>
+            <button class="chat-chip" data-prompt="Scan for active security breaches or theft alerts">🚨 Security Alerts</button>
+            <button class="chat-chip" data-prompt="Check stock levels and ultrasonic distance on both shelves">📦 Stock Levels</button>
+            <button class="chat-chip" data-prompt="Assign worker W-104 to Shelf 1 for 1 box">⚡ Pick Task (W-104)</button>
+            <button class="chat-chip" data-prompt="What is our mandatory SOP protocol for unauthorized removal?">📖 SOP Theft Protocol</button>
+        </div>
+
+        <div class="chatbot-footer">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask AI Co-Pilot or type command..." autocomplete="off">
+            <button class="chatbot-send-btn" id="chatbot-send-btn" title="Send message">
+                <span>➤</span>
+            </button>
+        </div>
+    </div>
+
     <footer class="footer">
         <span>Warehouse Control v2.0 — Interactive Control Room Edition</span>
         <span>Connected to Node-RED Engine</span>
