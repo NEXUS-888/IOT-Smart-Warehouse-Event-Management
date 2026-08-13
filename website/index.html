@@ -183,8 +183,13 @@
         <div class="col-right">
             <section class="card ble-card intel-card" data-intel-id="ble">
                 <div class="card-header">
-                    <span class="card-title">Active Worker Beacons</span>
-                    <span class="card-badge" id="ble-count">0</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="card-title">Active Worker Access & Beacons</span>
+                        <span class="card-badge" id="ble-count">0</span>
+                    </div>
+                    <button class="btn btn-sm btn-primary" id="btn-quick-add-worker" onclick="openModal('modal-register')" style="padding: 3px 10px; font-size: 11px;">
+                        ➕ Add Worker
+                    </button>
                 </div>
                 <div class="card-body">
                     <div class="ble-list" id="ble-list">

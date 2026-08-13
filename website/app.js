@@ -408,14 +408,19 @@ function updateBLE(whitelist, detectedDevices) {
         return;
     }
 
-    // Render registered workers with explicit multi-shelf clearances
+    // Render registered workers with explicit multi-shelf clearances & direct toggle/revoke buttons
     let html = wl.map(w => {
         const shelves = w.allowedShelves || (w.role === 'JUNIOR' ? ['SHELF_1'] : ['SHELF_1', 'SHELF_2']);
         const hasS1 = shelves.includes('SHELF_1');
         const hasS2 = shelves.includes('SHELF_2');
 
-        const s1Badge = hasS1 ? `<span class="shelf-pill perm-s1">🟢 S1: Vaccines</span>` : `<span class="shelf-pill perm-denied">🚫 S1 Restricted</span>`;
-        const s2Badge = hasS2 ? `<span class="shelf-pill perm-s2">🟢 S2: Narcotics</span>` : `<span class="shelf-pill perm-denied">🚫 S2 Restricted</span>`;
+        const s1Btn = hasS1
+            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Revoke S1: Vaccines access">🟢 S1: Vaccines (Granted)</button>`
+            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Grant S1: Vaccines access">🚫 S1: Vaccines (Revoked)</button>`;
+
+        const s2Btn = hasS2
+            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Revoke S2: Narcotics access">🟢 S2: Narcotics (Granted)</button>`
+            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Grant S2: Narcotics access">🚫 S2: Narcotics (Revoked)</button>`;
 
         return `
         <div class="ble-item registered">
@@ -427,14 +432,19 @@ function updateBLE(whitelist, detectedDevices) {
                 </div>
                 <div class="ble-mac" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">MAC: ${w.mac}</div>
                 <div class="shelf-perms-container">
-                    <span style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">Clearances:</span>
-                    ${s1Badge}
-                    ${s2Badge}
+                    <span style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">Access Clearances (Click to Toggle):</span>
+                    ${s1Btn}
+                    ${s2Btn}
                 </div>
             </div>
-            <button class="perm-edit-btn" onclick="openEditPermissionsModal('${w.workerId}', '${escapeHtml(w.customName || w.workerId)}')">
-                ⚙️ Clearances
-            </button>
+            <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
+                <button class="perm-edit-btn" onclick="openEditPermissionsModal('${w.workerId}', '${escapeHtml(w.customName || w.workerId)}')">
+                    ⚙️ Edit
+                </button>
+                <button class="btn-danger-ghost" onclick="revokeWorker('${w.workerId}', '${escapeHtml(w.customName || w.workerId)}')" title="Remove / Revoke Worker from Warehouse Access">
+                    ✕ Remove
+                </button>
+            </div>
         </div>`;
     }).join('');
 
@@ -876,6 +886,26 @@ window.openEditPermissionsModal = function(workerId, workerName) {
     if (s2El) s2El.checked = shelves.includes('SHELF_2');
 
     openModal('modal-edit-permissions');
+};
+
+// 1-Click Toggle Shelf Clearance
+window.toggleShelfAccess = async function(workerId, shelf) {
+    showToast(`Updating ${shelf} access for ${workerId}...`, 'info');
+    await postAction({
+        action: 'toggle_shelf_access',
+        workerId: workerId,
+        shelf: shelf
+    });
+};
+
+// 1-Click Revoke / Remove Worker
+window.revokeWorker = async function(workerId, workerName) {
+    if (!confirm(`Are you sure you want to completely revoke and remove ${workerId} (${workerName || 'Worker'}) from warehouse access?`)) return;
+    showToast(`Revoking worker ${workerId}...`, 'warning');
+    await postAction({
+        action: 'remove_worker',
+        workerId: workerId
+    });
 };
 
 // ============================================================
