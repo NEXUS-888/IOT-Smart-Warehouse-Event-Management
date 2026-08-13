@@ -119,7 +119,6 @@ function updateUI(data) {
     updateTamperLog(data.tamperHistory);
     updateBLE(data.bleWhitelist, data.detectedDevices);
     updateAnalytics(data.workerStats, data.shelfStats, data.shelfConfig);
-    updateFloorplan(data);
     updatePotencyAndPOs(data);
     updateCharts(data);
 
@@ -517,57 +516,6 @@ function playAlarmSiren() {
         osc.start();
         osc.stop(audioCtx.currentTime + 0.4);
     } catch (e) {}
-}
-
-function updateFloorplan(data) {
-    const s1Container = document.getElementById('avatar-container-s1');
-    const s2Container = document.getElementById('avatar-container-s2');
-    const aisleContainer = document.getElementById('avatar-container-aisle');
-    const bay1Status = document.getElementById('bay1-status');
-    const bay2Status = document.getElementById('bay2-status');
-
-    if (bay1Status && data.inventory && data.inventory.shelf1) {
-        bay1Status.textContent = `State: ${data.inventory.shelf1.state || 'FULL'}`;
-    }
-    if (bay2Status && data.inventory && data.inventory.shelf2) {
-        bay2Status.textContent = `State: ${data.inventory.shelf2.state || 'FULL'}`;
-    }
-
-    if (!s1Container || !s2Container || !aisleContainer) return;
-
-    s1Container.innerHTML = '';
-    s2Container.innerHTML = '';
-    aisleContainer.innerHTML = '';
-
-    const bleState = data.bleState || {};
-    const activePick = data.activePick;
-    const detected = data.detectedDevices || [];
-
-    const activeWorkers = detected.filter(d => d.active).map(d => d.workerId || 'Worker');
-    if (bleState.active && bleState.workerId && !activeWorkers.includes(bleState.workerId)) {
-        activeWorkers.push(bleState.workerId);
-    }
-
-    if (activeWorkers.length === 0) {
-        aisleContainer.innerHTML = `<div class="avatar-chip idle">No workers in zone</div>`;
-        return;
-    }
-
-    activeWorkers.forEach(w => {
-        const isPick = activePick && activePick.workerId === w;
-        const targetShelf = isPick ? activePick.targetShelf : (data.simShelf || 'SHELF_1');
-        const chip = document.createElement('div');
-        chip.className = `avatar-chip ${isPick ? 'picking' : 'active'}`;
-        chip.textContent = `👷 ${w}`;
-
-        if (targetShelf === 'SHELF_1') {
-            s1Container.appendChild(chip);
-        } else if (targetShelf === 'SHELF_2') {
-            s2Container.appendChild(chip);
-        } else {
-            aisleContainer.appendChild(chip);
-        }
-    });
 }
 
 function updatePotencyAndPOs(data) {
