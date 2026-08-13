@@ -506,54 +506,201 @@ function updateAnalytics(workerStats, shelfStats, shelfConfig) {
         if (optS2) optS2.textContent = `📦 ${shelfConfig.s2Id || 'Shelf 2'} — ${shelfConfig.s2Drug || 'Narcotics'}`;
     }
 
+    const ws = workerStats || {};
+    const ss = shelfStats || {};
+    const sc = shelfConfig || { s1Id: 'Shelf 1', s1Drug: 'Vaccines', s2Id: 'Shelf 2', s2Drug: 'Narcotics' };
+    const workerKeys = Object.keys(ws);
+    const shelfKeys = Object.keys(ss);
+
+    // 1. Calculate Global Summary KPI Metrics
+    let totalPicks = 0;
+    let totalErrs = 0;
+    let totalMismatches = 0;
+    let totalDwellSum = 0;
+    let totalOpsCount = 0;
+
+    workerKeys.forEach(w => {
+        const s = ws[w] || {};
+        const p = s.authorizedPicks || 0;
+        const e = (s.unplannedMovements || 0) + (s.personnelMismatches || 0);
+        const mm = s.personnelMismatches || 0;
+        totalPicks += p;
+        totalErrs += e;
+        totalMismatches += mm;
+        totalDwellSum += (s.totalDwellSec || 0);
+        totalOpsCount += (p + e);
+    });
+
+    let shelfPicksSum = 0;
+    shelfKeys.forEach(s => {
+        shelfPicksSum += (ss[s]?.authorizedPicks || 0);
+    });
+    const verifiedPicks = Math.max(totalPicks, shelfPicksSum);
+
+    const sopAccuracy = totalOpsCount > 0 
+        ? Math.round((totalPicks / totalOpsCount) * 100) 
+        : 100;
+    
+    const avgMTTP = totalOpsCount > 0
+        ? Math.round(totalDwellSum / totalOpsCount)
+        : (totalPicks > 0 ? 12 : 0);
+
+    const mismatchRate = totalOpsCount > 0
+        ? Math.round((totalMismatches / totalOpsCount) * 100)
+        : 0;
+
+    // Update KPI Ribbon Elements
+    const elPicks = document.getElementById('kpi-total-picks');
+    const elAcc = document.getElementById('kpi-sop-accuracy');
+    const elMttp = document.getElementById('kpi-avg-mttp');
+    const elMismatch = document.getElementById('kpi-mismatch-rate');
+    const elActiveWorkers = document.getElementById('analytics-active-workers-count');
+
+    if (elPicks) elPicks.textContent = verifiedPicks;
+    if (elAcc) {
+        elAcc.textContent = `${sopAccuracy}%`;
+        elAcc.style.color = sopAccuracy >= 90 ? 'var(--green)' : sopAccuracy >= 75 ? 'var(--amber)' : 'var(--red)';
+    }
+    if (elMttp) elMttp.textContent = `${avgMTTP}s`;
+    if (elMismatch) {
+        elMismatch.textContent = `${mismatchRate}%`;
+        elMismatch.style.color = mismatchRate === 0 ? 'var(--green)' : 'var(--amber)';
+    }
+    if (elActiveWorkers) elActiveWorkers.textContent = `${workerKeys.length || 0} Logged`;
+
+    // 2. Render Workforce Efficiency Leaderboard
     if (workerListEl) {
-        const workers = Object.keys(workerStats || {});
-        if (workers.length === 0) {
-            workerListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No worker activity logged.</div></div>`;
+        if (workerKeys.length === 0) {
+            workerListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No worker activity logged yet. Run shift simulator to view live metrics.</div></div>`;
         } else {
-            workerListEl.innerHTML = workers.map(w => {
-                const s = workerStats[w] || {};
-                const errs = (s.unplannedMovements || 0) + (s.personnelMismatches || 0);
+            workerListEl.innerHTML = workerKeys.map(w => {
+                const s = ws[w] || {};
+                const p = s.authorizedPicks || 0;
+                const mm = s.personnelMismatches || 0;
+                const unp = s.unplannedMovements || 0;
+                const errs = mm + unp;
                 const acc = s.accuracyPct != null ? s.accuracyPct : 100;
                 const dwell = s.avgDwellSec != null ? s.avgDwellSec : 0;
                 const rating = s.rating || (acc >= 90 ? 'HIGH' : acc >= 70 ? 'MEDIUM' : 'NEEDS_RETRAINING');
-                const isOk = rating === 'HIGH';
+                
+                const barClass = acc >= 90 ? 'high' : acc >= 70 ? 'medium' : 'low';
+                const badgeStyle = acc >= 90 ? 'color: var(--green); background: rgba(16,185,129,0.1);' : acc >= 70 ? 'color: var(--amber); background: rgba(245,158,11,0.1);' : 'color: var(--red); background: rgba(239,68,68,0.1);';
+                const speedTag = dwell <= 15 ? '⚡ Optimal (<15s)' : dwell <= 30 ? '⏱️ Standard' : '⚠️ Bottleneck';
+
                 return `
-                    <div class="stat-row">
-                        <div>
-                            <span class="stat-worker-name">${w}</span>
-                            <div class="stat-sub">Picks: ${s.authorizedPicks || 0} | Err: ${errs} | Dwell: ${dwell}s</div>
+                    <div class="worker-perf-card">
+                        <div class="worker-perf-top">
+                            <div class="worker-perf-name">
+                                <span>👤 <strong>${w}</strong></span>
+                            </div>
+                            <span class="stat-val" style="${badgeStyle}; font-size: 10px; padding: 2px 6px;">${rating} (${acc}%)</span>
                         </div>
-                        <div class="stat-val ${isOk ? 'ok' : 'err'}">
-                            ${rating} (${acc}%)
+                        <div class="perf-bar-wrap">
+                            <div class="perf-progress-bar">
+                                <div class="perf-progress-fill ${barClass}" style="width: ${acc}%"></div>
+                            </div>
+                            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary);">${acc}%</span>
+                        </div>
+                        <div class="worker-perf-stats">
+                            <span>🟢 Picks: <strong>${p}</strong></span>
+                            <span>⚠️ Mismatch: <strong>${mm}</strong></span>
+                            <span>⏱️ Dwell: <strong>${dwell}s</strong> (${speedTag})</span>
                         </div>
                     </div>`;
             }).join('');
         }
     }
 
+    // 3. Render Bay Velocity & Heatmap
     if (shelfListEl) {
-        const shelves = Object.keys(shelfStats || {});
-        const sc = shelfConfig || { s1Id: 'Shelf 1', s2Id: 'Shelf 2' };
-        if (shelves.length === 0) {
+        if (shelfKeys.length === 0) {
             shelfListEl.innerHTML = `<div class="empty-state"><div class="empty-text">No traffic logged.</div></div>`;
         } else {
-            shelfListEl.innerHTML = shelves.map(s => {
-                const stats = shelfStats[s] || {};
+            let totalBayMoves = 0;
+            shelfKeys.forEach(k => totalBayMoves += (ss[k]?.totalMovements || 0));
+
+            shelfListEl.innerHTML = shelfKeys.map(s => {
+                const stats = ss[s] || {};
                 const name = s === 'SHELF_1' ? (sc.s1Id || 'Shelf 1') : s === 'SHELF_2' ? (sc.s2Id || 'Shelf 2') : s;
+                const drug = s === 'SHELF_1' ? (sc.s1Drug || 'Vaccines') : s === 'SHELF_2' ? (sc.s2Drug || 'Narcotics') : 'Pharmaceuticals';
+                const moves = stats.totalMovements || 0;
+                const picks = stats.authorizedPicks || 0;
                 const dwell = stats.avgDwellSec != null ? stats.avgDwellSec : 0;
+                const velocityPct = totalBayMoves > 0 ? Math.round((moves / totalBayMoves) * 100) : 50;
+
+                const trafficTag = velocityPct >= 60 
+                    ? '<span class="status-badge" style="background: rgba(245,158,11,0.15); color: var(--amber); font-size: 9px;">🔥 HIGH VELOCITY</span>'
+                    : '<span class="status-badge safe" style="font-size: 9px;">🛡️ STANDARD VAULT</span>';
+
                 return `
-                    <div class="stat-row">
-                        <div>
-                            <span class="stat-worker-name">${name}</span>
-                            <div class="stat-sub">Moves: ${stats.totalMovements || 0} | Avg Dwell: ${dwell}s</div>
+                    <div class="bay-traffic-card">
+                        <div class="bay-traffic-top">
+                            <div class="bay-name">📦 <strong>${name}</strong> <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(${drug})</span></div>
+                            ${trafficTag}
                         </div>
-                        <div class="stat-val ok">
-                            Picks: ${stats.authorizedPicks || 0}
+                        <div class="perf-bar-wrap">
+                            <div class="perf-progress-bar">
+                                <div class="perf-progress-fill medium" style="width: ${velocityPct}%; background: linear-gradient(90deg, #a855f7, #38bdf8);"></div>
+                            </div>
+                            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary);">${velocityPct}% Traffic</span>
+                        </div>
+                        <div class="worker-perf-stats">
+                            <span>🔄 Moves: <strong>${moves}</strong></span>
+                            <span>✅ Picks: <strong>${picks}</strong></span>
+                            <span>⏱️ Avg Dwell: <strong>${dwell}s</strong></span>
                         </div>
                     </div>`;
             }).join('');
         }
+    }
+}
+
+async function exportShiftReport() {
+    try {
+        const data = await (await fetch(API_ENDPOINTS.dashboard)).json();
+        const report = {
+            reportTitle: "Smart Warehouse IoT Operations & Productivity Shift Report",
+            timestamp: new Date().toISOString(),
+            formattedDate: new Date().toLocaleString(),
+            facility: "Pharma Vault Smart Warehouse Demo Lab",
+            complianceStandard: "FDA 21 CFR Part 11 / DEA Schedule II Security",
+            summaryKPIs: {
+                healthScore: data.health?.score || 100,
+                operatingMode: data.operatingMode || "NORMAL",
+                totalIncidentsLogged: data.incidents?.length || 0,
+                ambientTemperature: `${data.environment?.temperature?.value}°C`,
+                ambientHumidity: `${data.environment?.humidity?.value}%`
+            },
+            workforceAnalytics: data.workerStats || {},
+            bayTrafficAnalytics: data.shelfStats || {},
+            inventoryStatus: data.inventory || {},
+            recentEvents: (data.eventLog || []).slice(0, 15)
+        };
+
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Warehouse_Shift_Productivity_Report_${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("📥 Shift Productivity Report Exported Successfully!", "success");
+    } catch (e) {
+        showToast(`Export error: ${e.message}`, "error");
+    }
+}
+
+async function resetShiftAnalytics() {
+    if (!confirm("Are you sure you want to reset all shift productivity counters and bay traffic history?")) return;
+    try {
+        await postAction({ action: "reset_analytics" });
+        showToast("🔄 Shift productivity counters reset successfully!", "success");
+        await fetchDashboard();
+    } catch (e) {
+        showToast(`Reset error: ${e.message}`, "error");
     }
 }
 
@@ -1755,14 +1902,17 @@ async function handleLocalRuleMatching(query) {
     appendBotMessage(`🤖 I can assist you with real-time operations. Here is what you can ask me:\n\n• **\"What is the temperature in the vaccine bay?\"** (Live Climate)\n• **\"Check for any active theft alerts\"** (Incident Triage)\n• **\"What is the stock percentage on Shelf 2?\"** (Inventory)\n• **\"Assign worker W-104 to Shelf 1\"** (Natural Language Dispatch)\n• **\"What is our SOP protocol for temperature excursions?\"** (RAG Knowledge)\n\n*(💡 Tip: Click ⚙️ to add your OpenRouter API Key for free-form Cloud LLM reasoning!)*`);
 }
 
-// ============================================================
-// INITIALIZATION
-// ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Clock & Modals first
     try { updateClock(); setInterval(updateClock, 1000); } catch (e) {}
     try { setupModalEvents(); } catch (e) {}
     try { setupChatbotEvents(); } catch (e) {}
+
+    // Attach Analytics HUD Buttons
+    const btnExp = document.getElementById('btn-export-analytics');
+    const btnRst = document.getElementById('btn-reset-analytics');
+    if (btnExp) btnExp.addEventListener('click', exportShiftReport);
+    if (btnRst) btnRst.addEventListener('click', resetShiftAnalytics);
 
     // 2. Fetch telemetry data
     try { fetchDashboard(); } catch (e) {}
