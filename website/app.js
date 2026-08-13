@@ -704,6 +704,31 @@ async function resetShiftAnalytics() {
     }
 }
 
+async function simulateHighSopShift() {
+    showToast("⭐ Running High-Efficiency Shift Simulation (95% SOP Rate)...", "info");
+    try {
+        const workers = ["W-104", "W-105", "W-101"];
+        const shelves = ["SHELF_1", "SHELF_2"];
+
+        // Run high-SOP movements (95% authorized picks, 5% minor mismatch)
+        for (let i = 1; i <= 10; i++) {
+            const isAuth = i !== 5; // 90-95% authorized
+            const w = workers[i % workers.length];
+            const s = shelves[i % shelves.length];
+
+            if (isAuth) {
+                await postAction({ action: "assign_task", workerId: w, targetShelf: s, expectedCount: 1 });
+            } else {
+                await postAction({ action: "assign_task", workerId: "W-104", targetShelf: s, expectedCount: 1 });
+            }
+        }
+        showToast("✅ 95% SOP Shift Parameters Dispatched! Watch HUD Update.", "success");
+        await fetchDashboard();
+    } catch (e) {
+        showToast(`Simulation error: ${e.message}`, "error");
+    }
+}
+
 let sirenEnabled = true;
 let audioCtx = null;
 
@@ -1909,8 +1934,10 @@ document.addEventListener('DOMContentLoaded', () => {
     try { setupChatbotEvents(); } catch (e) {}
 
     // Attach Analytics HUD Buttons
+    const btnHighSop = document.getElementById('btn-high-sop-shift');
     const btnExp = document.getElementById('btn-export-analytics');
     const btnRst = document.getElementById('btn-reset-analytics');
+    if (btnHighSop) btnHighSop.addEventListener('click', simulateHighSopShift);
     if (btnExp) btnExp.addEventListener('click', exportShiftReport);
     if (btnRst) btnRst.addEventListener('click', resetShiftAnalytics);
 

@@ -36,6 +36,7 @@ ble_enabled = False
 mqtt_connected = False
 sim_worker_active = False
 cont_shift_active = False
+high_sop_active = False
 
 settings_lock = Lock()
 settings = {
@@ -303,10 +304,13 @@ class PharmaSimApp:
         auto_frame = ttk.LabelFrame(main_frame, text="5. Automated Shift Simulation", padding="10")
         auto_frame.pack(fill=tk.X, pady=5)
 
+        self.high_sop_btn = ttk.Button(auto_frame, text="⭐ START HIGH-EFFICIENCY SHIFT (90–95% SOP Rate)", command=self.toggle_high_sop_shift)
+        self.high_sop_btn.pack(fill=tk.X, pady=2)
+
         self.shift_btn = ttk.Button(auto_frame, text="🚀 Run 15-Step Shift Scenario", command=self.run_shift_simulation)
         self.shift_btn.pack(fill=tk.X, pady=2)
 
-        self.cont_shift_btn = ttk.Button(auto_frame, text="🔄 START CONTINUOUS SHIFT LOOP (Authorized Picks & Mismatches)", command=self.toggle_continuous_shift)
+        self.cont_shift_btn = ttk.Button(auto_frame, text="🔄 START STANDARD CONTINUOUS LOOP (70% Picks, 30% Mismatches)", command=self.toggle_continuous_shift)
         self.cont_shift_btn.pack(fill=tk.X, pady=2)
 
         self.batch_btn = ttk.Button(auto_frame, text="⚡ GENERATE 50-MOVEMENT SHIFT HISTORY (Fast Batch)", command=self.run_batch_simulation)
@@ -406,14 +410,79 @@ class PharmaSimApp:
             self.shift_btn.config(state="normal")
             self.status_label.config(text="Status: Shift Simulation Complete! Check Web UI.")
 
+    def toggle_high_sop_shift(self):
+        global high_sop_active, cont_shift_active
+        if cont_shift_active:
+            self.toggle_continuous_shift()
+        
+        high_sop_active = not high_sop_active
+        if high_sop_active:
+            self.high_sop_btn.config(text="🛑 STOP HIGH-EFFICIENCY SHIFT")
+            threading.Thread(target=self.high_sop_shift_worker, daemon=True).start()
+        else:
+            self.high_sop_btn.config(text="⭐ START HIGH-EFFICIENCY SHIFT (90–95% SOP Rate)")
+            self.status_label.config(text="Status: High-SOP shift loop stopped.")
+
+    def high_sop_shift_worker(self):
+        global high_sop_active
+        workers = ["W-104", "W-105", "W-101"]
+        shelves = ["SHELF_1", "SHELF_2"]
+        move_count = 0
+
+        while high_sop_active and is_running:
+            move_count += 1
+            assigned_worker = random.choice(workers)
+            shelf = random.choice(shelves)
+            r = random.random()
+
+            # 94% Probability: Authorized Pick (Yields ~92-96% overall SOP Compliance)
+            if r < 0.94:
+                self.status_label.config(text=f"High-SOP #{move_count}: ✅ [95% SOP Mode] Authorized Pick by {assigned_worker} on {shelf}")
+                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
+                time.sleep(0.4)
+                self.set_sim_presence(assigned_worker, shelf, True)
+                time.sleep(1.8)
+                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
+                else: self.us2_slider.set(random.randint(20, 35))
+                time.sleep(1.5)
+                self.set_sim_presence(assigned_worker, shelf, False)
+                post_api_action({"action": "clear_pick"})
+                time.sleep(0.8)
+                # Restock shelf
+                if shelf == "SHELF_1": self.us1_slider.set(3)
+                else: self.us2_slider.set(3)
+
+            # 6% Probability: Minor Discrepancy / Personnel Mismatch
+            else:
+                other_workers = [w for w in workers if w != assigned_worker]
+                approaching_worker = random.choice(other_workers)
+                self.status_label.config(text=f"High-SOP #{move_count}: ⚠️ [Occasional Discrepancy] Task: {assigned_worker}, Pick: {approaching_worker} on {shelf}")
+                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
+                time.sleep(0.4)
+                self.set_sim_presence(approaching_worker, shelf, True)
+                time.sleep(1.8)
+                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
+                else: self.us2_slider.set(random.randint(20, 35))
+                time.sleep(1.5)
+                self.set_sim_presence(approaching_worker, shelf, False)
+                post_api_action({"action": "clear_pick"})
+                time.sleep(0.8)
+                if shelf == "SHELF_1": self.us1_slider.set(3)
+                else: self.us2_slider.set(3)
+
+            time.sleep(1.5)
+
     def toggle_continuous_shift(self):
-        global cont_shift_active
+        global cont_shift_active, high_sop_active
+        if high_sop_active:
+            self.toggle_high_sop_shift()
+        
         cont_shift_active = not cont_shift_active
         if cont_shift_active:
             self.cont_shift_btn.config(text="🛑 STOP CONTINUOUS SHIFT LOOP")
             threading.Thread(target=self.continuous_shift_worker, daemon=True).start()
         else:
-            self.cont_shift_btn.config(text="🔄 START CONTINUOUS SHIFT LOOP (Authorized Picks & Mismatches)")
+            self.cont_shift_btn.config(text="🔄 START STANDARD CONTINUOUS LOOP (70% Picks, 30% Mismatches)")
             self.status_label.config(text="Status: Continuous shift loop stopped.")
 
     def continuous_shift_worker(self):
