@@ -741,31 +741,6 @@ function setupModalEvents() {
     // Auto-Pilot Toggle
     document.getElementById('btn-toggle-autopilot')?.addEventListener('click', toggleAutoPilot);
 
-    // 1-Click Fast Scenarios
-    document.getElementById('btn-scenario-pick')?.addEventListener('click', async () => {
-        showToast('⚡ Running 1-Click Authorized Pick...', 'info');
-        await postAction({ action: 'assign_task', workerId: 'W-104', targetShelf: 'SHELF_1', expectedCount: 1 });
-        await postAction({ action: 'set_sim_presence', workerId: 'W-104', targetShelf: 'SHELF_1' });
-        setTimeout(() => postAction({ action: 'clear_pick' }), 3000);
-    });
-
-    document.getElementById('btn-scenario-theft')?.addEventListener('click', async () => {
-        showToast('🛑 Injecting Stock Removal / Theft on Shelf 2...', 'danger');
-        await postAction({ action: 'clear_pick' });
-        await postAction({ action: 'set_sim_presence', workerId: 'UNKNOWN', targetShelf: 'SHELF_2' });
-    });
-
-    document.getElementById('btn-scenario-junior')?.addEventListener('click', async () => {
-        showToast('🚨 Injecting Junior Worker Clearance Warning...', 'warning');
-        await postAction({ action: 'clear_pick' });
-        await postAction({ action: 'set_sim_presence', workerId: 'W-105', targetShelf: 'SHELF_2' });
-    });
-
-    document.getElementById('btn-scenario-temp')?.addEventListener('click', async () => {
-        showToast('🌡️ Injecting Temperature Hazard Warning (25°C threshold)...', 'danger');
-        await postAction({ action: 'calibrate', topic: 'twarn', value: 25 });
-    });
-
     // Intel Mode Toggle
     document.getElementById('btn-toggle-intel-mode')?.addEventListener('click', toggleIntelMode);
 
