@@ -291,13 +291,13 @@ class PharmaSimApp:
 
         sc_row1 = ttk.Frame(scenario_frame)
         sc_row1.pack(fill=tk.X, pady=2)
-        ttk.Button(sc_row1, text="✅ S1: Authorized Pick", command=self.demo_authorized_pick).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
-        ttk.Button(sc_row1, text="⚠️ S2: Personnel Mismatch", command=self.demo_personnel_mismatch).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
+        ttk.Button(sc_row1, text="✅ S1: Valid Pick (Authorized W-104)", command=self.demo_authorized_pick).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
+        ttk.Button(sc_row1, text="⚠️ S2: Personnel Mismatch (W-105 on W-104 Task)", command=self.demo_personnel_mismatch).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
 
         sc_row2 = ttk.Frame(scenario_frame)
         sc_row2.pack(fill=tk.X, pady=2)
-        ttk.Button(sc_row2, text="🚨 S3: Unauthorized Removal", command=self.demo_unauthorized_removal).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
-        ttk.Button(sc_row2, text="🔒 S4: Lockdown Movement", command=self.demo_lockdown_movement).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
+        ttk.Button(sc_row2, text="🚨 S3: Unauthorized Removal (No Task)", command=self.demo_unauthorized_removal).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
+        ttk.Button(sc_row2, text="🔒 S4: Lockdown Movement (Alarm)", command=self.demo_lockdown_movement).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=2)
 
         # 5. Shift Automation
         auto_frame = ttk.LabelFrame(main_frame, text="5. Automated Shift Simulation", padding="10")

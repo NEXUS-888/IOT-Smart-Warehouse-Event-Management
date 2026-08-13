@@ -408,17 +408,35 @@ function updateBLE(whitelist, detectedDevices) {
         return;
     }
 
-    // Render registered workers first
-    let html = wl.map(w => `
+    // Render registered workers with explicit multi-shelf clearances
+    let html = wl.map(w => {
+        const shelves = w.allowedShelves || (w.role === 'JUNIOR' ? ['SHELF_1'] : ['SHELF_1', 'SHELF_2']);
+        const hasS1 = shelves.includes('SHELF_1');
+        const hasS2 = shelves.includes('SHELF_2');
+
+        const s1Badge = hasS1 ? `<span class="shelf-pill perm-s1">🟢 S1: Vaccines</span>` : `<span class="shelf-pill perm-denied">🚫 S1 Restricted</span>`;
+        const s2Badge = hasS2 ? `<span class="shelf-pill perm-s2">🟢 S2: Narcotics</span>` : `<span class="shelf-pill perm-denied">🚫 S2 Restricted</span>`;
+
+        return `
         <div class="ble-item registered">
             <div class="ble-icon">👤</div>
-            <div class="ble-info">
-                <div class="ble-name">${w.workerId || 'Worker'}${w.customName ? ' (' + w.customName + ')' : ''}</div>
-                <div class="ble-mac">MAC: ${w.mac} | Role: ${w.role || 'SENIOR'}</div>
+            <div class="ble-info" style="flex: 1; margin: 0 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="ble-name"><strong>${w.workerId || 'Worker'}</strong>${w.customName ? ' (' + escapeHtml(w.customName) + ')' : ''}</div>
+                    <span class="status-badge safe" style="font-size: 9px;">${w.role || 'OPERATOR'}</span>
+                </div>
+                <div class="ble-mac" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">MAC: ${w.mac}</div>
+                <div class="shelf-perms-container">
+                    <span style="font-size: 10px; color: var(--text-secondary); font-weight: 600;">Clearances:</span>
+                    ${s1Badge}
+                    ${s2Badge}
+                </div>
             </div>
-            <span class="status-badge safe">REGISTERED</span>
-        </div>
-    `).join('');
+            <button class="perm-edit-btn" onclick="openEditPermissionsModal('${w.workerId}', '${escapeHtml(w.customName || w.workerId)}')">
+                ⚙️ Clearances
+            </button>
+        </div>`;
+    }).join('');
 
     // Render un-registered detected BLE devices with a quick Register button
     detected.forEach(d => {
@@ -427,8 +445,8 @@ function updateBLE(whitelist, detectedDevices) {
             html += `
                 <div class="ble-item unwhitelisted">
                     <div class="ble-icon">📡</div>
-                    <div class="ble-info">
-                        <div class="ble-name">${d.name || 'Unknown Device'}</div>
+                    <div class="ble-info" style="flex: 1; margin: 0 12px;">
+                        <div class="ble-name">${escapeHtml(d.name || 'Unknown Device')}</div>
                         <div class="ble-mac">${d.mac} (${d.rssi} dBm)</div>
                     </div>
                     <button class="btn btn-sm btn-action" onclick="openRegisterModalWithMac('${d.mac}')">
@@ -806,15 +824,59 @@ function setupModalEvents() {
             return;
         }
 
+        const allowed = [];
+        if (document.getElementById('reg-perm-s1')?.checked) allowed.push('SHELF_1');
+        if (document.getElementById('reg-perm-s2')?.checked) allowed.push('SHELF_2');
+
         postAction({
             action: 'register_worker',
             mac: mac,
             workerId: workerId || 'W-100',
-            name: name || 'Worker'
+            name: name || 'Worker',
+            allowedShelves: allowed
         });
         closeModal('modal-register');
     });
+
+    // Edit Permissions Modal Controls
+    document.getElementById('close-modal-edit-permissions')?.addEventListener('click', () => closeModal('modal-edit-permissions'));
+    document.getElementById('cancel-modal-edit-permissions')?.addEventListener('click', () => closeModal('modal-edit-permissions'));
+
+    document.getElementById('submit-modal-edit-permissions')?.addEventListener('click', () => {
+        const workerId = document.getElementById('edit-perm-worker-id')?.value;
+        if (!workerId) return;
+
+        const allowed = [];
+        if (document.getElementById('edit-perm-s1')?.checked) allowed.push('SHELF_1');
+        if (document.getElementById('edit-perm-s2')?.checked) allowed.push('SHELF_2');
+
+        postAction({
+            action: 'update_permissions',
+            workerId: workerId,
+            allowedShelves: allowed
+        });
+        closeModal('modal-edit-permissions');
+    });
 }
+
+// Global modal opener for worker shelf permissions
+window.openEditPermissionsModal = function(workerId, workerName) {
+    const wl = (window.lastDashboardData && window.lastDashboardData.bleWhitelist) || [];
+    const worker = wl.find(w => w.workerId === workerId) || {};
+    const shelves = worker.allowedShelves || (worker.role === 'JUNIOR' ? ['SHELF_1'] : ['SHELF_1', 'SHELF_2']);
+
+    const displayEl = document.getElementById('edit-perm-worker-display');
+    const idEl = document.getElementById('edit-perm-worker-id');
+    const s1El = document.getElementById('edit-perm-s1');
+    const s2El = document.getElementById('edit-perm-s2');
+
+    if (displayEl) displayEl.textContent = `${workerId} (${workerName || 'Worker'})`;
+    if (idEl) idEl.value = workerId;
+    if (s1El) s1El.checked = shelves.includes('SHELF_1');
+    if (s2El) s2El.checked = shelves.includes('SHELF_2');
+
+    openModal('modal-edit-permissions');
+};
 
 // ============================================================
 // AI FORENSIC INCIDENT INVESTIGATOR & RAG CAPA REPORT GENERATOR
