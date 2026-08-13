@@ -56,24 +56,50 @@ async function fetchDashboard() {
 }
 
 async function postAction(payload) {
+    const bodyStr = JSON.stringify(payload);
     try {
+        // Use text/plain to bypass strict browser preflight OPTIONS blocks across origins
         const res = await fetch(`${API_BASE}/api/action`, {
             method: 'POST',
-            headers: Object.assign({
-                'Content-Type': 'application/json'
-            }, API_KEY ? { 'x-api-key': API_KEY } : {}),
-            body: JSON.stringify(payload)
+            headers: {
+                'Content-Type': 'text/plain;charset=UTF-8'
+            },
+            body: bodyStr
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const result = await res.json();
         if (result.success) {
             showToast(result.message || 'Action executed successfully!', 'success');
             fetchDashboard(); // Immediate refresh
+            return true;
         } else {
             showToast(result.error || 'Action failed.', 'danger');
+            return false;
         }
     } catch (err) {
-        console.error('Action error:', err);
-        showToast('Failed to reach Node-RED server.', 'danger');
+        // Secondary attempt using application/json
+        try {
+            const res2 = await fetch(`${API_BASE}/api/action`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: bodyStr
+            });
+            const result2 = await res2.json();
+            if (result2.success) {
+                showToast(result2.message || 'Action executed successfully!', 'success');
+                fetchDashboard();
+                return true;
+            } else {
+                showToast(result2.error || 'Action failed.', 'danger');
+                return false;
+            }
+        } catch (err2) {
+            console.error('Action error:', err2);
+            showToast('Failed to reach Node-RED server.', 'danger');
+            return false;
+        }
     }
 }
 
