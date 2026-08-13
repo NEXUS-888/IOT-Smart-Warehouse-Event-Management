@@ -38,6 +38,7 @@ async function fetchDashboard() {
         const data = await res.json();
         isConnected = true;
         lastData = data;
+        window.lastDashboardData = data;
         updateConnectionStatus(true);
         document.body.classList.remove('data-stale');
         try {
@@ -1432,10 +1433,16 @@ async function processChatbotQuery(query) {
 // CLOUD LLM (OPENROUTER) HANDLER WITH LIVE WAREHOUSE CONTEXT
 // ------------------------------------------------------------
 async function handleOpenRouterChat(userQuery, apiKey, model) {
-    const data = window.lastDashboardData || {};
+    const data = lastData || window.lastDashboardData || {};
     const env = data.environment || {};
     const inv = data.inventory || {};
     const incs = (data.incidents || []).filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
+
+    const tempVal = env.temperature?.value != null ? Number(env.temperature.value).toFixed(1) : '25.0';
+    const tempState = env.temperature?.state || 'SAFE';
+    const humVal = env.humidity?.value != null ? Number(env.humidity.value).toFixed(0) : '55';
+    const mktVal = data.mktTemp != null ? Number(data.mktTemp).toFixed(1) : tempVal;
+    const potencyVal = data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100;
 
     // Show temporary thinking placeholder
     const container = document.getElementById('chatbot-messages');
@@ -1449,10 +1456,10 @@ async function handleOpenRouterChat(userQuery, apiKey, model) {
     // Construct live telemetry snapshot for LLM context
     const liveTelemetryContext = `
 LIVE WAREHOUSE TELEMETRY SNAPSHOT (Real-Time IoT):
-- Ambient Temperature: ${env.temperature?.value != null ? env.temperature.value : 4.2}°C (State: ${env.temperature?.state || 'SAFE'}, Warning Ceiling: 30°C)
-- Relative Humidity: ${env.humidity?.value != null ? env.humidity.value : 55}% (State: ${env.humidity?.state || 'SAFE'})
-- Mean Kinetic Temp (MKT): ${data.mktTemp != null ? data.mktTemp : 4.2}°C
-- Vaccine Potency: ${data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100}% (Batch BATCH-V2026)
+- Ambient Temperature: ${tempVal}°C (State: ${tempState}, Warning Ceiling: 30°C)
+- Relative Humidity: ${humVal}% (State: ${env.humidity?.state || 'SAFE'})
+- Mean Kinetic Temp (MKT): ${mktVal}°C
+- Vaccine Potency: ${potencyVal}% (Batch BATCH-V2026)
 - Shelf 1 (Vaccines): Capacity ${inv.shelf1?.pct != null ? inv.shelf1.pct : 100}%, Ultrasonic Depth: ${inv.shelf1?.distance != null ? inv.shelf1.distance : 3}cm, State: ${inv.shelf1?.state || 'FULL'}
 - Shelf 2 (Narcotics): Capacity ${inv.shelf2?.pct != null ? inv.shelf2.pct : 100}%, Ultrasonic Depth: ${inv.shelf2?.distance != null ? inv.shelf2.distance : 3}cm, State: ${inv.shelf2?.state || 'FULL'}
 - Operating Mode: ${data.operatingMode || 'NORMAL'}
@@ -1555,25 +1562,25 @@ If the user asks to assign a task, clear task, or set mode, you may include one 
 // ------------------------------------------------------------
 async function handleLocalRuleMatching(query) {
     const q = query.toLowerCase();
-    const data = window.lastDashboardData || {};
+    const data = lastData || window.lastDashboardData || {};
     const env = data.environment || {};
     const inv = data.inventory || {};
     const incs = data.incidents || [];
     const activeIncs = incs.filter(i => i.status === 'OPEN' || i.status === 'ACKNOWLEDGED');
 
+    const tempVal = env.temperature?.value != null ? Number(env.temperature.value).toFixed(1) : '25.0';
+    const tempState = env.temperature?.state || 'SAFE';
+    const humVal = env.humidity?.value != null ? Number(env.humidity.value).toFixed(0) : '55';
+    const mktVal = data.mktTemp != null ? Number(data.mktTemp).toFixed(1) : tempVal;
+    const potencyVal = data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100;
+
     await new Promise(r => setTimeout(r, 300));
 
     // 1. CLIMATE / TEMPERATURE / HUMIDITY / POTENCY
     if (q.includes('temp') || q.includes('climate') || q.includes('heat') || q.includes('spoil') || q.includes('humidity') || q.includes('potency') || q.includes('mkt')) {
-        const temp = env.temperature?.value != null ? env.temperature.value : 4.2;
-        const tempState = env.temperature?.state || 'SAFE';
-        const hum = env.humidity?.value != null ? env.humidity.value : 55;
-        const potency = data.vaccinePotencyPct != null ? data.vaccinePotencyPct : 100;
-        const mkt = data.mktTemp != null ? data.mktTemp : temp;
-
         let statusIcon = tempState === 'CRITICAL' ? '🚨 CRITICAL' : tempState === 'WARNING' ? '⚠️ WARNING' : '✅ SAFE';
 
-        appendBotMessage(`🌡️ **Environmental Climate & Cold-Chain Report:**\n\n• **Ambient Temperature:** \`${temp}°C\` (${statusIcon})\n• **Relative Humidity:** \`${hum}%\`\n• **Mean Kinetic Temp (MKT):** \`${mkt}°C\`\n• **Vaccine Potency Rating:** \`${potency}%\` (Lot BATCH-V2026)\n\n*Regulatory Note:* Nominal storage limits are 2°C to 8°C for insulin vaccines (SOP-201). Warning ceiling is set to 30°C.`);
+        appendBotMessage(`🌡️ **Environmental Climate & Cold-Chain Report:**\n\n• **Ambient Temperature:** \`${tempVal}°C\` (${statusIcon})\n• **Relative Humidity:** \`${humVal}%\`\n• **Mean Kinetic Temp (MKT):** \`${mktVal}°C\`\n• **Vaccine Potency Rating:** \`${potencyVal}%\` (Lot BATCH-V2026)\n\n*Regulatory Note:* Nominal storage limits are 2°C to 8°C for insulin vaccines (SOP-201). Warning ceiling is set to 30°C.`);
         return;
     }
 
