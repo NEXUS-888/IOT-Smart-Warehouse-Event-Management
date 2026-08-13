@@ -423,6 +423,43 @@ class PharmaSimApp:
             self.high_sop_btn.config(text="⭐ START HIGH-EFFICIENCY SHIFT (90–95% SOP Rate)")
             self.status_label.config(text="Status: High-SOP shift loop stopped.")
 
+    def trigger_synchronized_pick(self, assigned_worker, approaching_worker, shelf, is_authorized=True):
+        """Clean, deterministic hardware simulation sequence with zero race conditions"""
+        mac_map = { "W-104": "AA:BB:CC:DD:EE:01", "W-105": "AA:BB:CC:DD:EE:02", "W-101": "AA:BB:CC:DD:EE:03" }
+        topic_us = TOPIC_US1 if shelf == "SHELF_1" else TOPIC_US2
+        slider = self.us1_slider if shelf == "SHELF_1" else self.us2_slider
+
+        # 1. Assign work order via API
+        post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
+        time.sleep(0.3)
+
+        # 2. Worker Approaches Bay (Send BLE packet directly)
+        mac = mac_map.get(approaching_worker, "AA:BB:CC:DD:EE:01")
+        ble_payload = {
+            "devices": [{ "mac": mac, "name": f"Worker-{approaching_worker}", "rssi": -42, "workerId": approaching_worker }],
+            "scanTime": 2
+        }
+        if mqtt_connected:
+            mqtt_client.publish(TOPIC_BLE, json.dumps(ble_payload), qos=1)
+        self.set_sim_presence(approaching_worker, shelf, True)
+        time.sleep(0.8)
+
+        # 3. Stock Decreases (Send Ultrasonic drop directly)
+        new_dist = random.randint(22, 32)
+        slider.set(new_dist)
+        if mqtt_connected:
+            mqtt_client.publish(topic_us, str(new_dist), qos=1)
+        time.sleep(1.8)
+
+        # 4. Restock shelf & Worker departs
+        slider.set(3)
+        if mqtt_connected:
+            mqtt_client.publish(topic_us, "3", qos=1)
+        time.sleep(0.4)
+        self.set_sim_presence(approaching_worker, shelf, False)
+        post_api_action({"action": "clear_pick"})
+        time.sleep(0.4)
+
     def high_sop_shift_worker(self):
         global high_sop_active
         workers = ["W-104", "W-105", "W-101"]
@@ -435,42 +472,19 @@ class PharmaSimApp:
             shelf = random.choice(shelves)
             r = random.random()
 
-            # 94% Probability: Authorized Pick (Yields ~92-96% overall SOP Compliance)
+            # 94% Probability: Clean Authorized Pick (Yields ~92-96% overall SOP Compliance)
             if r < 0.94:
                 self.status_label.config(text=f"High-SOP #{move_count}: ✅ [95% SOP Mode] Authorized Pick by {assigned_worker} on {shelf}")
-                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
-                time.sleep(0.4)
-                self.set_sim_presence(assigned_worker, shelf, True)
-                time.sleep(1.8)
-                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
-                else: self.us2_slider.set(random.randint(20, 35))
-                time.sleep(1.5)
-                self.set_sim_presence(assigned_worker, shelf, False)
-                post_api_action({"action": "clear_pick"})
-                time.sleep(0.8)
-                # Restock shelf
-                if shelf == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
+                self.trigger_synchronized_pick(assigned_worker, assigned_worker, shelf, is_authorized=True)
 
             # 6% Probability: Minor Discrepancy / Personnel Mismatch
             else:
                 other_workers = [w for w in workers if w != assigned_worker]
                 approaching_worker = random.choice(other_workers)
                 self.status_label.config(text=f"High-SOP #{move_count}: ⚠️ [Occasional Discrepancy] Task: {assigned_worker}, Pick: {approaching_worker} on {shelf}")
-                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
-                time.sleep(0.4)
-                self.set_sim_presence(approaching_worker, shelf, True)
-                time.sleep(1.8)
-                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
-                else: self.us2_slider.set(random.randint(20, 35))
-                time.sleep(1.5)
-                self.set_sim_presence(approaching_worker, shelf, False)
-                post_api_action({"action": "clear_pick"})
-                time.sleep(0.8)
-                if shelf == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
+                self.trigger_synchronized_pick(assigned_worker, approaching_worker, shelf, is_authorized=False)
 
-            time.sleep(1.5)
+            time.sleep(1.2)
 
     def toggle_continuous_shift(self):
         global cont_shift_active, high_sop_active
@@ -498,42 +512,18 @@ class PharmaSimApp:
             r = random.random()
 
             if r < 0.70:
-                # 70% Scenario 1: AUTHORIZED PICK (Assigned worker matches detected worker)
+                # 70% Scenario 1: AUTHORIZED PICK
                 self.status_label.config(text=f"Shift #{move_count}: ✅ Authorized Pick by {assigned_worker} on {shelf}")
-                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
-                time.sleep(0.5)
-                self.set_sim_presence(assigned_worker, shelf, True)
-                time.sleep(2)
-                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
-                else: self.us2_slider.set(random.randint(20, 35))
-                time.sleep(2)
-                self.set_sim_presence(assigned_worker, shelf, False)
-                post_api_action({"action": "clear_pick"})
-                time.sleep(1)
-                # Restock shelf
-                if shelf == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
+                self.trigger_synchronized_pick(assigned_worker, assigned_worker, shelf, is_authorized=True)
 
             else:
-                # 30% Scenario 2: PERSONNEL MISMATCH (Task assigned to W1, but W2 approaches and picks)
+                # 30% Scenario 2: PERSONNEL MISMATCH
                 other_workers = [w for w in workers if w != assigned_worker]
                 approaching_worker = random.choice(other_workers)
                 self.status_label.config(text=f"Shift #{move_count}: ⚠️ Personnel Mismatch! Task: {assigned_worker}, Detected: {approaching_worker} on {shelf}")
-                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
-                time.sleep(0.5)
-                self.set_sim_presence(approaching_worker, shelf, True)
-                time.sleep(2)
-                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
-                else: self.us2_slider.set(random.randint(20, 35))
-                time.sleep(2)
-                self.set_sim_presence(approaching_worker, shelf, False)
-                post_api_action({"action": "clear_pick"})
-                time.sleep(1)
-                # Restock shelf
-                if shelf == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
+                self.trigger_synchronized_pick(assigned_worker, approaching_worker, shelf, is_authorized=False)
 
-            time.sleep(2)
+            time.sleep(1.5)
 
     def run_batch_simulation(self):
         def batch_thread():
@@ -543,15 +533,7 @@ class PharmaSimApp:
             for i in range(1, 51):
                 w = random.choice(workers)
                 s = random.choice(shelves)
-                post_api_action({"action": "assign_task", "workerId": w, "targetShelf": s})
-                self.set_sim_presence(w, s, True)
-                if s == "SHELF_1": self.us1_slider.set(random.randint(15, 40))
-                else: self.us2_slider.set(random.randint(15, 40))
-                time.sleep(0.1)
-                self.set_sim_presence(w, s, False)
-                post_api_action({"action": "clear_pick"})
-                if s == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
+                self.trigger_synchronized_pick(w, w, s, is_authorized=True)
                 self.progress_var.set(i * 2)
                 self.status_label.config(text=f"Status: Generated {i}/50 shift events...")
                 time.sleep(0.05)
@@ -568,6 +550,20 @@ class PharmaSimApp:
         with settings_lock:
             settings["sim_worker"] = worker
             settings["sim_shelf"] = shelf
+        
+        # Synchronously publish BLE state packet to MQTT
+        if mqtt_connected:
+            mac_map = { "W-104": "AA:BB:CC:DD:EE:01", "W-105": "AA:BB:CC:DD:EE:02", "W-101": "AA:BB:CC:DD:EE:03" }
+            if active:
+                mac = mac_map.get(worker, "AA:BB:CC:DD:EE:01")
+                ble_payload = {
+                    "devices": [{ "mac": mac, "name": f"Worker-{worker}", "rssi": -42, "workerId": worker }],
+                    "scanTime": 2
+                }
+                mqtt_client.publish(TOPIC_BLE, json.dumps(ble_payload), qos=1)
+            else:
+                ble_payload = { "devices": [], "scanTime": 2 }
+                mqtt_client.publish(TOPIC_BLE, json.dumps(ble_payload), qos=1)
 
     def register_worker(self):
         mac = self.reg_mac_var.get().strip().upper()
