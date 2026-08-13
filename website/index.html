@@ -394,10 +394,11 @@
                     </datalist>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Target Shelf</label>
+                    <label class="form-label">Target Shelf / Bay</label>
                     <select class="form-input" id="task-target-shelf">
-                        <option value="SHELF_1">Shelf 1 (Vaccines)</option>
-                        <option value="SHELF_2">Shelf 2 (Narcotics)</option>
+                        <option value="ALL">🌐 ALL SHELVES (Multi-Bay Warehouse Pick)</option>
+                        <option value="SHELF_1" id="task-opt-s1" selected>📦 Shelf 1 — Vaccines</option>
+                        <option value="SHELF_2" id="task-opt-s2">📦 Shelf 2 — Narcotics</option>
                     </select>
                 </div>
                 <div class="form-group">

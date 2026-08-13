@@ -117,7 +117,7 @@ function updateUI(data) {
     updateSensorHealth(data.sensorHealth);
     updateEventTimeline(data.eventLog);
     updateTamperLog(data.tamperHistory);
-    updateBLE(data.bleWhitelist, data.detectedDevices);
+    updateBLE(data.bleWhitelist, data.detectedDevices, data.shelfConfig);
     updateAnalytics(data.workerStats, data.shelfStats, data.shelfConfig);
     updatePotencyAndPOs(data);
     updateCharts(data);
@@ -408,7 +408,7 @@ function updateTamperLog(tamperHistory) {
     `).join('');
 }
 
-function updateBLE(whitelist, detectedDevices) {
+function updateBLE(whitelist, detectedDevices, shelfConfig) {
     const listEl = document.getElementById('ble-list');
     const countEl = document.getElementById('ble-count');
     if (!listEl) return;
@@ -416,6 +416,10 @@ function updateBLE(whitelist, detectedDevices) {
     const wl = whitelist || [];
     const detected = detectedDevices || [];
     if (countEl) countEl.textContent = detected.length || wl.length;
+
+    const sc = shelfConfig || { s1Id: 'Shelf 1', s1Drug: 'Vaccines', s2Id: 'Shelf 2', s2Drug: 'Narcotics' };
+    const s1Label = `${sc.s1Id || 'Shelf 1'}: ${sc.s1Drug || 'Vaccines'}`;
+    const s2Label = `${sc.s2Id || 'Shelf 2'}: ${sc.s2Drug || 'Narcotics'}`;
 
     if (wl.length === 0 && detected.length === 0) {
         listEl.innerHTML = `<div class="empty-state"><div class="empty-text">No active beacons...</div></div>`;
@@ -429,12 +433,12 @@ function updateBLE(whitelist, detectedDevices) {
         const hasS2 = shelves.includes('SHELF_2');
 
         const s1Btn = hasS1
-            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Revoke S1: Vaccines access">🟢 S1: Vaccines (Granted)</button>`
-            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Grant S1: Vaccines access">🚫 S1: Vaccines (Revoked)</button>`;
+            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Revoke ${escapeHtml(s1Label)} access">🟢 ${escapeHtml(s1Label)} (Granted)</button>`
+            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_1')" title="Click to Grant ${escapeHtml(s1Label)} access">🚫 ${escapeHtml(s1Label)} (Revoked)</button>`;
 
         const s2Btn = hasS2
-            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Revoke S2: Narcotics access">🟢 S2: Narcotics (Granted)</button>`
-            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Grant S2: Narcotics access">🚫 S2: Narcotics (Revoked)</button>`;
+            ? `<button class="perm-toggle-btn granted" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Revoke ${escapeHtml(s2Label)} access">🟢 ${escapeHtml(s2Label)} (Granted)</button>`
+            : `<button class="perm-toggle-btn denied" onclick="toggleShelfAccess('${w.workerId}', 'SHELF_2')" title="Click to Grant ${escapeHtml(s2Label)} access">🚫 ${escapeHtml(s2Label)} (Revoked)</button>`;
 
         return `
         <div class="ble-item registered">
@@ -493,6 +497,14 @@ function updateBLE(whitelist, detectedDevices) {
 function updateAnalytics(workerStats, shelfStats, shelfConfig) {
     const workerListEl = document.getElementById('analytics-worker-list');
     const shelfListEl = document.getElementById('analytics-shelf-list');
+
+    // Dynamically update target shelf options in dispatch task modal
+    const optS1 = document.getElementById('task-opt-s1');
+    const optS2 = document.getElementById('task-opt-s2');
+    if (shelfConfig) {
+        if (optS1) optS1.textContent = `📦 ${shelfConfig.s1Id || 'Shelf 1'} — ${shelfConfig.s1Drug || 'Vaccines'}`;
+        if (optS2) optS2.textContent = `📦 ${shelfConfig.s2Id || 'Shelf 2'} — ${shelfConfig.s2Drug || 'Narcotics'}`;
+    }
 
     if (workerListEl) {
         const workers = Object.keys(workerStats || {});
