@@ -318,6 +318,33 @@ body {
   color: var(--text-primary);
 }
 
+.active-task-pill {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-task-pill .pill-del {
+  color: #ef4444;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.active-task-pill .pill-del:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fee2e2;
+}
+
 /* Mode & Connection Status */
 .mode-badge {
   display: flex;

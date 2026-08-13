@@ -109,7 +109,7 @@ async function postAction(payload) {
 function updateUI(data) {
     if (!data) return;
     updateHeader(data);
-    updateActiveTaskBanner(data.activePick);
+    updateActiveTaskBanner(data.activePick, data.activePicks);
     updateHealthRing(data.health);
     updateEnvironment(data.environment);
     updateInventory(data.inventory);
@@ -147,14 +147,28 @@ function updateHeader(data) {
     }
 }
 
-function updateActiveTaskBanner(activePick) {
+function updateActiveTaskBanner(activePick, activePicks) {
     const banner = document.getElementById('active-task-banner');
-    const text = document.getElementById('task-banner-text');
-    if (!banner || !text) return;
+    const taskList = document.getElementById('task-banner-list');
+    const taskBadgeCount = document.getElementById('task-badge-count');
+    if (!banner) return;
 
-    if (activePick && activePick.workerId) {
-        text.textContent = `Worker ${activePick.workerId} assigned to ${activePick.targetShelf} (Expected Qty: ${activePick.expectedCount || 1})`;
+    let picks = activePicks;
+    if (!picks || !Array.isArray(picks) || picks.length === 0) {
+        picks = (activePick && activePick.workerId) ? [activePick] : [];
+    }
+
+    if (picks.length > 0) {
         banner.style.display = 'flex';
+        if (taskBadgeCount) taskBadgeCount.textContent = `ACTIVE PICK QUEUE (${picks.length})`;
+        if (taskList) {
+            taskList.innerHTML = picks.map(p => `
+                <div class="active-task-pill">
+                    <span>👷 <strong>${escapeHtml(p.workerId || 'Worker')}</strong> → 📦 <strong>${escapeHtml(p.targetShelf || p.shelfId)}</strong> (${p.expectedCount || 1}x)</span>
+                    <span class="pill-del" onclick="postAction({ action: 'clear_pick', taskId: '${p.taskId}' })" title="Complete / Cancel this task">✕</span>
+                </div>
+            `).join('');
+        }
     } else {
         banner.style.display = 'none';
     }

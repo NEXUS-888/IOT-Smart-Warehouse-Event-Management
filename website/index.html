@@ -61,13 +61,13 @@
             </div>
         </header>
 
-        <!-- ACTIVE TASK & QUICK SCENARIOS BANNER -->
-        <div class="active-task-banner" id="active-task-banner" style="display: none;">
-            <div class="task-info">
-                <span class="task-badge">ACTIVE PICK TASK</span>
-                <span class="task-text" id="task-banner-text">Worker W-104 assigned to SHELF_1 (Qty: 1)</span>
+        <!-- ACTIVE TASK QUEUE BANNER -->
+        <div class="active-task-banner" id="active-task-banner" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div class="task-info" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span class="task-badge" id="task-badge-count">ACTIVE PICK QUEUE</span>
+                <div id="task-banner-list" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;"></div>
             </div>
-            <button class="btn btn-sm btn-danger" id="btn-clear-task">Clear Task</button>
+            <button class="btn btn-sm btn-danger" id="btn-clear-task" style="padding: 3px 8px; font-size: 11px;">Clear All</button>
         </div>
 
         <!-- ============================================================ -->
