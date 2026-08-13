@@ -467,6 +467,13 @@ function updateBLE(whitelist, detectedDevices) {
     });
 
     listEl.innerHTML = html;
+
+    // Dynamically update task modal worker datalist with registered workers
+    const datalistEl = document.getElementById('task-workers-datalist');
+    if (datalistEl && wl.length > 0) {
+        datalistEl.innerHTML = `<option value="AUTO">📡 AUTO — Nearest Worker by BLE Signal</option>` +
+            wl.map(w => `<option value="${w.workerId}">${w.workerId} — ${escapeHtml(w.customName || 'Worker')} (${w.role || 'OPERATOR'})</option>`).join('');
+    }
 }
 
 function updateAnalytics(workerStats, shelfStats, shelfConfig) {
@@ -804,7 +811,8 @@ function setupModalEvents() {
 
     // Submit Task
     document.getElementById('submit-modal-task')?.addEventListener('click', () => {
-        const workerId = document.getElementById('task-worker-id')?.value;
+        const rawWorker = document.getElementById('task-worker-id')?.value || 'W-104';
+        const workerId = rawWorker.split(' ')[0].trim();
         const targetShelf = document.getElementById('task-target-shelf')?.value;
         const expectedCount = parseInt(document.getElementById('task-expected-count')?.value || 1, 10);
 

@@ -384,13 +384,14 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label class="form-label">Worker ID</label>
-                    <select class="form-input" id="task-worker-id">
-                        <option value="AUTO">📡 Auto-Select Nearest Worker (BLE RSSI)</option>
-                        <option value="W-104">W-104 (Vishal - Senior)</option>
-                        <option value="W-105">W-105 (Staff - Junior)</option>
-                        <option value="W-101">W-101 (Admin - Manager)</option>
-                    </select>
+                    <label class="form-label">Worker ID (Type to search registered workers)</label>
+                    <input type="text" class="form-input" id="task-worker-id" list="task-workers-datalist" placeholder="Select or type Worker (e.g. W-104)" value="W-104">
+                    <datalist id="task-workers-datalist">
+                        <option value="AUTO">📡 AUTO — Nearest Worker by BLE Signal</option>
+                        <option value="W-104">W-104 — Senior Operator (SENIOR)</option>
+                        <option value="W-105">W-105 — Junior Operator (JUNIOR)</option>
+                        <option value="W-101">W-101 — Store Manager (ADMIN)</option>
+                    </datalist>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Target Shelf</label>
