@@ -2897,7 +2897,9 @@
     "x": 360,
     "y": 1360,
     "wires": [
-      [],
+      [
+        "tmpl_activepick_status"
+      ],
       [
         "ui_fda_toast01"
       ]
@@ -3680,6 +3682,27 @@
       [
         "http_fn_options01"
       ]
+    ]
+  },
+  {
+    "id": "tmpl_activepick_status",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "name": "Active Pick Order Status",
+    "group": "grp_picksim01",
+    "order": 6,
+    "width": "6",
+    "height": "3",
+    "format": "<style>\n.actpick-wrap { width: 100%; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n.actpick-active { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }\n.actpick-idle { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px 12px; text-align: center; color: #94a3b8; font-size: 11px; font-weight: 500; }\n.actpick-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }\n.actpick-title { font-size: 11px; font-weight: 700; color: #166534; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 4px; }\n.actpick-btn-clear { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 4px; font-size: 10px; font-weight: 700; padding: 2px 6px; cursor: pointer; transition: all 0.15s; }\n.actpick-btn-clear:hover { background: #dc2626; color: #fff; }\n.actpick-body { font-size: 12px; color: #0f172a; font-weight: 600; }\n.actpick-meta { font-size: 10px; color: #64748b; font-family: monospace; margin-top: 3px; }\n</style>\n<div class=\"actpick-wrap\">\n  <div ng-if=\"activePick\" class=\"actpick-active\">\n    <div class=\"actpick-top\">\n      <span class=\"actpick-title\">📋 ACTIVE PICK ORDER</span>\n      <button class=\"actpick-btn-clear\" ng-click=\"clearPick()\">✕ Complete / Clear</button>\n    </div>\n    <div class=\"actpick-body\">\n      👷 <strong>{{activePick.workerId || \"Worker\"}}</strong> assigned to 📦 <strong>{{activePick.targetShelf || activePick.shelfId}}</strong>\n    </div>\n    <div class=\"actpick-meta\">\n      Task: {{activePick.taskId || \"PICK-ACTIVE\"}} | Started: {{formatTime(activePick.assignedAt || activePick.startedAt)}}\n    </div>\n  </div>\n  <div ng-if=\"!activePick\" class=\"actpick-idle\">\n    <span>⏸️ No Active Pick Order (Warehouse Idle)</span>\n  </div>\n</div>\n<script>\n(function(scope) {\n  scope.activePick = null;\n  function poll() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.get(\"/api/dashboard\").then(function(res) {\n      if (res.data) {\n        scope.activePick = res.data.activePick;\n      }\n    });\n  }\n  scope.formatTime = function(ts) {\n    if (!ts) return \"Just now\";\n    return new Date(ts).toLocaleTimeString();\n  };\n  scope.clearPick = function() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.post(\"/api/action\", { action: \"clear_pick\" }).then(function(res) {\n      scope.activePick = null;\n      poll();\n    });\n  };\n  scope.$watch(\"msg\", function(msg) {\n    if (msg && msg.payload && typeof msg.payload === \"object\") {\n      scope.activePick = msg.payload;\n    } else {\n      poll();\n    }\n  });\n  setInterval(poll, 2000);\n  poll();\n})(scope);\n</script>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 350,
+    "y": 1360,
+    "wires": [
+      []
     ]
   }
 ]
