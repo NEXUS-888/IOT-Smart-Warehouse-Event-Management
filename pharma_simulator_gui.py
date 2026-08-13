@@ -306,7 +306,7 @@ class PharmaSimApp:
         self.shift_btn = ttk.Button(auto_frame, text="🚀 Run 15-Step Shift Scenario", command=self.run_shift_simulation)
         self.shift_btn.pack(fill=tk.X, pady=2)
 
-        self.cont_shift_btn = ttk.Button(auto_frame, text="🔄 START CONTINUOUS SHIFT LOOP (Infinite Activity)", command=self.toggle_continuous_shift)
+        self.cont_shift_btn = ttk.Button(auto_frame, text="🔄 START CONTINUOUS SHIFT LOOP (Authorized Picks & Mismatches)", command=self.toggle_continuous_shift)
         self.cont_shift_btn.pack(fill=tk.X, pady=2)
 
         self.batch_btn = ttk.Button(auto_frame, text="⚡ GENERATE 50-MOVEMENT SHIFT HISTORY (Fast Batch)", command=self.run_batch_simulation)
@@ -413,7 +413,7 @@ class PharmaSimApp:
             self.cont_shift_btn.config(text="🛑 STOP CONTINUOUS SHIFT LOOP")
             threading.Thread(target=self.continuous_shift_worker, daemon=True).start()
         else:
-            self.cont_shift_btn.config(text="🔄 START CONTINUOUS SHIFT LOOP (Infinite Activity)")
+            self.cont_shift_btn.config(text="🔄 START CONTINUOUS SHIFT LOOP (Authorized Picks & Mismatches)")
             self.status_label.config(text="Status: Continuous shift loop stopped.")
 
     def continuous_shift_worker(self):
@@ -424,44 +424,45 @@ class PharmaSimApp:
 
         while cont_shift_active and is_running:
             move_count += 1
-            w = random.choice(workers)
-            s = random.choice(shelves)
+            assigned_worker = random.choice(workers)
+            shelf = random.choice(shelves)
             r = random.random()
 
-            if r < 0.70: # 70% Authorized Pick
-                self.status_label.config(text=f"Shift #{move_count}: Authorized Pick by {w} on {s}")
-                post_api_action({"action": "assign_task", "workerId": w, "targetShelf": s})
-                self.set_sim_presence(w, s, True)
+            if r < 0.70:
+                # 70% Scenario 1: AUTHORIZED PICK (Assigned worker matches detected worker)
+                self.status_label.config(text=f"Shift #{move_count}: ✅ Authorized Pick by {assigned_worker} on {shelf}")
+                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
+                time.sleep(0.5)
+                self.set_sim_presence(assigned_worker, shelf, True)
                 time.sleep(2)
-                if s == "SHELF_1": self.us1_slider.set(random.randint(15, 35))
-                else: self.us2_slider.set(random.randint(15, 35))
-                time.sleep(1.5)
-                self.set_sim_presence(w, s, False)
+                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
+                else: self.us2_slider.set(random.randint(20, 35))
+                time.sleep(2)
+                self.set_sim_presence(assigned_worker, shelf, False)
                 post_api_action({"action": "clear_pick"})
                 time.sleep(1)
-                # Restock
-                if s == "SHELF_1": self.us1_slider.set(3)
+                # Restock shelf
+                if shelf == "SHELF_1": self.us1_slider.set(3)
                 else: self.us2_slider.set(3)
 
-            elif r < 0.90: # 20% Unplanned Movement
-                self.status_label.config(text=f"Shift #{move_count}: Unplanned Movement by {w} on {s}")
-                post_api_action({"action": "clear_pick"})
-                self.set_sim_presence(w, s, True)
+            else:
+                # 30% Scenario 2: PERSONNEL MISMATCH (Task assigned to W1, but W2 approaches and picks)
+                other_workers = [w for w in workers if w != assigned_worker]
+                approaching_worker = random.choice(other_workers)
+                self.status_label.config(text=f"Shift #{move_count}: ⚠️ Personnel Mismatch! Task: {assigned_worker}, Detected: {approaching_worker} on {shelf}")
+                post_api_action({"action": "assign_task", "workerId": assigned_worker, "targetShelf": shelf, "expectedCount": 1})
+                time.sleep(0.5)
+                self.set_sim_presence(approaching_worker, shelf, True)
                 time.sleep(2)
-                if s == "SHELF_1": self.us1_slider.set(random.randint(15, 35))
-                else: self.us2_slider.set(random.randint(15, 35))
-                time.sleep(1.5)
-                self.set_sim_presence(w, s, False)
-                time.sleep(1)
-                if s == "SHELF_1": self.us1_slider.set(3)
-                else: self.us2_slider.set(3)
-
-            else: # 10% Junior Lingering
-                self.status_label.config(text=f"Shift #{move_count}: Junior W-105 Lingering near Shelf 2...")
+                if shelf == "SHELF_1": self.us1_slider.set(random.randint(20, 35))
+                else: self.us2_slider.set(random.randint(20, 35))
+                time.sleep(2)
+                self.set_sim_presence(approaching_worker, shelf, False)
                 post_api_action({"action": "clear_pick"})
-                self.set_sim_presence("W-105", "SHELF_2", True)
-                time.sleep(4)
-                self.set_sim_presence("W-105", "SHELF_2", False)
+                time.sleep(1)
+                # Restock shelf
+                if shelf == "SHELF_1": self.us1_slider.set(3)
+                else: self.us2_slider.set(3)
 
             time.sleep(2)
 
