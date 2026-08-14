@@ -186,21 +186,21 @@ void reconnect() {
 void controlLED(String msg) {
   msg.trim(); // Strip any whitespace/newlines from raw MQTT string
 
-  if (msg == "on1") {
+  if (msg == "on1" || msg == "on4") {
     digitalWrite(redLED, HIGH);
     digitalWrite(gLED, LOW);
     Serial.println("🚨 RED ALERT LED ON | GREEN LED OFF");
   }
-  else if (msg == "off1") {
+  else if (msg == "off1" || msg == "off4") {
     digitalWrite(redLED, LOW);
     Serial.println("Red LED OFF");
   }
-  else if (msg == "on2") {
+  else if (msg == "on2" || msg == "on3") {
     digitalWrite(gLED, HIGH);
     digitalWrite(redLED, LOW);
     Serial.println("✅ GREEN SAFE LED ON | RED LED OFF");
   }
-  else if (msg == "off2") {
+  else if (msg == "off2" || msg == "off3") {
     digitalWrite(gLED, LOW);
     Serial.println("Green LED OFF");
   }
@@ -470,6 +470,10 @@ void setup() {
   digitalWrite(redLED, LOW);
   digitalWrite(gLED, LOW);
   delay(200);
+
+  // Ultrasonic Sensor Pin Setup
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
 
   pinMode(trigPin2, OUTPUT);
   pinMode(echoPin2, INPUT);
