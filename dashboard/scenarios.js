@@ -12,6 +12,7 @@
 
     const LIST = {
         authorized: { label: 'Authorized pick', shelf: 'SHELF_1', assigned: 'W-104', arrives: 'W-104' },
+        late: { label: 'Late badge', shelf: 'SHELF_1', assigned: 'W-104', arrives: 'W-104', late: true },
         mismatch: { label: 'Wrong worker', shelf: 'SHELF_1', assigned: 'W-104', arrives: 'W-101' },
         unplanned: { label: 'No task', shelf: 'SHELF_1', arrives: 'W-104' },
         access: { label: 'No access', shelf: 'SHELF_2', arrives: 'W-105' },
@@ -21,7 +22,7 @@
     const shelfOf = (ui, shelf) => ui.data().inventory[shelf === 'SHELF_1' ? 'shelf1' : 'shelf2'];
 
     /** Resolves to true when every step was accepted. Always leaves the shelf full and the mode as it was. */
-    async function movement(ui, { shelf, assigned, arrives, mode, pace = 900 }) {
+    async function movement(ui, { shelf, assigned, arrives, late, mode, pace = 900 }) {
         const full = Math.min(3, shelfOf(ui, shelf).minDepth);
         const empty = Math.max(full + 10, shelfOf(ui, shelf).maxDepth - 2);
         const before = ui.data().operatingMode;
@@ -34,10 +35,13 @@
             await step(stock(full));
             if (mode) await step({ action: 'set_mode', mode });
             if (assigned) await step({ action: 'assign_task', workerId: assigned, targetShelf: shelf, expectedCount: 1 });
-            if (arrives) await step({ action: 'set_sim_presence', workerId: arrives });
+            const scan = arrives ? { action: 'set_sim_presence', workerId: arrives } : { action: 'set_sim_presence', active: false };
+            if (!late) await step(scan);
             await ui.wait(pace);
             await step(stock(empty));
-            await ui.wait(pace * 3);
+            await ui.wait(pace * (late ? 4 : 2));
+            await step(scan); // the first badge scan after the movement completes the evidence
+            await ui.wait(pace * 2);
         } catch {
             ok = false;
         }
@@ -56,7 +60,8 @@
         for (let i = 0; i < 10; i++) {
             const assigned = crew[i % 3];
             const arrives = i === 6 ? crew[(i + 1) % 3] : assigned;
-            if (!(await movement(ui, { shelf: i % 2 ? 'SHELF_2' : 'SHELF_1', assigned, arrives, pace: 150 }))) return false;
+            const shelf = i % 2 && assigned !== 'W-105' ? 'SHELF_2' : 'SHELF_1'; // W-105 may only use shelf 1
+            if (!(await movement(ui, { shelf, assigned, arrives, pace: 150 }))) return false;
         }
         return true;
     }

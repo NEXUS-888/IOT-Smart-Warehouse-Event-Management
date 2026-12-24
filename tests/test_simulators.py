@@ -18,6 +18,8 @@ class FakeEngine:
         self.tasks = []
         self.seen = {}
         self.simulated = None
+        self.changed = {"SHELF_1": -100.0, "SHELF_2": -100.0}
+        self.pending = []
         self.distance = {"SHELF_1": 3.0, "SHELF_2": 3.0}
         self.decision = None
         self.decisions = 0
@@ -40,10 +42,18 @@ class FakeEngine:
                         self.seen[worker] = self.now
         for shelf, shelf_topic in warehouse.TOPIC_SHELF.items():
             if topic == shelf_topic:
-                new = float(payload)
-                if new - self.distance[shelf] >= 5:
-                    self.decide(shelf)
-                self.distance[shelf] = new
+                self.move(shelf, float(payload))
+
+    def move(self, shelf, new):
+        """Stock that was added counts after five seconds, like in the flow. A decision takes four."""
+        if new != self.distance[shelf]:
+            if new - self.distance[shelf] >= 5 and self.settled(shelf):
+                self.pending.append((self.now + 4, shelf))
+            self.changed[shelf] = self.now
+        self.distance[shelf] = new
+
+    def settled(self, shelf):
+        return self.now - self.changed[shelf] >= 5
 
     def decide(self, shelf):
         near = self.present()
@@ -69,16 +79,22 @@ class FakeEngine:
                 self.tasks = [t for t in self.tasks if t["targetShelf"] != body.get("targetShelf")]
             elif action == "set_mode":
                 self.mode = body["mode"]
+            elif action == "simulate_distance":
+                self.move(body["shelf"], float(body["distance"]))
+                self.changed[body["shelf"]] = -100.0
             elif action == "set_sim_presence":
                 self.simulated = body["workerId"] if body.get("active", True) else None
             return {"success": True}
+        for due, shelf in [p for p in self.pending if p[0] <= self.now]:
+            self.pending.remove((due, shelf))
+            self.decide(shelf)
         return {
             "operatingMode": self.mode,
             "lastDecision": self.decision,
             "bleWhitelist": [{"workerId": w, "mac": m} for w, m in BADGES.items()],
             "detectedDevices": [{"mac": BADGES[w], "active": self.now - t <= 15} for w, t in self.seen.items()],
             "bleState": None,
-            "inventory": {"shelf1": {"distance": self.distance["SHELF_1"]}, "shelf2": {"distance": self.distance["SHELF_2"]}},
+            "inventory": {key: {"distance": self.distance[shelf], "settled": self.settled(shelf)} for key, shelf in (("shelf1", "SHELF_1"), ("shelf2", "SHELF_2"))},
         }
 
 
@@ -103,7 +119,7 @@ class WarehouseTest(unittest.TestCase):
         start = self.engine.now
         for name in warehouse.PLAY_ALL:
             self.assertEqual(self.sim.play(name), SCENARIOS[name].result)
-        self.assertLess(self.engine.now - start, 20)
+        self.assertLess(self.engine.now - start, 60)
 
     def test_lockdown_restores_the_previous_mode(self):
         self.engine.mode = "MAINTENANCE"
@@ -123,6 +139,12 @@ class WarehouseTest(unittest.TestCase):
         self.assertEqual(sum(results.values()), 20)
         self.assertEqual(results["TASK_PERSONNEL_MISMATCH"], 5)
         self.assertEqual(seen[-1], (20, 20))
+
+    def test_a_shift_never_sends_a_worker_to_a_shelf_they_may_not_use(self):
+        self.sim.shift(60, correct=0.5)
+        for a in self.engine.actions:
+            if a["action"] == "assign_task":
+                self.assertFalse(a["workerId"] == "W-105" and a["targetShelf"] == "SHELF_2", a)
 
     def test_shift_can_be_stopped(self):
         results = self.sim.shift(20, correct=1, on_progress=lambda n, *_: self.sim.stop() if n == 3 else None)

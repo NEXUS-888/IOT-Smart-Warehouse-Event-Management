@@ -151,7 +151,10 @@ body > footer { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: 
 .verdict.good .verdict-title { color: var(--good); }
 .verdict.warn .verdict-title { color: var(--warn); }
 .verdict.bad .verdict-title { color: var(--bad); }
-.verdict-meta { display: flex; gap: 16px; color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+.verdict-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+.checking { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--warn); border-radius: var(--radius); }
+.checking::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--warn); border-right-color: transparent; animation: turn 0.9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
 .trace { display: grid; grid-template-columns: 1.4fr 0.8fr 1.1fr 1.1fr; border: 1px solid var(--line-2); border-radius: var(--radius); margin-bottom: 14px; }
 .trace li { padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; align-items: center; min-width: 0; }
 .trace li + li { border-left: 1px solid var(--line-2); }
@@ -216,7 +219,11 @@ fieldset { border: 0; padding: 0; }
 .check { display: inline-flex; align-items: center; gap: 8px; margin: 0 20px 0 0; font-weight: 400; font-size: 14px; min-height: 30px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .field-row { display: flex; gap: 8px; }
-#fda-result p { margin-top: 8px; font-size: 13px; }
+#fda-result p, #alert-status p { margin-top: 8px; font-size: 13px; }
+#alert-status pre { margin-top: 8px; }
+#alert-status .bad { color: var(--bad); }
+#boxes-form label { flex: 1; margin: 10px 0 0; }
+#boxes-form .btn { align-self: flex-end; }
 dialog { margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 24px; }
 dialog.wide { width: min(720px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(0, 0, 0, 0.65); }

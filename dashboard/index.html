@@ -6,7 +6,7 @@
     <meta name="description" content="Pharma Vault: an ESP32 warehouse monitor that explains whether a stock movement was legitimate.">
     <meta name="theme-color" content="#09090b">
     <!-- No inline scripts or handlers are allowed. unsafe-eval is needed by the demo, which runs the Node-RED function nodes in the browser. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src *; object-src 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src * ws: wss:; object-src 'none'; base-uri 'none'">
     <title>Pharma Vault</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2318181b'/><path d='M7 9h18M7 23h18M7 9v14M25 9v14' stroke='%23d97706' stroke-width='3'/><rect x='12' y='14' width='8' height='7' fill='%23f4f4f5'/></svg>">
     <link rel="preconnect" href="https://api.fontshare.com">
@@ -36,6 +36,7 @@
             <a class="btn quiet" href="digital-twin.html" id="twin-link">3D view</a>
             <button type="button" class="btn quiet" id="sound" data-do="sound" aria-pressed="false">Sound off</button>
             <button type="button" class="btn quiet" data-do="open" data-dialog="dialog-calibrate">Calibrate</button>
+            <button type="button" class="btn quiet" data-do="open" data-dialog="dialog-alerts">E-mail alerts</button>
             <button type="button" class="btn quiet" data-do="assistant">Assistant</button>
             <button type="button" class="btn primary" data-do="open" data-dialog="dialog-task">Assign task</button>
         </nav>
@@ -219,7 +220,42 @@
         <h2 id="calibrate-title">Calibrate shelves</h2>
         <p class="hint">Fill or empty the shelf, wait for a steady reading, then store it.</p>
         <div id="calibration"></div>
+        <form class="inline" id="boxes-form">
+            <h3>Boxes on a full shelf</h3>
+            <p class="hint">Optional. The engine then compares how many boxes were taken with the task quantity. 0 switches this off.</p>
+            <div class="field-row">
+                <label>Shelf 1 <input id="boxes-1" name="SHELF_1" type="number" min="0" max="50" value="0" required></label>
+                <label>Shelf 2 <input id="boxes-2" name="SHELF_2" type="number" min="0" max="50" value="0" required></label>
+                <button type="submit" class="btn">Save</button>
+            </div>
+        </form>
         <menu><button type="button" class="btn quiet" data-do="close">Close</button></menu>
+    </dialog>
+
+    <dialog id="dialog-alerts" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">E-mail alerts</h2>
+        <p class="hint">Critical incidents are sent to these addresses, at most once a minute for the same problem.</p>
+        <ul class="rows" id="alert-list"></ul>
+        <form class="inline" id="alert-add">
+            <label for="alert-address">Send alerts to</label>
+            <div class="field-row">
+                <input id="alert-address" name="email" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="email">
+                <button type="submit" class="btn primary">Send code</button>
+            </div>
+        </form>
+        <form class="inline" id="alert-confirm" hidden>
+            <label for="alert-code" id="alert-code-label"></label>
+            <div class="field-row">
+                <input id="alert-code" name="code" class="mono" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000000" autocomplete="one-time-code">
+                <button type="submit" class="btn primary">Confirm</button>
+            </div>
+            <button type="button" class="link" data-do="alert-cancel">Use another address</button>
+        </form>
+        <div id="alert-status" role="status"></div>
+        <menu>
+            <button type="button" class="btn quiet" id="alert-test" data-do="alert-test">Send test e-mail</button>
+            <button type="button" class="btn quiet" data-do="close">Close</button>
+        </menu>
     </dialog>
 
     <dialog id="dialog-connection" aria-labelledby="connection-title">

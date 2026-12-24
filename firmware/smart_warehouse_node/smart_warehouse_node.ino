@@ -6,10 +6,14 @@
  *
  *   publishes   bkl/Sensor/Temperature  bkl/Sensor/Humidity
  *               bkl/Sensor/US1          bkl/Sensor/US2       bkl/BLE/scan (JSON)
- *   subscribes  bkl/LED                 on1 = red alert, on2 = green safe
+ *   subscribes  bkl/LED                 on1 = red alert, on2 = green safe,
+ *                                       check = both, a badge is being checked
  *
- * Nothing in loop() waits for the network or for a BLE scan, so an alert reaches
- * the LED while the node is scanning or while a sensor is unplugged.
+ * loop() does not wait for Wi-Fi or for a BLE scan, so an alert reaches the LED while the
+ * node is scanning or while a sensor is unplugged.
+ *
+ * Wi-Fi: without a saved network that works, the board opens its own Wi-Fi with a setup
+ *        page for a phone (wifi_setup.cpp). Holding BOOT for 3 s opens it again.
  *
  * Setup: copy secrets.example.h to secrets.h, then select
  *        Tools > Partition Scheme > Huge APP (Wi-Fi + BLE exceed the default size).
@@ -27,8 +31,9 @@
 #if __has_include("secrets.h")
 #include "secrets.h"
 #else
-#error "Copy secrets.example.h to secrets.h and enter your Wi-Fi details."
+#error "Copy secrets.example.h to secrets.h and choose a setup password."
 #endif
+#include "wifi_setup.h"
 
 // ---------------------------------------------------------------- pins
 const int PIN_LED_RED   = 26;
@@ -38,6 +43,7 @@ const int PIN_TRIG_1    = 18;  // Shelf 1
 const int PIN_ECHO_1    = 33;
 const int PIN_TRIG_2    = 23;  // Shelf 2
 const int PIN_ECHO_2    = 19;
+const int PIN_BOOT      = 0;   // BOOT button
 
 // ---------------------------------------------------------------- topics
 const char* TOPIC_TEMPERATURE = "bkl/Sensor/Temperature";
@@ -48,32 +54,28 @@ const char* TOPIC_BLE         = "bkl/BLE/scan";
 const char* TOPIC_LED         = "bkl/LED";
 
 // ---------------------------------------------------------------- timing (ms unless noted)
-const unsigned long SHELF_INTERVAL   = 2000;
+const unsigned long SHELF_INTERVAL   = 1000;   // the engine wants two equal readings before it believes a movement
 const unsigned long CLIMATE_INTERVAL = 5000;   // the DHT11 needs at least 1 s between reads
-const unsigned long BLE_PAUSE        = 2000;   // gap between two scans
+const unsigned long BLE_PAUSE        = 1000;   // gap between two scans
 const unsigned long WIFI_RETRY       = 10000;
 const unsigned long MQTT_RETRY       = 3000;
 const unsigned long STATUS_INTERVAL  = 10000;
+const unsigned long JOIN_TIME        = 15000;  // per saved network after a start
+const unsigned long BUTTON_HOLD      = 3000;
 const uint32_t      BLE_SCAN_SECONDS = 3;
 const int           BLE_MAX_DEVICES  = 10;     // strongest signals only
 
-struct WifiNetwork { const char* ssid; const char* password; };
-const WifiNetwork NETWORKS[] = {
-  { WIFI_SSID, WIFI_PASSWORD },
-#ifdef WIFI_SSID_2
-  { WIFI_SSID_2, WIFI_PASSWORD_2 },
-#endif
-};
-const int NETWORK_COUNT = sizeof(NETWORKS) / sizeof(NETWORKS[0]);
+SavedNetworks networks;  // newest first, entered with a phone
 
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 DHT dht(PIN_DHT, DHT11);
 BLEScan* bleScan = nullptr;
 
-int networkIndex = -1;
+size_t networkIndex = 0;
 unsigned long lastWifiAttempt = 0, lastMqttAttempt = 0;
 unsigned long lastShelfRead = 0, lastClimateRead = 0, lastStatus = 0, lastScanEnd = 0;
+unsigned long buttonSince = 0;
 bool scanRunning = false;
 volatile bool scanFinished = false;  // set by the BLE task, consumed by loop()
 
@@ -83,17 +85,21 @@ void setAlert(bool alert) {
   digitalWrite(PIN_LED_GREEN, alert ? LOW : HIGH);
 }
 
+void setBothLeds(bool on) {
+  digitalWrite(PIN_LED_RED, on);
+  digitalWrite(PIN_LED_GREEN, on);
+}
+
 void handleLedCommand(String command) {
   command.trim();
   command.toLowerCase();
   if (command == "on1" || command == "on4" || command == "alert") setAlert(true);
   else if (command == "on2" || command == "on3" || command == "safe") setAlert(false);
+  else if (command == "check") setBothLeds(true);
   else if (command == "off1" || command == "off4") digitalWrite(PIN_LED_RED, LOW);
   else if (command == "off2" || command == "off3") digitalWrite(PIN_LED_GREEN, LOW);
-  else if (command == "off") {
-    digitalWrite(PIN_LED_RED, LOW);
-    digitalWrite(PIN_LED_GREEN, LOW);
-  } else {
+  else if (command == "off") setBothLeds(false);
+  else {
     Serial.printf("[LED] ignored: %s\n", command.c_str());
     return;
   }
@@ -107,15 +113,47 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   handleLedCommand(command);
 }
 
-// ---------------------------------------------------------------- connectivity (never blocks on Wi-Fi)
-void maintainWifi() {
-  if (WiFi.status() == WL_CONNECTED) return;
-  if (networkIndex >= 0 && millis() - lastWifiAttempt < WIFI_RETRY) return;
+// ---------------------------------------------------------------- connectivity
+void joinNetwork(size_t index) {
+  networkIndex = index;
   lastWifiAttempt = millis();
-  networkIndex = (networkIndex + 1) % NETWORK_COUNT;
-  Serial.printf("[WiFi] connecting to network %d of %d\n", networkIndex + 1, NETWORK_COUNT);
+  Serial.printf("[WiFi] trying saved network %u of %u\n", (unsigned)index + 1, (unsigned)networks.size());
   WiFi.disconnect();
-  WiFi.begin(NETWORKS[networkIndex].ssid, NETWORKS[networkIndex].password);
+  WiFi.begin(networks[index].ssid.c_str(), networks[index].password.c_str());
+}
+
+/** After a start: tries every saved network once. Green blinks meanwhile. */
+bool joinSavedNetwork() {
+  for (size_t i = 0; i < networks.size(); i++) {
+    joinNetwork(i);
+    while (millis() - lastWifiAttempt < JOIN_TIME) {
+      if (WiFi.status() == WL_CONNECTED) return true;
+      digitalWrite(PIN_LED_GREEN, (millis() / 250) % 2);
+      delay(20);
+    }
+  }
+  return false;
+}
+
+/** While running: keeps trying in the background. An outage of the router must not end in setup mode. */
+void maintainWifi() {
+  if (WiFi.status() == WL_CONNECTED || millis() - lastWifiAttempt < WIFI_RETRY) return;
+  joinNetwork((networkIndex + 1) % networks.size());
+}
+
+/** BOOT held for 3 s: both LEDs go off. After the release the board restarts in setup mode. */
+void watchSetupButton() {
+  if (digitalRead(PIN_BOOT) == HIGH) {
+    buttonSince = 0;
+    return;
+  }
+  if (!buttonSince) buttonSince = millis();
+  if (millis() - buttonSince < BUTTON_HOLD) return;
+  setBothLeds(false);
+  requestWifiSetup();
+  while (digitalRead(PIN_BOOT) == LOW) delay(10);  // a restart with BOOT pressed would start the uploader
+  delay(50);
+  ESP.restart();
 }
 
 void maintainMqtt() {
@@ -255,7 +293,8 @@ void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED_RED, OUTPUT);
   pinMode(PIN_LED_GREEN, OUTPUT);
-  setAlert(false);
+  setBothLeds(false);
+  pinMode(PIN_BOOT, INPUT_PULLUP);
 
   pinMode(PIN_TRIG_1, OUTPUT);
   pinMode(PIN_ECHO_1, INPUT);
@@ -263,7 +302,13 @@ void setup() {
   pinMode(PIN_ECHO_2, INPUT);
   dht.begin();
 
+  WiFi.persistent(false);       // networks are stored by wifi_setup.cpp only
   WiFi.mode(WIFI_STA);
+  networks = loadNetworks();
+  // Before BLE starts, because both together leave little memory for the setup page
+  if (wifiSetupRequested() || networks.empty() || !joinSavedNetwork()) runWifiSetup(PIN_LED_RED, PIN_LED_GREEN);
+  setAlert(false);
+
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMqttMessage);
   mqtt.setBufferSize(2048);     // room for the BLE JSON
@@ -277,6 +322,7 @@ void setup() {
 }
 
 void loop() {
+  watchSetupButton();
   maintainWifi();
   maintainMqtt();
   mqtt.loop();

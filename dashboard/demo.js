@@ -20,16 +20,24 @@
             this.led = 'on2';
             this.target = { ...ROOM };
             this.world = { ...ROOM, SHELF_1: 3, SHELF_2: 3 };
+            this.outbox = null;   // the last e-mail, which is shown instead of sent
+            this.onChange = null; // called when the engine signals a change
             this.engine = new FlowRuntime(flows, {
                 onPublish: ({ topic, payload }) => {
                     if (topic !== 'bkl/LED') return;
                     this.led = payload;
                     if (onLed) onLed(payload);
+                },
+                onSink: (node, msg) => {
+                    if (node.type === 'websocket out') queueMicrotask(() => this.onChange && this.onChange());
+                    if (node.type !== 'e-mail') return;
+                    this.outbox = { to: msg.to, subject: msg.topic, text: msg.payload };
+                    this.engine.input('fn05_mailres', { mail: msg.mail });
                 }
             });
             this.engine.start({ repeat: autostart });
             this.tick();
-            this.engine.fire('fn01_hinj'); // first sensor health report, instead of waiting 15 s
+            this.engine.fire('fn01_hinj'); // first sensor health report, instead of waiting for the timer
             if (autostart) this.timer = setInterval(() => this.tick(), TICK_MS);
         }
 

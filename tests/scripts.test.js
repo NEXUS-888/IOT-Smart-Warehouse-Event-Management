@@ -7,6 +7,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { deploy, open } = require('../scripts/deploy.js');
 const { createDemoServer } = require('../scripts/demo.js');
+const { functionNodes } = require('../scripts/flow.js');
 
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)));
 const ours = [{ id: 'tab1', type: 'tab', label: 'Ours' }, { id: 'n1', type: 'inject', z: 'tab1' }];
@@ -59,6 +60,14 @@ describe('open', () => {
         assert.deepEqual(await attempts([1, 2, 3, 4].map(() => failure('ETIMEDOUT', 'connect'))), ['ETIMEDOUT', 3]);
         assert.deepEqual(await attempts([failure('ECONNRESET', 'read')]), ['ECONNRESET', 1], 'the request may have arrived');
         assert.deepEqual(await attempts([failure('ECONNREFUSED', 'connect')]), ['ECONNREFUSED', 1]);
+    });
+});
+
+describe('flow files', () => {
+    test('two function nodes with one name are refused, because one would overwrite the other', () => {
+        const node = (name) => ({ type: 'function', name, func: '' });
+        assert.deepEqual([...functionNodes([node('API Gate'), node('Alert E-mail')]).keys()], ['api-gate.js', 'alert-e-mail.js']);
+        assert.throws(() => functionNodes([node('Same'), node('same')]), /Two function nodes/);
     });
 });
 

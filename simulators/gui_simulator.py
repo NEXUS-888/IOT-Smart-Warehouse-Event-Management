@@ -167,7 +167,7 @@ class App:
         self.root.after(100, self._tick)
 
     def _show_led(self, command):
-        self.led = {"on1": "red", "on4": "red", "on2": "green", "on3": "green"}.get(command, self.led)
+        self.led = {"on1": "red", "on4": "red", "on2": "green", "on3": "green", "check": "both"}.get(command, self.led)
 
     def _background(self, job):
         if self.busy:

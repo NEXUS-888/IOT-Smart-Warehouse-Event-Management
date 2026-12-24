@@ -19,7 +19,17 @@
     };
 
     // ------------------------------------------------------------ data
-    async function refresh() {
+    /** One request at a time. A call during a running request makes it load once more. */
+    function refresh() {
+        state.again = Boolean(state.loading);
+        state.loading = state.loading || (async () => {
+            try {
+                do { state.again = false; await load(); } while (state.again);
+            } finally { state.loading = null; }
+        })();
+        return state.loading;
+    }
+    async function load() {
         const started = performance.now();
         try {
             state.data = await Client.snapshot();
@@ -93,6 +103,7 @@
         renderLog(d);
         renderSystem(d);
         renderForms(d);
+        renderAlerts(d);
         document.querySelectorAll('#mode-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === d.operatingMode)));
         document.body.dataset.mode = d.operatingMode;
         soundAlarm(d);
@@ -163,23 +174,27 @@
 
     function renderDecision(d) {
         const last = d.lastDecision;
+        const waiting = (d.pendingMovements || [])[0];
+        const checking = waiting && html`<p class="checking">Stock left ${shelfName(waiting.shelf)}. Checking badges: a scan that began after the movement decides.</p>`;
         if (!last) {
-            put('decision', empty('No stock has moved yet. Run a scenario above to see how the engine decides.'));
+            put('decision', checking || empty('No stock has moved yet. Run a scenario above to see how the engine decides.'));
         } else {
             const ok = last.severity === 'INFO';
             const taskOk = last.task && last.worker === last.task.workerId;
             const step = (level, label, value) => html`<li>${mark(level)}<span>${label}</span><b>${value}</b></li>`;
-            put('decision', html`
+            const badge = last.worker ? `${last.worker}, ${last.clearance ? 'has access' : 'no access'}` : last.presenceKnown === false ? 'Could not be checked' : 'None nearby';
+            const sum = (last.evidence || []).map((e) => `${e.fact.toLowerCase()} ${e.points}`).join(', ');
+            put('decision', html`${checking}
                 <div class="verdict ${LEVEL[last.severity] || 'idle'}">
                     <p class="verdict-title">${sentence(last.result)}</p>
                     <p>${last.details}</p>
-                    <p class="verdict-meta"><time>${new Date(last.at).toLocaleTimeString()}</time>${!ok && html`<span>Evidence score ${last.evidenceScore}/100</span>`}</p>
+                    <p class="verdict-meta"><time>${new Date(last.at).toLocaleTimeString()}</time>${last.waitedMs >= 2500 && html`<span>Decided after ${Math.round(last.waitedMs / 1000)} s, when the badges were known</span>`}${!ok && html`<span>Evidence score ${last.evidenceScore}/100${sum && `: ${sum}`}</span>`}</p>
                 </div>
                 <ol class="trace">
-                    ${step('idle', 'Movement', `${shelfName(last.shelf)}, ${cm(last.previousDistance)} to ${cm(last.currentDistance)}`)}
+                    ${step('idle', 'Movement', `${shelfName(last.shelf)}, ${cm(last.previousDistance)} to ${cm(last.currentDistance)}${last.boxes ? `, about ${last.boxes} ${last.boxes === 1 ? 'box' : 'boxes'}` : ''}`)}
                     ${step(last.mode === 'NORMAL' ? 'good' : last.mode === 'LOCKDOWN' ? 'bad' : 'warn', 'Mode', sentence(last.mode))}
                     ${step(last.task ? 'good' : 'bad', 'Task', last.task ? `${last.task.taskId}, ${last.task.workerId}` : 'None for this shelf')}
-                    ${step(!last.worker ? 'bad' : taskOk || (!last.task && last.clearance) ? 'good' : 'bad', 'Badge', last.worker ? `${last.worker}, ${last.clearance ? 'has access' : 'no access'}` : 'None nearby')}
+                    ${step(last.presenceKnown === false ? 'warn' : !last.worker ? 'bad' : taskOk || (!last.task && last.clearance) ? 'good' : 'bad', 'Badge', badge)}
                 </ol>`);
         }
         const counts = d.decisionStats || {};
@@ -301,9 +316,39 @@
         put('sensors', html`${d.sensorHealth.map((s) => html`<li><span>${s.sensor}</span>${tag(s.status)}<small class="mono">${s.lastSeen ? ago(s.lastSeen) : ''}</small></li>`)}`);
         const demo = Client.isDemo;
         put('system-facts', html`
-            <div><dt>Status LED</dt><dd>${d.led === 'ALERT' ? 'Red, alert' : 'Green, safe'}</dd></div>
+            <div><dt>Status LED</dt><dd>${{ ALERT: 'Red, alert', CHECK: 'Both, checking badges' }[d.led] || 'Green, safe'}</dd></div>
+            <div><dt>E-mail alerts</dt><dd>${alertSummary(d)}</dd></div>
             <div><dt>Broker</dt><dd>${demo ? 'Not used in the demo' : 'broker.emqx.io'}</dd></div>
             <div><dt>API response</dt><dd class="mono">${demo ? 'In browser' : `${state.latency} ms`}</dd></div>`);
+    }
+
+    function alertSummary(d) {
+        const { recipients = [], delivery } = d.alertEmail || {};
+        if (Core.mailProblem(delivery)) return 'Last e-mail failed';
+        return recipients.length ? `To ${recipients.length} ${recipients.length === 1 ? 'address' : 'addresses'}` : 'Off';
+    }
+    function renderAlerts(d) {
+        const { recipients = [], pending, delivery } = d.alertEmail || {};
+        put('alert-list', recipients.length ? html`${recipients.map((r) => html`
+            <li><span class="mono">${r.address}</span><button type="button" class="link" data-do="alert-remove" data-id="${r.id}" data-key="mail-${r.id}" aria-label="Stop alerts to ${r.address}">Remove</button></li>`)}` : html`<li class="none">${empty('No address yet. Alerts appear on this page only.')}</li>`);
+        $('alert-add').hidden = Boolean(pending);
+        $('alert-confirm').hidden = !pending;
+        $('alert-test').hidden = !recipients.length;
+        if (pending) $('alert-code-label').textContent = `Code from the e-mail to ${pending.address}`;
+        const problem = Core.mailProblem(delivery);
+        const mail = Client.isDemo && state.outbox;
+        const progress = !delivery || Date.now() - delivery.at > 600000 ? '' : delivery.state === 'SENDING' ? 'Sending the e-mail.' : delivery.state === 'SENT' && !mail ? 'The e-mail was sent. If it does not arrive, look in the spam folder.' : '';
+        put('alert-status', html`${state.alertNote && !(problem && state.alertNote.ok) && html`<p class="${state.alertNote.ok ? '' : 'bad'}">${state.alertNote.text}</p>`}
+            ${problem ? html`<p class="bad">${problem}</p>` : progress && html`<p class="hint">${progress}</p>`}
+            ${mail && html`<p class="hint">The demo cannot send e-mail. This is the message:</p><pre tabindex="0">${`To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}`}</pre>`}`);
+    }
+    /** Actions of the alert dialog. The outcome is shown inside it, because a toast would be behind it. */
+    async function alertAction(payload) {
+        const result = await Client.send(payload);
+        state.alertNote = { ok: result.ok, text: result.ok ? result.message : result.error };
+        if (Client.isDemo) state.outbox = (await Client.demo()).outbox;
+        await refresh();
+        return result.ok;
     }
 
     function renderForms(d) {
@@ -376,11 +421,12 @@
     // ------------------------------------------------------------ explanations
     const TOPICS = {
         decision: ['How a decision is made', [
-            'A distance sensor above each shelf reports how far away the stock is. When that distance changes by 5 cm or more, something was added or removed.',
-            'On a removal the engine looks up three facts: the operating mode, whether a task exists for the shelf, and which registered badges were detected in the last 15 seconds. The first matching rule gives the result.',
+            'A distance sensor above each shelf reports how far away the stock is. A change of 5 cm or more counts once two readings agree, so a hand in front of the sensor is ignored.',
+            'On a removal the engine looks up the operating mode, the tasks for the shelf and the registered badges detected from 15 seconds before the movement. The first matching rule gives the result.',
+            'A badge can be scanned a moment too late. When the badge that matters is missing, the engine waits for a scan that began after the movement, for 10 seconds at most. Both LEDs are on during that time.',
             'Critical results turn the status LED red until someone resolves the incident.'], (d) => d.lastDecision],
         incidents: ['Incidents', [
-            'An incident opens for every movement that is not an authorized pick, for a critical temperature or humidity that lasts 20 seconds, and for a sensor that stops reporting.',
+            'An incident opens for every movement that is not an authorized pick, for a critical temperature or humidity that lasts 20 seconds, and for a sensor that stops reporting. When the whole ESP32 goes silent, that is one incident.',
             'Acknowledge means someone is looking at it. Resolve closes it. Sensor and climate incidents close by themselves when the reading recovers.'], (d) => d.incidents.slice(0, 2)],
         workers: ['Workers and badges', [
             'Each worker carries a Bluetooth badge. The ESP32 scans for 3 seconds at a time and reports what it finds. A badge counts as nearby for 15 seconds after it was last seen.',
@@ -390,7 +436,7 @@
             'Mean kinetic temperature (MKT) sums up a series of temperatures in one value that weights heat more strongly than a plain average, following USP <1079>. Here it covers the last 20 readings.',
             'Potency is an estimate based on the Arrhenius equation. The rate is accelerated so that an excursion is visible within seconds. It is not a stability claim about a real product.'], (d) => ({ mktTemp: d.mktTemp, vaccinePotencyPct: d.vaccinePotencyPct, temperature: d.environment.temperature })],
         system: ['System', [
-            'The ESP32 publishes readings to a public MQTT broker. Node-RED subscribes, runs the engine and serves this dashboard through an HTTP API.',
+            'The ESP32 publishes readings to a public MQTT broker. Node-RED subscribes, runs the engine and serves this dashboard through an HTTP API. A WebSocket signal tells the page when something happened.',
             'A shelf sensor counts as offline after 10 seconds without a reading, the climate sensor after 15 and the badge scanner after 30.'], (d) => d.sensorHealth]
     };
     function explain(topic) {
@@ -445,7 +491,11 @@
             if (el.dataset.mode !== 'LOCKDOWN') return go();
             confirmFirst('Start lockdown?', 'Every stock movement will be a critical incident, even with a valid task.', 'Start lockdown', go);
         },
-        open: (el) => $(el.dataset.dialog).showModal(),
+        open: (el) => {
+            if (el.dataset.dialog === 'dialog-calibrate' && state.data) SHELVES.forEach(([, key], i) => { $(`boxes-${i + 1}`).value = state.data.inventory[key].boxes; });
+            if (el.dataset.dialog === 'dialog-alerts') { state.alertNote = null; state.outbox = null; if (state.data) renderAlerts(state.data); }
+            $(el.dataset.dialog).showModal();
+        },
         close: (el) => el.closest('dialog').close(),
         confirm: (el) => { el.closest('dialog').close(); state.onConfirm(); },
         retry: () => refresh(),
@@ -474,6 +524,9 @@
         'cancel-task': (el) => act({ action: 'clear_pick', taskId: el.dataset.id }),
         'clear-tasks': () => act({ action: 'clear_pick' }),
         calibrate: (el) => act({ action: 'calibrate', topic: el.dataset.topic }),
+        'alert-remove': (el) => alertAction({ action: 'remove_alert_email', id: el.dataset.id }),
+        'alert-cancel': async () => { await alertAction({ action: 'cancel_alert_email' }); state.alertNote = null; state.outbox = null; renderAlerts(state.data); $('alert-address').focus(); },
+        'alert-test': () => alertAction({ action: 'test_alert_email' }),
         'new-batch': () => act({ action: 'start_new_batch' }),
         tab: (el) => { state.tab = el.dataset.tab; if (state.data) renderLog(state.data); },
         export: () => {
@@ -514,6 +567,23 @@
         act({ action: 'register_worker', mac: f.get('mac'), workerId: f.get('workerId'), name: f.get('name') || undefined, allowedShelves: ['SHELF_1', 'SHELF_2'].filter((s) => f.get(s)) });
         event.target.reset();
     });
+    $('alert-add').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (await alertAction({ action: 'add_alert_email', email: $('alert-address').value.trim() })) { $('alert-address').value = ''; $('alert-code').focus(); }
+    });
+    $('alert-confirm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const ok = await alertAction({ action: 'confirm_alert_email', code: $('alert-code').value });
+        $('alert-code').value = '';
+        if (ok) { state.outbox = null; renderAlerts(state.data); }
+    });
+    $('boxes-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const f = new FormData(event.target);
+        for (const [shelf] of SHELVES) if (!(await act({ action: 'set_boxes', shelf, boxes: Number(f.get(shelf)) }, quiet)).ok) return;
+        event.target.closest('dialog').close();
+        toast('Box counts saved', 'good');
+    });
     $('connection-form').addEventListener('submit', (event) => {
         const f = new FormData(event.target);
         const base = f.get('base').trim().replace(/\/+$/, '');
@@ -549,5 +619,6 @@
     Assistant.init();
     renderScenarios();
     refresh();
+    Client.onChange(refresh);
     setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS[Client.connection.mode]);
 })();

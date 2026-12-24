@@ -49,6 +49,9 @@ This document outlines the mandatory operational and regulatory guidelines for I
    - Worker removes requested box quantity within 30 seconds.
    - Ultrasonic depth sensor registers expected distance delta (e.g., 3 cm → 15–28 cm).
    - System registers `AUTHORIZED_PICK` event and decrements inventory balance.
+3. **Quantity Deviation (`QUANTITY_MISMATCH`):**
+   - **Severity:** WARNING. The assigned worker removed more boxes than the task order allows.
+   - Supervisor counts the remaining stock and corrects the task order before the next pick.
 
 ---
 
@@ -77,6 +80,9 @@ This document outlines the mandatory operational and regulatory guidelines for I
      2. Send warning alert to Shift Supervisor.
      3. Deduct 10 points from worker accuracy rating (`workerStats`).
      4. Supervisor must countersign the work order before the medicine leaves the packaging zone.
+3. **Badge Not Verifiable (`UNVERIFIED_PICK`):**
+   - **Severity:** WARNING. A task order was open, but the badge scanner did not report, so nobody can be confirmed.
+   - The assigned worker confirms the pick to the Shift Supervisor, and the scanner is inspected.
 
 ---
 

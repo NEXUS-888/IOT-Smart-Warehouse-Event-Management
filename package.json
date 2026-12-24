@@ -8,9 +8,11 @@
   "scripts": {
     "start": "node-red -s node-red/settings.js",
     "demo": "node scripts/demo.js",
-    "test": "node --test tests/flow.test.js tests/dashboard.test.js tests/scripts.test.js",
+    "test": "node --test tests/flow.test.js tests/dashboard.test.js tests/scripts.test.js tests/firmware.test.js",
     "test:python": "python -m unittest discover -s tests -t tests",
-    "deploy": "node scripts/deploy.js"
+    "deploy": "node scripts/deploy.js",
+    "flow:read": "node scripts/flow.js read",
+    "flow:write": "node scripts/flow.js write"
   },
   "dependencies": {
     "node-red": "^5.0.1",

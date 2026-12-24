@@ -163,6 +163,13 @@ class Warehouse:
         self.distance[shelf] = float(centimetres)
         self._publish(TOPIC_SHELF[shelf], f"{float(centimetres):.2f}")
 
+    def _stock(self, shelf, centimetres, quick):
+        if quick:
+            self.distance[shelf] = float(centimetres)
+            self.action("simulate_distance", shelf=shelf, distance=centimetres)
+        else:
+            self.set_distance(shelf, centimetres)
+
     # ------------------------------------------------------------ Node-RED API
     def action(self, name, **fields):
         return self._request("POST", "/api/action", {"action": name, **fields})
@@ -192,21 +199,27 @@ class Warehouse:
 
     def _shelf_reads(self, shelf, centimetres):
         key = shelf.lower().replace("_", "")
-        return lambda state: state["inventory"][key]["distance"] is not None and abs(state["inventory"][key]["distance"] - centimetres) < 0.5
+
+        def settled(state):
+            reading = state["inventory"][key]
+            return reading["distance"] is not None and abs(reading["distance"] - centimetres) < 0.5 and reading["settled"]
+
+        return settled
 
     def _movement(self, scenario, say, quick=False):
-        """Plays one movement. quick simulates the badge through the API, which takes effect at once."""
+        """Plays one movement. quick simulates shelf and badge through the API, which takes effect at once."""
         shelf = scenario.shelf
         before = self.dashboard()["operatingMode"]
         try:
             self.hide_badge()
             self.action("clear_pick", targetShelf=shelf)
-            self.set_distance(shelf, FULL_CM)
+            self._stock(shelf, FULL_CM, quick)
             others = lambda state: self._badges_near(state) - {scenario.arrives}
             if not quick or others(self.dashboard()):
                 say("Waiting for earlier badges to expire (up to 15 s)")
                 self._until(lambda state: not others(state), 20, "Another registered badge is still nearby.")
-            self._until(self._shelf_reads(shelf, FULL_CM), 10, "The shelf reading did not reach Node-RED. Check the MQTT connection.")
+            # The engine counts added stock only after five steady seconds, because a hand looks the same
+            self._until(self._shelf_reads(shelf, FULL_CM), 20, "The shelf reading did not reach Node-RED. Check the MQTT connection.")
             if scenario.mode:
                 say(f"Switching to {scenario.mode.lower()} mode")
                 self.action("set_mode", mode=scenario.mode)
@@ -221,12 +234,14 @@ class Warehouse:
                 self._until(lambda state: scenario.arrives in self._badges_near(state), 10, "The badge did not reach Node-RED. Check the MQTT connection.")
             say("Stock is taken")
             last = (self.dashboard()["lastDecision"] or {}).get("at")
-            self.set_distance(shelf, EMPTY_CM)
-            state = self._until(lambda s: s["lastDecision"] and s["lastDecision"]["at"] != last, 10, "The engine made no decision about the movement.")
+            self._stock(shelf, EMPTY_CM, quick)
+            if quick:
+                self.action("set_sim_presence", workerId=scenario.arrives)  # the scan after the movement
+            state = self._until(lambda s: s["lastDecision"] and s["lastDecision"]["at"] != last, 25, "The engine made no decision about the movement.")
             return state["lastDecision"]["result"]
         finally:
             self.hide_badge()
-            self.set_distance(shelf, FULL_CM)
+            self._stock(shelf, FULL_CM, quick)
             if quick:
                 self.action("set_sim_presence", active=False)
             if scenario.mode:
@@ -243,11 +258,12 @@ class Warehouse:
         results, wrong_so_far = {}, 0
         workers = list(BADGES)
         for n in range(1, picks + 1):
-            assigned = random.choice(workers)
+            shelf = random.choice(list(TOPIC_SHELF))
+            allowed = [w for w in workers if shelf == "SHELF_1" or w != "W-105"]  # W-105 may only use shelf 1
+            assigned = random.choice(allowed)
             wrong = round(n * (1 - correct)) > wrong_so_far
             wrong_so_far += wrong
-            arrives = random.choice([w for w in workers if w != assigned]) if wrong else assigned
-            shelf = random.choice(list(TOPIC_SHELF))
+            arrives = random.choice([w for w in allowed if w != assigned]) if wrong else assigned
             result = self._movement(Scenario("Shift", "", shelf, assigned, arrives), lambda text: None, quick=True)
             results[result] = results.get(result, 0) + 1
             on_progress(n, picks, result)

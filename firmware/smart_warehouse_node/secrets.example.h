@@ -1,12 +1,11 @@
 #pragma once
 
-// Copy this file to secrets.h (ignored by git) and fill in your Wi-Fi details.
-#define WIFI_SSID "your-wifi-name"
-#define WIFI_PASSWORD "your-wifi-password"
+// Copy this file to secrets.h (ignored by git).
 
-// Optional second network, tried when the first one is out of range.
-// #define WIFI_SSID_2 "backup-wifi-name"
-// #define WIFI_PASSWORD_2 "backup-wifi-password"
+// Protects the board's own setup Wi-Fi. 8 to 63 characters. Choose your own:
+// whoever knows it can move the board to another network.
+// The Wi-Fi the board should join is not entered here, but with a phone. See docs/hardware.md.
+#define SETUP_PASSWORD "change-this-password"
 
 // Public EMQX broker. It needs no account, so user and password stay empty.
 #define MQTT_HOST "broker.emqx.io"

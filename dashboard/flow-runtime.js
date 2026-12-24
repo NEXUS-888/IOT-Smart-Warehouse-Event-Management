@@ -17,6 +17,12 @@
 
     const MAX_STEPS = 10000; // guards against accidental wiring loops
 
+    /** Modules a function node may use. Node-RED loads them itself; crypto also exists in browsers. */
+    function moduleFor(name) {
+        if (name === 'crypto' && globalThis.crypto) return globalThis.crypto;
+        throw new Error(`Module ${name} is not available here`);
+    }
+
     function cloneMessage(msg) {
         const { req, res, ...rest } = msg;
         const copy = structuredClone(rest);
@@ -26,10 +32,11 @@
     }
 
     class FlowRuntime {
-        constructor(flows, { env = {}, onPublish = null, onWarn = null } = {}) {
+        constructor(flows, { env = {}, onPublish = null, onSink = null, onWarn = null } = {}) {
             this.nodes = new Map(flows.map((n) => [n.id, n]));
             this.env = env;
             this.onPublish = onPublish;
+            this.onSink = onSink;
             this.onWarn = onWarn;
             this.globals = {};
             this.published = [];
@@ -45,8 +52,8 @@
 
         /** Fire every "inject once" node; optionally keep the repeating ones running. */
         start({ repeat = false } = {}) {
-            for (const node of this.nodes.values()) {
-                if (node.type !== 'inject') continue;
+            const timers = [...this.nodes.values()].filter((n) => n.type === 'inject');
+            for (const node of timers.sort((a, b) => a.onceDelay - b.onceDelay)) { // the order in which Node-RED starts them
                 if (node.once) this.fire(node.id);
                 if (repeat && Number(node.repeat) > 0) {
                     this.timers.push(setInterval(() => this.fire(node.id), Number(node.repeat) * 1000));
@@ -88,7 +95,7 @@
             );
             if (!node) return { status: 404, headers: {}, body: { error: 'Not found' } };
             const res = {};
-            this.forward(node, 0, { payload: body === undefined ? {} : body, req: { headers, query }, res });
+            this.forward(node, 0, { payload: body === undefined ? {} : body, req: { headers, query, method, path: url }, res });
             this.drain();
             return res.reply || { status: 500, headers: {}, body: { error: 'No response' } };
         }
@@ -137,12 +144,15 @@
                     return;
                 default:
                     this.sinks[node.id] = msg;
+                    if (this.onSink) this.onSink(node, msg);
             }
         }
 
         runFunction(node, msg) {
             if (!this.compiled.has(node.id)) {
-                this.compiled.set(node.id, new Function('msg', 'node', 'global', 'env', node.func));
+                const libs = (node.libs || []).map((lib) => [lib.var, moduleFor(lib.module)]);
+                const run = new Function('msg', 'node', 'global', 'env', ...libs.map(([name]) => name), node.func);
+                this.compiled.set(node.id, (...args) => run(...args, ...libs.map(([, value]) => value)));
             }
             const nodeApi = {
                 status() {},

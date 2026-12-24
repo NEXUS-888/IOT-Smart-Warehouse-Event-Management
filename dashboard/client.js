@@ -44,6 +44,7 @@
             throw new Error(isDemo ? error.message : `No answer from Node-RED at ${connection.base}. Start it with "npm start".`);
         }
         if (reply.status === 401) throw new Error('Node-RED needs an API key.');
+        if (reply.status === 403) throw new Error(reply.body.error || 'Node-RED refused this page.');
         if (reply.status !== 200 || !reply.body.inventory) throw new Error(`Node-RED at ${connection.base} answered with status ${reply.status}, but not with warehouse data.`);
         return reply.body;
     }
@@ -59,5 +60,19 @@
         }
     }
 
-    window.Client = { store, connection, isDemo, demo, snapshot, send, wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
+    /** Calls back when the engine signals a change. Polling goes on, so a missing signal only costs time. */
+    function onChange(callback) {
+        if (isDemo) return demo().then((engine) => { engine.onChange = callback; }, () => {});
+        let pause = 2000;
+        const connect = () => {
+            let socket;
+            try { socket = new WebSocket(connection.base.replace(/^http/, 'ws') + '/ws/changes'); } catch { return; } // for example an https page and an http engine
+            socket.addEventListener('open', () => { pause = 2000; });
+            socket.addEventListener('message', () => callback());
+            socket.addEventListener('close', () => { setTimeout(connect, pause); pause = Math.min(pause * 2, 60000); });
+        };
+        connect();
+    }
+
+    window.Client = { store, connection, isDemo, demo, snapshot, send, onChange, wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
 })();

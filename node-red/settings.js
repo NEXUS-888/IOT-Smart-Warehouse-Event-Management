@@ -10,7 +10,9 @@
  *   HOST                 default 127.0.0.1; use 0.0.0.0 to reach it from other devices
  *   FLOW_API_KEY         when set, every /api request needs the x-api-key header
  *   FLOW_ALLOWED_ORIGIN  origin of a dashboard that is hosted somewhere else
- *   ALERT_EMAIL_TO       recipient of critical-alert e-mails (off when unset)
+ *
+ * Alert e-mails: the sender account is entered once in the "Send e-mail" node of the flow editor.
+ * Node-RED stores it encrypted in node-red/flows_cred.json, which git ignores. Receivers are set in the dashboard.
  */
 const path = require('path');
 
@@ -21,9 +23,11 @@ module.exports = {
     flowFile: path.join(__dirname, 'flows.json'),
     flowFilePretty: true,
     httpStatic: [{ path: path.join(__dirname, '..', 'dashboard'), root: '/app/' }],
-    // Lets a dashboard on another origin send the x-api-key header
+    // Incidents, tasks, workers, calibration and alert addresses survive a restart
+    contextStorage: { default: { module: 'localfilesystem', config: { flushInterval: 10 } } },
+    // Answers the browser's preflight question. The API Gate in the flow makes the actual decision.
     httpNodeCors: {
-        origin: process.env.FLOW_ALLOWED_ORIGIN || '*',
+        origin: [/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, process.env.FLOW_ALLOWED_ORIGIN].filter(Boolean),
         methods: 'GET,POST',
         allowedHeaders: 'Content-Type,x-api-key'
     },

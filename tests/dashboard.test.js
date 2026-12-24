@@ -133,11 +133,51 @@ describe('demo backend', () => {
     test('a simulated removal stays removed on the next sensor tick', () => {
         const demo = make();
         demo.request('POST', '/api/action', { action: 'simulate_distance', shelf: 'SHELF_1', distance: 28 });
+        demo.request('POST', '/api/action', { action: 'set_sim_presence', active: false }); // a scan finds nobody
         demo.tick();
         const d = demo.request('GET', '/api/dashboard').body;
         assert.equal(d.inventory.shelf1.state, 'EMPTY');
         assert.equal(d.incidents[0].type, 'POSSIBLE_UNAUTHORIZED_REMOVAL');
         assert.equal(demo.led, 'on1');
+    });
+});
+
+describe('demo e-mail', () => {
+    test('the demo sends nothing, but shows the message and lets a visitor finish the confirmation', () => {
+        const demo = new DemoBackend(JSON.parse(read('node-red/flows.json')), { autostart: false });
+        const act = (body) => demo.request('POST', '/api/action', body);
+        const setting = () => demo.request('GET', '/api/dashboard').body.alertEmail;
+        assert.equal(demo.outbox, null);
+        act({ action: 'add_alert_email', email: 'visitor@example.com' });
+        assert.equal(setting().delivery.state, 'SENT');
+        const [code] = /\d{6}/.exec(demo.outbox.text);
+        assert.equal(act({ action: 'confirm_alert_email', code }).status, 200);
+        assert.equal(setting().recipients.length, 1);
+        demo.stop();
+    });
+});
+
+describe('decision rules', () => {
+    test('the rule list on the page names the same rules, in the same order, as the engine', () => {
+        const engine = JSON.parse(read('node-red/flows.json')).find((n) => n.name === 'Decision Engine').func;
+        const inEngine = [...engine.matchAll(/\{ result: "(\w+)", severity: "(\w+)"/g)].map((m) => [m[1], m[2]]);
+        assert.equal(inEngine.length, 9);
+        assert.deepEqual(core.RULES.map((r) => [r.result, r.severity]), inEngine);
+    });
+    test('the README table lists them too', () => {
+        const table = read('README.md').split('## How it decides')[1].split('\n## ')[0];
+        const rows = [...table.matchAll(/^\|[^|]+\|[^|]+\|[^|]+\| ([^|]+) \| (\w+) \|$/gm)].slice(1).map((m) => [m[1], m[2].toUpperCase()]);
+        assert.deepEqual(rows, core.RULES.map((r) => [core.sentence(r.result), r.severity]));
+    });
+});
+
+describe('e-mail problems are explained', () => {
+    test('every reason the engine reports has a text', () => {
+        const engine = JSON.parse(read('node-red/flows.json')).find((n) => n.name === 'E-mail Result').func;
+        const reasons = [...new Set([...engine.matchAll(/"([A-Z]{2,}(?:_[A-Z]+)*)"/g)].map((m) => m[1]))].filter((r) => !['FAILED', 'SENT'].includes(r));
+        assert.ok(reasons.includes('NO_ACCOUNT'));
+        for (const reason of reasons) assert.ok(core.mailProblem({ state: 'FAILED', reason, error: 'x' }).length > 20, reason);
+        assert.equal(core.mailProblem({ state: 'SENT' }), '');
     });
 });
 
@@ -158,7 +198,7 @@ describe('nearby workers', () => {
 describe('scenarios', () => {
     const Scenarios = require('../dashboard/scenarios.js');
     const EXPECTED = {
-        authorized: 'AUTHORIZED_PICK', mismatch: 'TASK_PERSONNEL_MISMATCH', unplanned: 'UNPLANNED_MOVEMENT',
+        authorized: 'AUTHORIZED_PICK', late: 'AUTHORIZED_PICK', mismatch: 'TASK_PERSONNEL_MISMATCH', unplanned: 'UNPLANNED_MOVEMENT',
         access: 'UNAUTHORIZED_SHELF_ACCESS', theft: 'POSSIBLE_UNAUTHORIZED_REMOVAL', lockdown: 'RESTRICTED_STOCK_MOVEMENT'
     };
     const flows = JSON.parse(read('node-red/flows.json'));

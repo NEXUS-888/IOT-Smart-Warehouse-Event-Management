@@ -36,7 +36,7 @@
     }
 
     // ------------------------------------------------------------ wording
-    const SHELF_NAMES = { SHELF_1: 'Shelf 1', SHELF_2: 'Shelf 2', ALL: 'Both shelves', TEMPERATURE: 'Temperature', HUMIDITY: 'Humidity', BLE_SCANNER: 'BLE scanner' };
+    const SHELF_NAMES = { SHELF_1: 'Shelf 1', SHELF_2: 'Shelf 2', ALL: 'Both shelves', TEMPERATURE: 'Temperature', HUMIDITY: 'Humidity', BLE_SCANNER: 'BLE scanner', SENSOR_NODE: 'Sensor node' };
     const shelfName = (id) => SHELF_NAMES[id] || id || 'Unknown';
     /** POSSIBLE_UNAUTHORIZED_REMOVAL -> Possible unauthorized removal */
     function sentence(code) {
@@ -44,15 +44,17 @@
         return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
-    // The order matches the correlation engine in node-red/flows.json
+    // Same rules and order as node-red/functions/decision-engine.js
     const RULES = [
         { result: 'RESTRICTED_STOCK_MOVEMENT', mode: 'Lockdown', task: 'Any', badge: 'Any', severity: 'CRITICAL' },
         { result: 'MAINTENANCE_MOVEMENT', mode: 'Maintenance', task: 'Any', badge: 'Any', severity: 'INFO' },
+        { result: 'UNAUTHORIZED_SHELF_ACCESS', mode: 'Normal', task: 'Any', badge: 'Worker without access', severity: 'CRITICAL' },
+        { result: 'QUANTITY_MISMATCH', mode: 'Normal', task: 'Yes, for fewer boxes', badge: 'Assigned worker', severity: 'WARNING' },
         { result: 'AUTHORIZED_PICK', mode: 'Normal', task: 'Yes', badge: 'Assigned worker', severity: 'INFO' },
+        { result: 'UNVERIFIED_PICK', mode: 'Normal', task: 'Yes', badge: 'Could not be checked', severity: 'WARNING' },
         { result: 'TASK_PERSONNEL_MISMATCH', mode: 'Normal', task: 'Yes', badge: 'Someone else, or nobody', severity: 'WARNING' },
         { result: 'UNPLANNED_MOVEMENT', mode: 'Normal', task: 'No', badge: 'Worker with access', severity: 'WARNING' },
-        { result: 'UNAUTHORIZED_SHELF_ACCESS', mode: 'Normal', task: 'No', badge: 'Worker without access', severity: 'CRITICAL' },
-        { result: 'POSSIBLE_UNAUTHORIZED_REMOVAL', mode: 'Normal', task: 'No', badge: 'Nobody', severity: 'CRITICAL' }
+        { result: 'POSSIBLE_UNAUTHORIZED_REMOVAL', mode: 'Normal', task: 'No', badge: 'Nobody, or not checked', severity: 'CRITICAL' }
     ];
 
     // ------------------------------------------------------------ procedures (docs/pharma_warehouse_sop.md)
@@ -68,6 +70,8 @@
         POSSIBLE_UNAUTHORIZED_REMOVAL: 'SOP-501',
         UNAUTHORIZED_SHELF_ACCESS: 'SOP-501',
         UNPLANNED_MOVEMENT: 'SOP-401',
+        QUANTITY_MISMATCH: 'SOP-401',
+        UNVERIFIED_PICK: 'SOP-601',
         ROLE_CLEARANCE_WARNING: 'SOP-601',
         TASK_PERSONNEL_MISMATCH: 'SOP-601',
         RESTRICTED_STOCK_MOVEMENT: 'SOP-701',
@@ -202,6 +206,18 @@
         return { mode: 'demo' };
     }
 
+    // ------------------------------------------------------------ alert e-mails
+    const MAIL_PROBLEMS = {
+        NO_ACCOUNT: 'Node-RED has no sender account yet. Open the flow editor, double-click "Send e-mail" on the tab "05 - Web API & Alerts", enter the account and press Deploy. This is needed once. Gmail wants an app password, not your normal one.',
+        LOGIN_REFUSED: 'The mail server refused the sender account. Check it in the "Send e-mail" node of the flow editor. Gmail wants an app password, not your normal one.',
+        NO_CONNECTION: 'The mail server could not be reached. Check the internet connection of the computer that runs Node-RED.'
+    };
+    /** Why the last e-mail did not leave, in words. Empty when there is no problem. */
+    function mailProblem(delivery) {
+        if (!delivery || delivery.state !== 'FAILED') return '';
+        return MAIL_PROBLEMS[delivery.reason] || `The mail server reported: ${delivery.error}`;
+    }
+
     /** Registered workers whose badge was seen in the last 15 s: Map of worker ID to signal strength. */
     function nearbyWorkers(d, now = Date.now()) {
         const near = new Map();
@@ -216,6 +232,6 @@
 
     return {
         html, escape, markdown, SafeHtml, shelfName, sentence, RULES, SOPS, INCIDENT_SOP,
-        buildReport, parseIntent, extractActions, storageLimit, resolveConnection, nearbyWorkers
+        buildReport, parseIntent, extractActions, storageLimit, resolveConnection, nearbyWorkers, mailProblem
     };
 });

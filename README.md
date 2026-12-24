@@ -32,13 +32,23 @@ The first matching rule wins.
 |---|---|---|---|---|
 | Lockdown | Any | Any | Restricted stock movement | Critical |
 | Maintenance | Any | Any | Maintenance movement | Info |
+| Normal | Any | Worker without access | Unauthorized shelf access | Critical |
+| Normal | Yes, for fewer boxes | Assigned worker | Quantity mismatch | Warning |
 | Normal | Yes | Assigned worker | Authorized pick | Info |
+| Normal | Yes | Could not be checked | Unverified pick | Warning |
 | Normal | Yes | Someone else, or nobody | Task personnel mismatch | Warning |
 | Normal | No | Worker with access | Unplanned movement | Warning |
-| Normal | No | Worker without access | Unauthorized shelf access | Critical |
-| Normal | No | Nobody | Possible unauthorized removal | Critical |
+| Normal | No | Nobody, or not checked | Possible unauthorized removal | Critical |
 
 A critical result turns the LED on the device red until someone resolves the incident.
+
+Before a rule is chosen, the engine makes sure that the facts are complete:
+
+- **The movement must be real.** Two readings have to agree, so a hand in front of the sensor is ignored.
+- **A late badge is not a theft.** A Bluetooth scan takes 3 seconds, so someone can take a box before they are seen. When the badge that matters is missing, the engine waits for a scan that began after the movement, for 10 seconds at most. Both LEDs are on during that time.
+- **Unknown is not the same as nobody.** When the badge scanner is offline, the result says that badges could not be checked.
+
+Each rule and step is a short file in [`node-red/functions/`](node-red/functions/). Start with [`decision-engine.js`](node-red/functions/decision-engine.js).
 
 ## Architecture
 
@@ -51,7 +61,7 @@ flowchart LR
     end
     M(["Public MQTT broker<br>broker.emqx.io"])
     subgraph Engine["Node-RED"]
-        V["Validate readings"] --> C["Detect movements"] --> D["Decide"] --> I["Incidents, tasks,<br>shift statistics"]
+        V["Validate readings"] --> C["Detect movements"] --> E["Collect evidence"] --> D["Decide"] --> I["Incidents, tasks,<br>shift statistics"]
     end
     W["Web dashboard<br>and 3D view"]
     P["Python simulators"]
@@ -61,7 +71,8 @@ flowchart LR
     P --> M
     M --> V
     I -- "LED command" --> M --> L
-    I <-- "HTTP API" --> W
+    I <-- "HTTP API and<br>change signal" --> W
+    I -- "Alert" --> X["E-mail"]
     M --> A
 ```
 
@@ -70,7 +81,9 @@ flowchart LR
 - **Explains each decision.** The dashboard shows the movement, mode, task and badge behind the latest result.
 - **Manages incidents.** Acknowledge, resolve and export them. Sensor and climate incidents close when the readings recover.
 - **Watches the cold chain.** It shows the mean kinetic temperature and an estimated vaccine potency, and can take limits from FDA drug labels.
-- **Tracks sensor health.** A sensor that stops reporting opens an incident.
+- **Sends alerts by e-mail.** Enter an address in the dashboard and confirm it with the code that is sent to it. [One-time sender setup](docs/reference.md#e-mail-alerts)
+- **Tracks sensor health.** A sensor that stops reporting opens an incident. When the whole board goes silent, that is one incident.
+- **Gets its Wi-Fi from a phone.** The board opens its own password-protected Wi-Fi with a setup page. No network name or password is in the code.
 - **Shows the shelves in 3D.** Stock height, sensor beams, workers and the status light follow the live data.
 - **Answers questions.** The assistant uses built-in rules, or a language model through your own OpenRouter key. A model can only propose an action, and you confirm it.
 
@@ -117,20 +130,21 @@ pip install -r mcp-server/requirements.txt
 npm run test:python
 ```
 
-More than 140 tests cover the decision rules, API, dashboard logic, simulators and MCP server. The engine tests run the function nodes inside `node-red/flows.json`, so they test the code that is deployed. GitHub Actions also compiles the firmware.
+More than 200 tests cover the decision rules, API, dashboard logic, Wi-Fi settings, simulators and MCP server. The engine tests run the function nodes inside `node-red/flows.json`, so they test the code that is deployed. GitHub Actions also compiles the firmware.
 
-In a test with real Node-RED and a local broker, the LED command followed a sensor message within 30 ms (10 removals). The public broker adds the internet round trip.
+In a test with real Node-RED and a local broker, the LED command followed the reading that confirmed a movement within 30 ms (10 removals during lockdown). The public broker adds the internet round trip.
 
 ## Folders
 
 | Folder | Content |
 |---|---|
 | `firmware/` | ESP32 sketch |
-| `node-red/` | Flow with the decision engine, and settings |
+| `node-red/` | Flow, settings, and the code of the flow as files in `functions/` |
 | `dashboard/` | Web dashboard and 3D view, in plain JavaScript |
 | `simulators/` | Python stand-ins for the hardware |
 | `mcp-server/` | Read-only access for AI assistants |
-| `tests/` | JavaScript and Python tests |
+| `scripts/` | Demo server, deployment, and the tool that keeps the flow and `functions/` equal |
+| `tests/` | JavaScript, Python and C++ tests |
 | `docs/` | [Hardware](docs/hardware.md), [API and MQTT reference](docs/reference.md), [example procedures](docs/pharma_warehouse_sop.md), [design rules](docs/DESIGN.md) |
 
 ## Limits

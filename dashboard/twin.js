@@ -164,7 +164,7 @@
             if (p.near) p.slot = slot++;
         });
         Object.entries(lamps).forEach(([name, { lamp, color }]) => {
-            const on = d.led === name;
+            const on = d.led === name || d.led === 'CHECK'; // both lamps while badges are checked
             lamp.material.color.setHex(on ? 0x000000 : COLOR.off);
             lamp.material.emissive.setHex(on ? color : 0x000000);
         });
@@ -178,16 +178,18 @@
         };
         put('labels', html`${shelf('SHELF_1', 'shelf1', 1)}${shelf('SHELF_2', 'shelf2', 2)}${[...near.keys()].map((id) => html`<div class="label" data-for="${id}"><b class="mono">${id}</b></div>`)}`);
         const last = d.lastDecision;
+        const waiting = (d.pendingMovements || [])[0];
+        const checking = waiting && html`<p class="checking">Stock left ${shelfName(waiting.shelf)}. Checking badges.</p>`;
         put('verdict', last ? html`
-            <h2>Latest decision</h2>
+            <h2>Latest decision</h2>${checking}
             <p class="verdict-title ${LEVEL[last.severity]}">${sentence(last.result)}</p>
             <p>${last.details}</p>
             <dl class="facts">
                 <div><dt>Mode</dt><dd>${sentence(d.operatingMode)}</dd></div>
                 <div><dt>Task</dt><dd>${last.task ? `${last.task.workerId}, ${shelfName(last.shelf)}` : 'None'}</dd></div>
-                <div><dt>Badge</dt><dd>${last.worker || 'None nearby'}</dd></div>
-                <div><dt>Status LED</dt><dd>${d.led === 'ALERT' ? 'Red' : 'Green'}</dd></div>
-            </dl>` : html`<h2>Latest decision</h2><p>No stock has moved yet. Run a scenario below.</p>`);
+                <div><dt>Badge</dt><dd>${last.worker || (last.presenceKnown === false ? 'Not checked' : 'None nearby')}</dd></div>
+                <div><dt>Status LED</dt><dd>${{ ALERT: 'Red', CHECK: 'Both' }[d.led] || 'Green'}</dd></div>
+            </dl>` : html`<h2>Latest decision</h2>${checking || html`<p>No stock has moved yet. Run a scenario below.</p>`}`);
     }
     const cache = new Map();
     function put(id, markup) {
@@ -274,6 +276,7 @@
     }
     renderButtons();
     refresh();
+    Client.onChange(refresh);
     setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
     requestAnimationFrame(frame);
 })();

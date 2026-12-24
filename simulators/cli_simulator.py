@@ -27,7 +27,7 @@ def main():
     led = {"last": None}
 
     def on_led(command):
-        light = {"on1": "red", "on4": "red", "on2": "green", "on3": "green"}.get(command)
+        light = {"on1": "red", "on4": "red", "on2": "green", "on3": "green", "check": "both, checking badges"}.get(command)
         if light and light != led["last"]:
             led["last"] = light
             print(f"  Status LED: {light}")
