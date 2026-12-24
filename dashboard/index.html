@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pharma Vault: an ESP32 warehouse monitor that explains whether a stock movement was legitimate.">
+    <meta name="theme-color" content="#09090b">
+    <!-- No inline scripts or handlers are allowed. unsafe-eval is needed by the demo, which runs the Node-RED function nodes in the browser. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src *; object-src 'none'; base-uri 'none'">
+    <title>Pharma Vault</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2318181b'/><path d='M7 9h18M7 23h18M7 9v14M25 9v14' stroke='%23d97706' stroke-width='3'/><rect x='12' y='14' width='8' height='7' fill='%23f4f4f5'/></svg>">
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h24M4 25h24M4 7v18M28 7v18" /><rect x="11" y="13" width="10" height="9" /></svg>
+            <h1>Pharma Vault</h1>
+        </div>
+
+        <div class="segmented" id="mode-switch" role="group" aria-label="Operating mode">
+            <button type="button" data-do="mode" data-mode="NORMAL">Normal</button>
+            <button type="button" data-do="mode" data-mode="MAINTENANCE">Maintenance</button>
+            <button type="button" data-do="mode" data-mode="LOCKDOWN">Lockdown</button>
+        </div>
+
+        <button type="button" class="link status" id="connection" data-do="open" data-dialog="dialog-connection">Connecting</button>
+
+        <nav class="actions" aria-label="Actions">
+            <a class="btn quiet" href="digital-twin.html" id="twin-link">3D view</a>
+            <button type="button" class="btn quiet" id="sound" data-do="sound" aria-pressed="false">Sound off</button>
+            <button type="button" class="btn quiet" data-do="open" data-dialog="dialog-calibrate">Calibrate</button>
+            <button type="button" class="btn quiet" data-do="assistant">Assistant</button>
+            <button type="button" class="btn primary" data-do="open" data-dialog="dialog-task">Assign task</button>
+        </nav>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden></div>
+
+    <main id="main">
+        <section class="scenarios" aria-labelledby="scenarios-title">
+            <div>
+                <h2 id="scenarios-title">Test the engine</h2>
+                <p id="scenario-note">Each button plays a real sequence of task, badge and sensor events.</p>
+            </div>
+            <div class="scenario-buttons" id="scenario-buttons"></div>
+        </section>
+
+        <section class="instruments" id="instruments" aria-label="Current readings"></section>
+
+        <div class="split wide-left">
+            <section class="panel" aria-labelledby="decision-title">
+                <header>
+                    <h2 id="decision-title">Latest decision</h2>
+                    <button type="button" class="link" data-do="explain" data-topic="decision">How it works</button>
+                </header>
+                <div id="decision" aria-live="polite"></div>
+                <div class="scroll-x"><table class="rules">
+                    <caption>Rules, checked from top to bottom</caption>
+                    <thead><tr><th scope="col">Mode</th><th scope="col">Task</th><th scope="col">Badge near the shelf</th><th scope="col">Result</th><th scope="col" class="num">Count</th></tr></thead>
+                    <tbody id="rules"></tbody>
+                </table></div>
+            </section>
+
+            <section class="panel" aria-labelledby="incidents-title">
+                <header>
+                    <h2 id="incidents-title">Open incidents <span class="count" id="incident-count">0</span></h2>
+                    <button type="button" class="link" data-do="explain" data-topic="incidents">How it works</button>
+                </header>
+                <ul class="incidents" id="incidents"></ul>
+            </section>
+        </div>
+
+        <div class="split wide-left">
+            <section class="panel" aria-labelledby="workers-title">
+                <header>
+                    <h2 id="workers-title">Workers and shelf access</h2>
+                    <div>
+                        <button type="button" class="link" data-do="explain" data-topic="workers">How it works</button>
+                        <button type="button" class="btn small" data-do="open" data-dialog="dialog-worker">Register worker</button>
+                    </div>
+                </header>
+                <div class="scroll-x"><table>
+                    <thead><tr><th scope="col">Worker</th><th scope="col">Badge</th><th scope="col" id="access-1">Shelf 1</th><th scope="col" id="access-2">Shelf 2</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+                    <tbody id="workers"></tbody>
+                </table></div>
+                <div id="unregistered"></div>
+            </section>
+
+            <div class="stack">
+                <section class="panel" aria-labelledby="tasks-title">
+                    <header>
+                        <h2 id="tasks-title">Task queue <span class="count" id="task-count">0</span></h2>
+                        <button type="button" class="link" id="clear-tasks" data-do="clear-tasks">Clear all</button>
+                    </header>
+                    <ul class="rows" id="tasks"></ul>
+                </section>
+
+                <section class="panel" aria-labelledby="cold-title">
+                    <header>
+                        <h2 id="cold-title">Cold chain</h2>
+                        <button type="button" class="link" data-do="explain" data-topic="cold">How it works</button>
+                    </header>
+                    <div id="cold"></div>
+                    <form class="inline" id="fda-form">
+                        <label for="fda-drug">Set limits from an FDA drug label</label>
+                        <div class="field-row">
+                            <input id="fda-drug" name="drug" required maxlength="60" placeholder="insulin" autocomplete="off">
+                            <button type="submit" class="btn">Look up</button>
+                        </div>
+                        <div id="fda-result" role="status"></div>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <div class="split wide-left">
+            <section class="panel" aria-labelledby="shift-title">
+                <header>
+                    <h2 id="shift-title">Shift performance</h2>
+                    <div>
+                        <button type="button" class="link" id="run-shift" data-do="run-shift">Simulate 10 picks</button>
+                        <button type="button" class="link" data-do="export">Export</button>
+                        <button type="button" class="link" data-do="reset-shift">Reset</button>
+                    </div>
+                </header>
+                <div id="shift"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="system-title">
+                <header>
+                    <h2 id="system-title">System</h2>
+                    <button type="button" class="link" data-do="explain" data-topic="system">How it works</button>
+                </header>
+                <ul class="rows" id="sensors"></ul>
+                <dl class="facts" id="system-facts"></dl>
+            </section>
+        </div>
+
+        <section class="panel" aria-labelledby="log-title">
+            <header>
+                <h2 id="log-title">Activity</h2>
+                <div class="segmented small" role="group" aria-label="Activity view" id="log-tabs">
+                    <button type="button" data-do="tab" data-tab="events">Events</button>
+                    <button type="button" data-do="tab" data-tab="movements">Movements</button>
+                    <button type="button" data-do="tab" data-tab="orders">Reorders</button>
+                </div>
+            </header>
+            <div class="scroll-x log" id="log" tabindex="0" role="region" aria-label="Activity entries"></div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Student prototype on simulated stock. Not a validated compliance system.</span>
+        <a href="https://github.com/NEXUS-888/IOT-Smart-Warehouse-Event-Management">Source code</a>
+    </footer>
+
+    <!-- ==================================================== assistant -->
+    <aside class="assistant" id="assistant" aria-labelledby="assistant-title" hidden>
+        <header>
+            <div>
+                <h2 id="assistant-title">Assistant</h2>
+                <p id="assistant-engine"></p>
+            </div>
+            <div>
+                <button type="button" class="link" data-do="open" data-dialog="dialog-model">Model</button>
+                <button type="button" class="link" data-do="assistant">Close</button>
+            </div>
+        </header>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="suggestions" id="suggestions"></div>
+        <form id="chat-form">
+            <label class="sr" for="chat-input">Message</label>
+            <input id="chat-input" autocomplete="off" maxlength="500" placeholder="Ask, or type a command">
+            <button type="submit" class="btn primary">Send</button>
+        </form>
+    </aside>
+
+    <!-- ==================================================== dialogs -->
+    <dialog id="dialog-task" aria-labelledby="task-title">
+        <form method="dialog" id="task-form">
+            <h2 id="task-title">Assign task</h2>
+            <label for="task-worker">Worker</label>
+            <select id="task-worker" name="workerId"></select>
+            <label for="task-shelf">Shelf</label>
+            <select id="task-shelf" name="targetShelf"></select>
+            <label for="task-quantity">Quantity</label>
+            <input id="task-quantity" name="expectedCount" type="number" min="1" max="100" value="1" required>
+            <p class="hint">A task authorizes its worker for this shelf until the quantity has been picked.</p>
+            <menu><button type="button" class="btn quiet" data-do="close">Cancel</button><button type="submit" class="btn primary">Assign task</button></menu>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-worker" aria-labelledby="worker-title">
+        <form method="dialog" id="worker-form">
+            <h2 id="worker-title">Register worker</h2>
+            <label for="worker-mac">Badge MAC address</label>
+            <input id="worker-mac" name="mac" class="mono" required pattern="[0-9A-Za-z:_\-]{2,32}" placeholder="11:22:33:44:55:66" autocomplete="off">
+            <label for="worker-id">Worker ID</label>
+            <input id="worker-id" name="workerId" class="mono" required pattern="[A-Za-z0-9_\-]{1,20}" placeholder="W-106" autocomplete="off">
+            <label for="worker-name">Name</label>
+            <input id="worker-name" name="name" maxlength="40" autocomplete="off">
+            <fieldset>
+                <legend>Shelf access</legend>
+                <label class="check"><input type="checkbox" name="SHELF_1" checked> Shelf 1</label>
+                <label class="check"><input type="checkbox" name="SHELF_2"> Shelf 2</label>
+            </fieldset>
+            <menu><button type="button" class="btn quiet" data-do="close">Cancel</button><button type="submit" class="btn primary">Register worker</button></menu>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-calibrate" aria-labelledby="calibrate-title">
+        <h2 id="calibrate-title">Calibrate shelves</h2>
+        <p class="hint">Fill or empty the shelf, wait for a steady reading, then store it.</p>
+        <div id="calibration"></div>
+        <menu><button type="button" class="btn quiet" data-do="close">Close</button></menu>
+    </dialog>
+
+    <dialog id="dialog-connection" aria-labelledby="connection-title">
+        <form method="dialog" id="connection-form">
+            <h2 id="connection-title">Connection</h2>
+            <p id="connection-info"></p>
+            <label for="connection-base">Node-RED address</label>
+            <input id="connection-base" name="base" type="url" class="mono" placeholder="http://127.0.0.1:1880" autocomplete="off">
+            <label for="connection-key">API key</label>
+            <input id="connection-key" name="key" type="password" class="mono" autocomplete="off">
+            <p class="hint">Only needed when Node-RED was started with FLOW_API_KEY. Stored in this browser.</p>
+            <menu>
+                <button type="button" class="btn quiet" data-do="use-demo">Use demo data</button>
+                <button type="button" class="btn quiet" data-do="close">Cancel</button>
+                <button type="submit" class="btn primary">Connect</button>
+            </menu>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-model" aria-labelledby="model-title">
+        <form method="dialog" id="model-form">
+            <h2 id="model-title">Language model</h2>
+            <p class="hint">Without a key the assistant answers with built-in rules. With an OpenRouter key, your questions and the current warehouse readings are sent to OpenRouter.</p>
+            <label for="model-key">OpenRouter API key</label>
+            <input id="model-key" type="password" class="mono" autocomplete="off" placeholder="sk-or-...">
+            <label for="model-name">Model</label>
+            <input id="model-name" class="mono" list="model-list" autocomplete="off">
+            <datalist id="model-list"></datalist>
+            <menu>
+                <button type="button" class="btn quiet" data-do="remove-key">Remove key</button>
+                <button type="button" class="btn quiet" data-do="close">Cancel</button>
+                <button type="submit" class="btn primary">Save</button>
+            </menu>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-text" class="wide" aria-labelledby="text-title">
+        <h2 id="text-title"></h2>
+        <div id="text-body"></div>
+        <menu>
+            <button type="button" class="btn quiet" data-do="close">Close</button>
+            <button type="button" class="btn primary" id="copy-report" data-do="copy-report" hidden>Copy report</button>
+        </menu>
+    </dialog>
+
+    <dialog id="dialog-confirm" aria-labelledby="confirm-title">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <menu><button type="button" class="btn quiet" data-do="close">Cancel</button><button type="button" class="btn danger" id="confirm-ok" data-do="confirm"></button></menu>
+    </dialog>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <script src="core.js"></script>
+    <script src="flow-runtime.js"></script>
+    <script src="demo.js"></script>
+    <script src="scenarios.js"></script>
+    <script src="client.js"></script>
+    <script src="charts.js"></script>
+    <script src="assistant.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

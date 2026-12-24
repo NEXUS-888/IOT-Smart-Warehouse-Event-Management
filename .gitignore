@@ -1,30 +1,28 @@
+# Secrets
 secrets.h
 .env
 .env.*
+*_cred.json
+.config.*.json
+
+# Dependencies and caches
+node_modules/
 __pycache__/
 *.pyc
-node_modules/
 
-# Internal agent tooling & cache
-graphify-out/
+# Node-RED runtime data and automatic backups
+node-red/.runtime/
+node-red/backups/
+node-red/.*.backup
+
+# Firmware build output
+firmware/**/build/
+
+# Private working files: old sketches, drafts, videos, assignment documents
+_local/
+
+# Local tools
 .agents/
 .claude/
 agent/
-
-# Temp backups, scratch dumps, and intermediate scripts
-Versions/
-Report_Generation_Scripts/
-docs/
-tests/
-cla.json
 skills-lock.json
-read_all_slides.js
-aurdino_code.ino
-esp32_ble_scanner.ino
-flow.json
-generate_flow.js
-deploy.js
-simulator.js
-pharma_simulator_gui.py
-college_logo_check.jpeg
-template-content.md

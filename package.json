@@ -1,11 +1,20 @@
 {
+  "name": "iot-smart-warehouse",
+  "version": "2.0.0",
   "private": true,
+  "description": "ESP32 warehouse monitor that decides whether a stock movement was legitimate",
+  "license": "BSD-2-Clause",
+  "engines": { "node": ">=22.9" },
   "scripts": {
-    "test": "node --test tests/warehouse.test.js",
-    "check:js": "node --check website/app.js && node --check deploy.js && node --check generate_flow.js",
-    "check:python": "python -m py_compile pharma_simulator_gui.py"
+    "start": "node-red -s node-red/settings.js",
+    "demo": "node scripts/demo.js",
+    "test": "node --test tests/flow.test.js tests/dashboard.test.js tests/scripts.test.js",
+    "test:python": "python -m unittest discover -s tests -t tests",
+    "deploy": "node scripts/deploy.js"
   },
   "dependencies": {
-    "mqtt": "^5.15.2"
+    "node-red": "^5.0.1",
+    "node-red-dashboard": "^3.6.6",
+    "node-red-node-email": "^5.2.4"
   }
 }

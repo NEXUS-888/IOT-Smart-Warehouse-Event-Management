@@ -3,6 +3,8 @@
 **Effective Date:** 2026-01-01  
 **Compliance Standards:** FDA 21 CFR Part 11, DEA Title 21 CFR § 1301.71, USP <1079> Good Storage & Distribution Practices  
 
+> **Example document.** This manual was written for the project and describes a fictional facility. The prototype detects the events and opens incidents. It has no turnstiles, cameras or conveyors and does not send reports to authorities. The prototype runs at room temperature, so its limits are higher than the nominal storage range.
+
 ---
 
 ## SECTION 1: SYSTEM OVERVIEW & SCOPE
@@ -15,7 +17,7 @@ This document outlines the mandatory operational and regulatory guidelines for I
 1. **Insulin & Vaccine Storage (Bay 1 / Shelf 1):**
    - **Nominal Temperature:** 2.0°C to 8.0°C (35.6°F to 46.4°F).
    - **Warning Threshold (Stage 1 Alert):** > 30.0°C or < 1.0°C.
-   - **Critical Excursion (Stage 2 Alarm):** > 32.0°C sustained for ≥ 60 seconds.
+   - **Critical Excursion (Stage 2 Alarm):** > 32.0°C sustained for ≥ 20 seconds.
    - **Relative Humidity (RH):** 30% to 65% RH.
 2. **Controlled Narcotics Storage (Bay 2 / Shelf 2):**
    - **Nominal Temperature:** 15.0°C to 25.0°C (Controlled Room Temperature).
@@ -25,7 +27,7 @@ This document outlines the mandatory operational and regulatory guidelines for I
 
 ## SECTION 3: PROTOCOLS FOR ENVIRONMENTAL EXCURSIONS (SPOILAGE RISK)
 ### SOP-301: Thermal Excursion & Mean Kinetic Temperature (MKT) Protocol
-1. **Trigger Condition:** Ambient temperature sensor (`bkl/Sensor/Temperature`) reports > 30.0°C for more than 30 consecutive seconds.
+1. **Trigger Condition:** Ambient temperature sensor (`bkl/Sensor/Temperature`) reports > 32.0°C for 20 consecutive seconds.
 2. **Immediate Corrective Actions:**
    - Immediately calculate Arrhenius thermal degradation on active vaccine batches (`BATCH-V2026`).
    - If estimated potency drops below 85%, quarantine the entire lot (`STATUS: QUARANTINED`).

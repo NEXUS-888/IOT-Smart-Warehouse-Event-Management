@@ -1,0 +1,147 @@
+# IoT Smart Warehouse Event Management
+
+An ESP32 warehouse monitor that decides whether a stock movement was legitimate, and shows why.
+
+![Dashboard after stock was removed with no task and nobody nearby](docs/images/dashboard.png)
+
+A shelf sensor only knows that something moved. This system combines the movement with the open tasks, the Bluetooth badges nearby and the operating mode. The same removal can then be a normal pick, a mistake or a possible theft.
+
+## Watch it work
+
+[![Demo video on YouTube](https://img.youtube.com/vi/flkTTnvgp90/maxresdefault.jpg)](https://youtu.be/flkTTnvgp90)
+
+The video shows the prototype with the first version of the dashboard.
+
+## Try it
+
+You need [Node.js](https://nodejs.org) 22.9 or newer. The demo needs no hardware, broker or installation:
+
+```sh
+git clone https://github.com/NEXUS-888/IOT-Smart-Warehouse-Event-Management.git
+cd IOT-Smart-Warehouse-Event-Management
+npm run demo
+```
+
+Open <http://127.0.0.1:8080/?demo> and press a scenario button. The page simulates the sensors, but it runs the decision code of the real Node-RED flow.
+
+## How it decides
+
+The first matching rule wins.
+
+| Mode | Task for the shelf | Badge nearby | Result | Severity |
+|---|---|---|---|---|
+| Lockdown | Any | Any | Restricted stock movement | Critical |
+| Maintenance | Any | Any | Maintenance movement | Info |
+| Normal | Yes | Assigned worker | Authorized pick | Info |
+| Normal | Yes | Someone else, or nobody | Task personnel mismatch | Warning |
+| Normal | No | Worker with access | Unplanned movement | Warning |
+| Normal | No | Worker without access | Unauthorized shelf access | Critical |
+| Normal | No | Nobody | Possible unauthorized removal | Critical |
+
+A critical result turns the LED on the device red until someone resolves the incident.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Node["ESP32 node"]
+        S["2 distance sensors<br>DHT11 climate sensor"]
+        B["BLE badge scan"]
+        L["Red and green LED"]
+    end
+    M(["Public MQTT broker<br>broker.emqx.io"])
+    subgraph Engine["Node-RED"]
+        V["Validate readings"] --> C["Detect movements"] --> D["Decide"] --> I["Incidents, tasks,<br>shift statistics"]
+    end
+    W["Web dashboard<br>and 3D view"]
+    P["Python simulators"]
+    A["MCP server for<br>AI assistants"]
+    S --> M
+    B --> M
+    P --> M
+    M --> V
+    I -- "LED command" --> M --> L
+    I <-- "HTTP API" --> W
+    M --> A
+```
+
+## What it does
+
+- **Explains each decision.** The dashboard shows the movement, mode, task and badge behind the latest result.
+- **Manages incidents.** Acknowledge, resolve and export them. Sensor and climate incidents close when the readings recover.
+- **Watches the cold chain.** It shows the mean kinetic temperature and an estimated vaccine potency, and can take limits from FDA drug labels.
+- **Tracks sensor health.** A sensor that stops reporting opens an incident.
+- **Shows the shelves in 3D.** Stock height, sensor beams, workers and the status light follow the live data.
+- **Answers questions.** The assistant uses built-in rules, or a language model through your own OpenRouter key. A model can only propose an action, and you confirm it.
+
+![3D view of the shelves with a worker nearby](docs/images/3d-view.png)
+
+## Run the full system
+
+```sh
+npm install
+npm start
+```
+
+| Address | Page |
+|---|---|
+| <http://127.0.0.1:1880/app/> | Dashboard |
+| <http://127.0.0.1:1880/ui/> | Node-RED dashboard |
+| <http://127.0.0.1:1880/> | Flow editor |
+
+Then connect a source of readings:
+
+- **Real hardware:** follow [docs/hardware.md](docs/hardware.md).
+- **Simulator:** needs Python 3.10 or newer.
+
+  ```sh
+  pip install -r simulators/requirements.txt
+  python simulators/gui_simulator.py
+  ```
+
+  `cli_simulator.py` does the same in a terminal.
+
+If Node-RED already runs on your computer, `npm run deploy` sends the flow to it and saves the old flow first.
+
+## Hardware
+
+![Prototype with ESP32, distance sensors, climate sensor and LEDs](docs/images/hardware-prototype.png)
+
+[Parts, wiring and flashing](docs/hardware.md)
+
+## Tests
+
+```sh
+npm test
+pip install -r mcp-server/requirements.txt
+npm run test:python
+```
+
+More than 140 tests cover the decision rules, API, dashboard logic, simulators and MCP server. The engine tests run the function nodes inside `node-red/flows.json`, so they test the code that is deployed. GitHub Actions also compiles the firmware.
+
+In a test with real Node-RED and a local broker, the LED command followed a sensor message within 30 ms (10 removals). The public broker adds the internet round trip.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `firmware/` | ESP32 sketch |
+| `node-red/` | Flow with the decision engine, and settings |
+| `dashboard/` | Web dashboard and 3D view, in plain JavaScript |
+| `simulators/` | Python stand-ins for the hardware |
+| `mcp-server/` | Read-only access for AI assistants |
+| `tests/` | JavaScript and Python tests |
+| `docs/` | [Hardware](docs/hardware.md), [API and MQTT reference](docs/reference.md), [example procedures](docs/pharma_warehouse_sop.md), [design rules](docs/DESIGN.md) |
+
+## Limits
+
+- The MQTT broker is public. Anyone can read or send messages on these topics, so do not use real data. Because the topics are shared, two running copies also see each other.
+- One Bluetooth scanner covers both shelves. It knows who is in the room, not who stands at which shelf.
+- The potency estimate is accelerated for the demo. The drug names, workers and procedures are examples.
+- This is a student prototype, not a validated security or compliance system.
+
+## About
+
+Internship and capstone project at Don Bosco Institute of Technology, Bengaluru, with Samsung Innovation Campus, 2025–2026.
+
+[BSD 2-Clause License](LICENSE)

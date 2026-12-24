@@ -1,131 +1,111 @@
-#!/usr/bin/env python3
-"""
-Automated Test Suite for Python MCP Server & AI Forensic Incident RCA
-"""
-
-import sys
-import os
-import time
-import json
+"""Tests for the MCP server (mcp-server/mcp_server.py). No broker is contacted."""
 import asyncio
+import json
+import sys
 import unittest
+from pathlib import Path
 
-# Add project root to sys.path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "mcp-server"))
+import mcp_server as server
 
-from mcp_server import (
-    SOPKnowledgeBase,
-    DOC_PATH,
-    get_sensor_telemetry_stream,
-    search_warehouse_sop_rag,
-    analyze_incident_forensics,
-    generate_audit_ready_capa_report,
-    mcp_app,
-    telemetry_buffer,
-    buffer_lock,
-    on_mqtt_message
-)
 
-class DummyMQTTMessage:
-    def __init__(self, topic: str, payload: str):
+class Message:
+    def __init__(self, topic, payload):
         self.topic = topic
-        self.payload = payload.encode('utf-8')
+        self.payload = payload.encode()
 
-class TestMCPServer(unittest.TestCase):
+
+class SopSearchTest(unittest.TestCase):
+    def test_manual_is_found_and_split_into_procedures(self):
+        self.assertEqual(Path(server.DOC_PATH).resolve(), ROOT / "docs" / "pharma_warehouse_sop.md")
+        self.assertEqual([s["sop_id"] for s in server.sop_kb.sections], ["SOP-201", "SOP-301", "SOP-401", "SOP-501", "SOP-601", "SOP-701"])
+
+    def test_missing_manual_is_an_error_instead_of_an_invented_procedure(self):
+        with self.assertRaises(FileNotFoundError):
+            server.SOPKnowledgeBase(str(ROOT / "docs" / "missing.md"))
+
+    def test_questions_find_the_right_procedure(self):
+        for question, sop in [
+            ("unauthorized removal theft distance drop", "SOP-501"),
+            ("temperature excursion MKT degradation insulin", "SOP-301"),
+            ("worker badge mismatch junior staff", "SOP-601"),
+            ("lockdown mode", "SOP-701"),
+        ]:
+            with self.subTest(question):
+                self.assertEqual(server.sop_kb.search(question, top_k=1)[0]["sop_id"], sop)
+
+    def test_every_incident_type_of_the_engine_maps_to_a_procedure(self):
+        flow = (ROOT / "node-red" / "flows.json").read_text(encoding="utf8")
+        for incident_type in server.INCIDENT_GUIDE:
+            self.assertIn(incident_type, flow)
+
+
+class TelemetryTest(unittest.TestCase):
     def setUp(self):
-        self.kb = SOPKnowledgeBase(DOC_PATH)
+        server.telemetry_buffer.clear()
 
-    def test_01_sop_knowledge_base_loading(self):
-        """Verify that warehouse SOP markdown is parsed into discrete sections."""
-        self.assertGreater(len(self.kb.sections), 3, "SOP knowledge base should contain at least 4 sections")
-        sop_ids = [s["sop_id"] for s in self.kb.sections]
-        self.assertIn("SOP-201", sop_ids)
-        self.assertIn("SOP-301", sop_ids)
-        self.assertIn("SOP-501", sop_ids)
-        self.assertIn("SOP-601", sop_ids)
+    def test_messages_are_recorded_and_filtered(self):
+        server.on_mqtt_message(None, None, Message("bkl/Sensor/US1", "28.5"))
+        server.on_mqtt_message(None, None, Message("bkl/Sensor/Temperature", "33.2"))
+        stream = json.loads(server.get_sensor_telemetry_stream(topic="US1", limit=5))
+        self.assertEqual([m["payload"] for m in stream["telemetry"]], [28.5])
 
-    def test_02_rag_search_relevance(self):
-        """Verify that queries match the exact regulatory and operational clauses."""
-        # Query 1: Unauthorized removal / theft
-        results_theft = self.kb.search("unauthorized removal theft distance drop", top_k=1)
-        self.assertTrue(len(results_theft) > 0)
-        self.assertEqual(results_theft[0]["sop_id"], "SOP-501")
+    def test_no_data_is_reported_as_such(self):
+        self.assertEqual(json.loads(server.get_sensor_telemetry_stream())["status"], "NO_DATA")
 
-        # Query 2: Temperature excursion / cold chain
-        results_temp = self.kb.search("temperature excursion MKT degradation insulin", top_k=1)
-        self.assertTrue(len(results_temp) > 0)
-        self.assertEqual(results_temp[0]["sop_id"], "SOP-301")
+    def test_limit_is_kept_in_range(self):
+        for i in range(5):
+            server.on_mqtt_message(None, None, Message("bkl/Sensor/US1", str(i)))
+        self.assertEqual(json.loads(server.get_sensor_telemetry_stream(limit=0))["sample_count"], 1)
 
-        # Query 3: Personnel mismatch
-        results_mismatch = self.kb.search("worker badge mismatch junior staff", top_k=1)
-        self.assertTrue(len(results_mismatch) > 0)
-        self.assertEqual(results_mismatch[0]["sop_id"], "SOP-601")
 
-    def test_03_mqtt_telemetry_buffer_ingestion(self):
-        """Verify that incoming MQTT telemetry is recorded into the thread-safe buffer."""
-        initial_len = len(telemetry_buffer)
-        msg1 = DummyMQTTMessage("bkl/Sensor/US1", "28.5")
-        on_mqtt_message(None, None, msg1)
+class AnalysisTest(unittest.TestCase):
+    def analyse(self, incident_type, score=85):
+        return json.loads(server.analyze_incident_forensics("INC-0002", incident_type, "SHELF_1", score, "Stock moved"))
 
-        msg2 = DummyMQTTMessage("bkl/Sensor/Temperature", "33.2")
-        on_mqtt_message(None, None, msg2)
+    def test_severity_matches_the_engine(self):
+        self.assertEqual(self.analyse("POSSIBLE_UNAUTHORIZED_REMOVAL")["severity"], "CRITICAL")
+        self.assertEqual(self.analyse("RESTRICTED_STOCK_MOVEMENT")["severity"], "CRITICAL")
+        self.assertEqual(self.analyse("TASK_PERSONNEL_MISMATCH", 95)["severity"], "WARNING")
 
-        self.assertEqual(len(telemetry_buffer), initial_len + 2)
-        stream_json = get_sensor_telemetry_stream(topic="US1", limit=5)
-        parsed = json.loads(stream_json)
-        self.assertEqual(parsed["status"], "ONLINE")
-        self.assertGreater(parsed["sample_count"], 0)
+    def test_lockdown_and_access_incidents_have_their_own_analysis(self):
+        self.assertIn("SOP-701", " ".join(self.analyse("RESTRICTED_STOCK_MOVEMENT")["sop_references"]))
+        self.assertIn("access", self.analyse("UNAUTHORIZED_SHELF_ACCESS")["likely_cause"].lower())
 
-    def test_04_analyze_incident_forensics(self):
-        """Verify structured Root Cause Analysis generation."""
-        res_json = analyze_incident_forensics(
-            incident_id="INC-0002",
-            incident_type="POSSIBLE_UNAUTHORIZED_REMOVAL",
-            shelf="SHELF_1",
-            evidence_score=85,
-            details="Stock dropped 3cm -> 28cm without worker presence"
-        )
-        data = json.loads(res_json)
-        self.assertEqual(data["incident_id"], "INC-0002")
-        self.assertEqual(data["severity"], "CRITICAL")
-        self.assertIn("ultrasonic", data["root_cause_summary"].lower())
-        self.assertGreater(len(data["mandatory_action_items"]), 0)
+    def test_includes_recent_readings_of_the_affected_shelf_only(self):
+        server.telemetry_buffer.clear()
+        server.on_mqtt_message(None, None, Message("bkl/Sensor/US1", "28"))
+        server.on_mqtt_message(None, None, Message("bkl/Sensor/US2", "3"))
+        self.assertEqual([r["topic"] for r in self.analyse("POSSIBLE_UNAUTHORIZED_REMOVAL")["recent_readings"]], ["bkl/Sensor/US1"])
 
-    def test_05_generate_audit_ready_capa_report(self):
-        """Verify FDA 21 CFR Part 11 compliant report formatting."""
-        report = generate_audit_ready_capa_report(
-            incident_id="INC-0007",
-            incident_type="TASK_PERSONNEL_MISMATCH",
-            shelf="SHELF_1",
-            details="Assigned W-104, detected W-105",
-            worker_id="W-105"
-        )
-        self.assertIn("FDA 21 CFR PART 11", report)
-        self.assertIn("CAPA-INC-0007", report)
-        self.assertIn("TASK_PERSONNEL_MISMATCH", report)
-        self.assertIn("W-105", report)
+    def test_unknown_type_is_not_given_a_made_up_cause(self):
+        self.assertIn("unknown", self.analyse("SOMETHING_ELSE")["likely_cause"].lower())
 
-    def test_06_mcp_tool_execution(self):
-        """Verify that MCP server executes tools asynchronously."""
-        async def run_async_test():
-            # List tools
-            tools = await mcp_app.list_tools()
-            tool_names = [t.name for t in tools]
-            self.assertIn("get_sensor_telemetry_stream", tool_names)
-            self.assertIn("search_warehouse_sop_rag", tool_names)
-            self.assertIn("analyze_incident_forensics", tool_names)
-            self.assertIn("generate_audit_ready_capa_report", tool_names)
 
-            # Call tool via MCP server
-            res = await mcp_app.call_tool(
-                "search_warehouse_sop_rag",
-                {"query": "Schedule II narcotics theft response"}
-            )
-            self.assertIsNotNone(res)
-            content_text = "".join([c.text for c in res.content if hasattr(c, "text")])
-            self.assertIn("SOP-501", content_text)
+class ReportTest(unittest.TestCase):
+    def setUp(self):
+        self.report = server.generate_audit_ready_capa_report("INC-0007", "TASK_PERSONNEL_MISMATCH", "SHELF_1", "Assigned W-104, detected W-105", "W-105")
 
-        asyncio.run(run_async_test())
+    def test_contains_the_facts(self):
+        for text in ("INC-0007", "Task personnel mismatch", "W-105", "SOP-601"):
+            self.assertIn(text, self.report)
+
+    def test_does_not_claim_work_or_compliance_that_never_happened(self):
+        self.assertNotIn("[x]", self.report)
+        self.assertNotIn("21 CFR", self.report)
+        self.assertIn("draft", self.report.lower())
+
+
+class ToolTest(unittest.TestCase):
+    def test_tools_can_be_listed_and_called(self):
+        async def run():
+            names = {tool.name for tool in await server.mcp_app.list_tools()}
+            self.assertEqual(names, {"get_sensor_telemetry_stream", "search_warehouse_sop_rag", "analyze_incident_forensics", "generate_audit_ready_capa_report"})
+            result = await server.mcp_app.call_tool("search_warehouse_sop_rag", {"query": "narcotics theft response"})
+            self.assertIn("SOP-501", "".join(c.text for c in result.content if hasattr(c, "text")))
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

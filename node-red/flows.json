@@ -1,0 +1,3755 @@
+[
+  {
+    "id": "tab01_inputs",
+    "type": "tab",
+    "label": "01 - MQTT & Sensor Inputs",
+    "disabled": false,
+    "info": "Raw MQTT ingestion, range validation, diagnostics",
+    "env": []
+  },
+  {
+    "id": "tab02_state",
+    "type": "tab",
+    "label": "02 - State & Event Processing",
+    "disabled": false,
+    "info": "Semantic state classification and event bus",
+    "env": []
+  },
+  {
+    "id": "tab03_correlation",
+    "type": "tab",
+    "label": "03 - Correlation & Intelligence",
+    "disabled": false,
+    "info": "Correlation engine, confidence scorer, incident lifecycle",
+    "env": []
+  },
+  {
+    "id": "tab04_dashboard",
+    "type": "tab",
+    "label": "04 - Dashboard & Outputs",
+    "disabled": false,
+    "info": "Dashboard widgets, email, LED, manager config",
+    "env": []
+  },
+  {
+    "id": "82b0e432ab44a08a",
+    "type": "mqtt-broker",
+    "name": "EMQX Server",
+    "broker": "broker.emqx.io",
+    "port": 1883,
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": 4,
+    "keepalive": 60,
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "ui_tab_pv01",
+    "type": "ui_tab",
+    "name": "Command Center",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "ui_tab_telemetry01",
+    "type": "ui_tab",
+    "name": "Telemetry & Stock",
+    "icon": "show_chart",
+    "order": 2,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "ui_tab_inc01",
+    "type": "ui_tab",
+    "name": "Audit & Logs",
+    "icon": "history",
+    "order": 3,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "ui_tab_cfg01",
+    "type": "ui_tab",
+    "name": "Configuration",
+    "icon": "settings",
+    "order": 4,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "20bbaf0055d8c42d",
+    "type": "global-config",
+    "env": [],
+    "modules": {
+      "node-red-dashboard": "3.6.6",
+      "node-red-node-email": "5.2.4"
+    }
+  },
+  {
+    "id": "grp_summary01",
+    "type": "ui_group",
+    "name": "Vault Security Summary",
+    "tab": "ui_tab_pv01",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_activeq01",
+    "type": "ui_group",
+    "name": "Active Incident Queue",
+    "tab": "ui_tab_pv01",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_incmgmt01",
+    "type": "ui_group",
+    "name": "Incident Management",
+    "tab": "ui_tab_pv01",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_alerts01",
+    "type": "ui_group",
+    "name": "Active Alerts",
+    "tab": "ui_tab_pv01",
+    "order": 4,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "294f0fbe81b10232",
+    "type": "ui_group",
+    "name": "Environment Monitoring",
+    "tab": "ui_tab_telemetry01",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "415040b4d3cbb6c1",
+    "type": "ui_group",
+    "name": "Inventory Management",
+    "tab": "ui_tab_telemetry01",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_recommend01",
+    "type": "ui_group",
+    "name": "Recommendations",
+    "tab": "ui_tab_telemetry01",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_sensorhp01",
+    "type": "ui_group",
+    "name": "Sensor Health",
+    "tab": "ui_tab_telemetry01",
+    "order": 4,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_timeline01",
+    "type": "ui_group",
+    "name": "Incident Timeline",
+    "tab": "ui_tab_inc01",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "94102756711a1427",
+    "type": "ui_group",
+    "name": "Tamper Log",
+    "tab": "ui_tab_inc01",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "a31169a993f23ba8",
+    "type": "ui_group",
+    "name": "Sensor History",
+    "tab": "ui_tab_inc01",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "ae24c53a10a63e6e",
+    "type": "ui_group",
+    "name": "Latest Values",
+    "tab": "ui_tab_inc01",
+    "order": 4,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_config01",
+    "type": "ui_group",
+    "name": "Manager Configuration",
+    "tab": "ui_tab_cfg01",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_picksim01",
+    "type": "ui_group",
+    "name": "Mobile Pick Simulation",
+    "tab": "ui_tab_cfg01",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "ui_grp_fda01",
+    "type": "ui_group",
+    "name": "💊 OpenFDA Storage Lookup",
+    "tab": "ui_tab_cfg01",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_shelfcfg01",
+    "type": "ui_group",
+    "name": "Shelf Assignment",
+    "tab": "ui_tab_cfg01",
+    "order": 4,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_shelfcalib01",
+    "type": "ui_group",
+    "name": "Auto-Calibration",
+    "tab": "ui_tab_cfg01",
+    "order": 5,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "grp_blereg01",
+    "type": "ui_group",
+    "name": "Worker Registration & BLE",
+    "tab": "ui_tab_cfg01",
+    "order": 6,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "a39466f54874ba3a",
+    "type": "ui_base",
+    "theme": {
+      "name": "theme-light",
+      "lightTheme": {
+        "default": "#0094CE",
+        "baseColor": "#0094CE",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": true,
+        "reset": false
+      },
+      "darkTheme": {
+        "default": "#097479",
+        "baseColor": "#097479",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": false
+      },
+      "customTheme": {
+        "name": "Untitled Theme 1",
+        "default": "#4B7930",
+        "baseColor": "#4B7930",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+      },
+      "themeState": {
+        "base-color": {
+          "default": "#0094CE",
+          "value": "#0094CE",
+          "edited": false
+        },
+        "page-titlebar-backgroundColor": {
+          "value": "#0094CE",
+          "edited": false
+        },
+        "page-backgroundColor": {
+          "value": "#fafafa",
+          "edited": false
+        },
+        "page-sidebar-backgroundColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "group-textColor": {
+          "value": "#1bbfff",
+          "edited": false
+        },
+        "group-borderColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "group-backgroundColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "widget-textColor": {
+          "value": "#111111",
+          "edited": false
+        },
+        "widget-backgroundColor": {
+          "value": "#0094ce",
+          "edited": false
+        },
+        "widget-borderColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "base-font": {
+          "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+        }
+      },
+      "angularTheme": {
+        "primary": "indigo",
+        "accents": "blue",
+        "warn": "red",
+        "background": "grey",
+        "palette": "light"
+      }
+    },
+    "site": {
+      "name": "Node-RED Dashboard",
+      "hideToolbar": "false",
+      "allowSwipe": "false",
+      "lockMenu": "false",
+      "allowTempTheme": "true",
+      "dateFormat": "DD/MM/YYYY",
+      "sizes": {
+        "sx": 48,
+        "sy": 48,
+        "gx": 6,
+        "gy": 6,
+        "cx": 6,
+        "cy": 6,
+        "px": 0,
+        "py": 0
+      }
+    }
+  },
+  {
+    "id": "748d7008fd475c0a",
+    "type": "mqtt in",
+    "z": "tab01_inputs",
+    "name": "Temperature Sensor",
+    "topic": "bkl/Sensor/Temperature",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "82b0e432ab44a08a",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "fn01_tempval"
+      ]
+    ]
+  },
+  {
+    "id": "a7039ba9b9e421e1",
+    "type": "mqtt in",
+    "z": "tab01_inputs",
+    "name": "Humidity Sensor",
+    "topic": "bkl/Sensor/Humidity",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "82b0e432ab44a08a",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 200,
+    "wires": [
+      [
+        "fn01_humval"
+      ]
+    ]
+  },
+  {
+    "id": "44fde731325b8d3e",
+    "type": "mqtt in",
+    "z": "tab01_inputs",
+    "name": "Shelf 1 Ultrasonic",
+    "topic": "bkl/Sensor/US1",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "82b0e432ab44a08a",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 300,
+    "wires": [
+      [
+        "fn01_s1val"
+      ]
+    ]
+  },
+  {
+    "id": "052eb452f6b7327a",
+    "type": "mqtt in",
+    "z": "tab01_inputs",
+    "name": "Shelf 2 Ultrasonic",
+    "topic": "bkl/Sensor/US2",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "82b0e432ab44a08a",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 400,
+    "wires": [
+      [
+        "fn01_s2val"
+      ]
+    ]
+  },
+  {
+    "id": "f02689b29c62ad8c",
+    "type": "debug",
+    "z": "tab01_inputs",
+    "name": "Sensor Debug",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 550,
+    "y": 50,
+    "wires": []
+  },
+  {
+    "id": "fn01_tempval",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "Temp Validator",
+    "func": "// Temperature Input Validator\n// Validates range 0-60°C, updates lastSeen in global context\nvar val = parseFloat(msg.payload);\nif (isNaN(val) || val < 0 || val > 60) {\n    node.warn(\"Invalid temperature: \" + msg.payload);\n    return null;\n}\nvar ws = global.get(\"warehouseState\") || {};\nws.temperature = ws.temperature || {};\nws.temperature.value = val;\nws.temperature.lastSeen = Date.now();\nglobal.set(\"warehouseState\", ws);\nglobal.set(\"tempValue\", val);\nmsg.payload = val;\nmsg.sensor = \"temperature\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 100,
+    "wires": [
+      [
+        "lo01_temp",
+        "f02689b29c62ad8c"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_humval",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "Humidity Validator",
+    "func": "// Humidity Input Validator\n// Validates range 0-100%, updates lastSeen in global context\nvar val = parseFloat(msg.payload);\nif (isNaN(val) || val < 0 || val > 100) {\n    node.warn(\"Invalid humidity: \" + msg.payload);\n    return null;\n}\nvar ws = global.get(\"warehouseState\") || {};\nws.humidity = ws.humidity || {};\nws.humidity.value = val;\nws.humidity.lastSeen = Date.now();\nglobal.set(\"warehouseState\", ws);\nglobal.set(\"humValue\", val);\nmsg.payload = val;\nmsg.sensor = \"humidity\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 200,
+    "wires": [
+      [
+        "lo01_hum",
+        "f02689b29c62ad8c"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_s1val",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "Shelf 1 Validator",
+    "func": "// Shelf 1 Ultrasonic Validator\n// Accepts 0-400 cm (HC-SR04 range) and records when the sensor last reported.\nvar val = parseFloat(msg.payload);\nif (isNaN(val) || val < 0 || val > 400) {\n    node.warn(\"Invalid shelf 1 distance: \" + msg.payload);\n    return null;\n}\nif (msg.topic !== \"recalculate\") { // a calibration re-check is not a sensor reading\n    var ws = global.get(\"warehouseState\") || {};\n    ws.shelves = ws.shelves || {};\n    ws.shelves.shelf1 = { distance: val, lastSeen: Date.now() };\n    global.set(\"warehouseState\", ws);\n}\nglobal.set(\"shelf1Value\", val);\nmsg.payload = val;\nmsg.sensor = \"shelf1\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "lo01_s1",
+        "f02689b29c62ad8c"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_s2val",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "Shelf 2 Validator",
+    "func": "// Shelf 2 Ultrasonic Validator\n// Accepts 0-400 cm (HC-SR04 range) and records when the sensor last reported.\nvar val = parseFloat(msg.payload);\nif (isNaN(val) || val < 0 || val > 400) {\n    node.warn(\"Invalid shelf 2 distance: \" + msg.payload);\n    return null;\n}\nif (msg.topic !== \"recalculate\") { // a calibration re-check is not a sensor reading\n    var ws = global.get(\"warehouseState\") || {};\n    ws.shelves = ws.shelves || {};\n    ws.shelves.shelf2 = { distance: val, lastSeen: Date.now() };\n    global.set(\"warehouseState\", ws);\n}\nglobal.set(\"shelf2Value\", val);\nmsg.payload = val;\nmsg.sensor = \"shelf2\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 400,
+    "wires": [
+      [
+        "lo01_s2",
+        "f02689b29c62ad8c"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_hinj",
+    "type": "inject",
+    "z": "tab01_inputs",
+    "name": "Health Timer (15s)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "15",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "10",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 520,
+    "wires": [
+      [
+        "fn01_hchk"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_hchk",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "Sensor Health Check",
+    "func": "// Sensor Health Self-Diagnostics\n// Checks lastSeen timestamps against configurable timeouts\n// Emits SENSOR_OFFLINE / SENSOR_RECOVERED events on state TRANSITION only\nvar ws = global.get(\"warehouseState\") || {};\nvar config = Object.assign({\n    temperature: { expectedIntervalMs: 5000, offlineTimeoutMs: 15000 },\n    humidity: { expectedIntervalMs: 5000, offlineTimeoutMs: 15000 },\n    shelf1: { expectedIntervalMs: 2000, offlineTimeoutMs: 10000 },\n    shelf2: { expectedIntervalMs: 2000, offlineTimeoutMs: 10000 },\n    ble: { expectedIntervalMs: 5000, offlineTimeoutMs: 30000 }\n}, global.get(\"sensorConfig\") || {});\nvar now = Date.now();\nvar alerts = [];\nvar prevHealthStates = global.get(\"prevSensorHealthStates\") || {};\nvar events = [];\nvar counter = global.get(\"eventCounter\") || 0;\nvar sourceMap = { temperature: \"TEMPERATURE\", humidity: \"HUMIDITY\", shelf1: \"SHELF_1\", shelf2: \"SHELF_2\", ble: \"BLE_SCANNER\" };\nvar sensors = [\n    { key: \"temperature\", label: \"Temperature Sensor\", state: ws.temperature },\n    { key: \"humidity\", label: \"Humidity Sensor\", state: ws.humidity },\n    { key: \"shelf1\", label: \"Shelf 1 Ultrasonic\", state: (ws.shelves || {}).shelf1 },\n    { key: \"shelf2\", label: \"Shelf 2 Ultrasonic\", state: (ws.shelves || {}).shelf2 },\n    { key: \"ble\", label: \"BLE Scanner\", state: ws.ble }\n];\nsensors.forEach(function(s) {\n    var cfg = config[s.key] || { offlineTimeoutMs: 15000 };\n    var lastSeen = s.state ? s.state.lastSeen : null;\n    var status = \"UNKNOWN\";\n    if (!lastSeen) {\n        status = \"NO_DATA\";\n    } else if (now - lastSeen > cfg.offlineTimeoutMs) {\n        status = \"OFFLINE\";\n    } else {\n        status = \"ONLINE\";\n    }\n    var timeSinceMs = lastSeen ? now - lastSeen : null;\n    alerts.push({\n        sensor: s.label, key: s.key, status: status,\n        lastSeen: lastSeen, timeSinceMs: timeSinceMs,\n        timeSinceS: timeSinceMs !== null ? Math.round(timeSinceMs / 1000) : null,\n        timeout: cfg.offlineTimeoutMs\n    });\n    // === TRANSITION DETECTION ===\n    var prevStatus = prevHealthStates[s.key] || \"UNKNOWN\";\n    if (status === \"OFFLINE\" && prevStatus !== \"OFFLINE\") {\n        counter++;\n        events.push({\n            eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n            eventType: \"SENSOR_OFFLINE\",\n            source: sourceMap[s.key] || s.key.toUpperCase(),\n            timestamp: now,\n            severity: \"HIGH\",\n            data: { sensor: s.label, lastSeen: lastSeen, offlineTimeoutMs: cfg.offlineTimeoutMs }\n        });\n    }\n    if (status === \"ONLINE\" && prevStatus === \"OFFLINE\") {\n        counter++;\n        events.push({\n            eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n            eventType: \"SENSOR_RECOVERED\",\n            source: sourceMap[s.key] || s.key.toUpperCase(),\n            timestamp: now,\n            severity: \"INFO\",\n            data: { sensor: s.label, recoveredAt: now }\n        });\n    }\n    prevHealthStates[s.key] = status;\n});\nglobal.set(\"prevSensorHealthStates\", prevHealthStates);\nglobal.set(\"eventCounter\", counter);\nglobal.set(\"sensorHealth\", alerts);\n// Output 1: dashboard sensor health panel\nvar dashMsg = { payload: alerts, topic: \"sensor_health\" };\n// Output 2: event bus events (only on transitions)\nvar eventMsgs = events.map(function(e) { return { payload: e }; });\nif (eventMsgs.length > 0) {\n    return [[dashMsg], eventMsgs];\n} else {\n    return [[dashMsg], null];\n}",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 520,
+    "wires": [
+      [
+        "lo01_health"
+      ],
+      [
+        "lo01_healthevt"
+      ]
+    ]
+  },
+  {
+    "id": "lo01_healthevt",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "healthEvt→T2",
+    "mode": "link",
+    "links": [
+      "li03_events"
+    ],
+    "x": 620,
+    "y": 560,
+    "wires": []
+  },
+  {
+    "id": "mqtt_ble01",
+    "type": "mqtt in",
+    "z": "tab01_inputs",
+    "name": "BLE Scanner",
+    "topic": "bkl/BLE/scan",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "82b0e432ab44a08a",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 620,
+    "wires": [
+      [
+        "fn01_blerecv"
+      ]
+    ]
+  },
+  {
+    "id": "fn01_blerecv",
+    "type": "function",
+    "z": "tab01_inputs",
+    "name": "BLE Receiver",
+    "func": "// BLE Receiver\n// Matches scanned devices against the registered workers. Keeps a 15 s rolling list of\n// nearby devices (detectedDevices) and the strongest registered worker (bleState).\nvar WINDOW_MS = 15000;\nvar data;\ntry { data = typeof msg.payload === \"string\" ? JSON.parse(msg.payload) : msg.payload; }\ncatch (e) { node.warn(\"Invalid BLE JSON: \" + e.message); return null; }\nif (!data || typeof data !== \"object\") return null;\n\n// The broker is public, so accept well-formed entries only\nvar devices = (Array.isArray(data.devices) ? data.devices : (data.mac ? [data] : [])).filter(function (d) {\n    return d && typeof d.mac === \"string\" && /^[0-9A-Z:_-]{2,32}$/i.test(d.mac);\n}).slice(0, 50).map(function (d) {\n    var rssi = Number(d.rssi);\n    return { mac: d.mac.toUpperCase(), name: typeof d.name === \"string\" ? d.name.slice(0, 40) : \"\", rssi: isFinite(rssi) && rssi < 0 ? rssi : -100 };\n});\nvar whitelist = global.get(\"bleWhitelist\") || [];\nvar now = Date.now();\nvar ws = global.get(\"warehouseState\") || {};\nws.ble = { lastSeen: now };\nglobal.set(\"warehouseState\", ws);\n\nfunction registeredWorker(mac) {\n    return whitelist.find(function (w) { return (w.mac || \"\").toUpperCase() === mac; });\n}\nfunction describe(mac, name) {\n    if (name && name !== \"Unknown\") return name;\n    var firstByte = parseInt(mac.slice(0, 2), 16);\n    if (isNaN(firstByte)) return \"Unknown device\";\n    if ((firstByte & 0x02) !== 0) return \"Private phone/watch\"; // locally administered = randomised address\n    var ouis = { \"30:B6:84\": \"Espressif ESP32\", \"30:92:95\": \"Apple device\", \"28:04:24\": \"Motorola device\", \"30:B6:4F\": \"Samsung device\", \"98:D6:F7\": \"Samsung device\" };\n    return ouis[mac.slice(0, 8)] || \"Unknown brand\";\n}\n\nvar seen = global.get(\"rawDetectedDevices\") || {};\ndevices.forEach(function (d) { seen[d.mac] = { mac: d.mac, name: describe(d.mac, d.name), rssi: d.rssi, lastSeen: now }; });\nvar detected = [];\nObject.keys(seen).forEach(function (mac) {\n    var d = seen[mac];\n    if (now - d.lastSeen >= WINDOW_MS) { delete seen[mac]; return; }\n    var worker = registeredWorker(mac);\n    d.registered = !!worker;\n    d.workerId = worker ? worker.workerId : null;\n    if (worker && worker.customName) d.name = worker.customName;\n    detected.push(d);\n});\nglobal.set(\"rawDetectedDevices\", seen);\nglobal.set(\"detectedDevices\", detected);\n\nvar best = null;\ndevices.forEach(function (d) {\n    var worker = registeredWorker(d.mac);\n    if (worker && (!best || d.rssi > best.rssi)) best = { rssi: d.rssi, workerId: worker.workerId };\n});\nvar bleState = global.get(\"bleState\") || {};\nif (best) {\n    // Exponential smoothing keeps the displayed signal strength steady\n    var rolling = global.get(\"rollingRssi\") || {};\n    var smooth = Math.round(rolling[best.workerId] === undefined ? best.rssi : 0.4 * best.rssi + 0.6 * rolling[best.workerId]);\n    rolling[best.workerId] = smooth;\n    global.set(\"rollingRssi\", rolling);\n    var sameVisit = bleState.workerId === best.workerId && bleState.firstSeen && now - (bleState.lastSeen || 0) <= WINDOW_MS;\n    global.set(\"bleState\", {\n        active: true, workerId: best.workerId, rssi: smooth, lastSeen: now,\n        firstSeen: sameVisit ? bleState.firstSeen : now, source: \"HARDWARE\"\n    });\n    node.status({ fill: \"green\", shape: \"dot\", text: best.workerId + \" RSSI:\" + smooth });\n} else if (bleState.source !== \"SIMULATOR\") {\n    bleState.active = false; // lastSeen is kept: presence expires after the window\n    global.set(\"bleState\", bleState);\n    node.status({ fill: \"grey\", shape: \"ring\", text: \"No registered worker in range\" });\n}\n\nmsg.payload = detected;\nmsg.topic = \"ble_detected\";\nmsg.selectedMac = global.get(\"selectedBleMac\");\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 620,
+    "wires": [
+      [
+        "lo01_ble"
+      ]
+    ]
+  },
+  {
+    "id": "lo01_temp",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "temp→T2+T4",
+    "mode": "link",
+    "links": [
+      "li02_temp",
+      "li04_temp"
+    ],
+    "x": 620,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "lo01_hum",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "hum→T2+T4",
+    "mode": "link",
+    "links": [
+      "li02_hum",
+      "li04_hum"
+    ],
+    "x": 620,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "lo01_s1",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "s1→T2+T4",
+    "mode": "link",
+    "links": [
+      "li02_s1",
+      "li04_s1"
+    ],
+    "x": 620,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "lo01_s2",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "s2→T2+T4",
+    "mode": "link",
+    "links": [
+      "li02_s2",
+      "li04_s2"
+    ],
+    "x": 620,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "lo01_health",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "health→T4",
+    "mode": "link",
+    "links": [
+      "li04_health"
+    ],
+    "x": 620,
+    "y": 520,
+    "wires": []
+  },
+  {
+    "id": "lo01_ble",
+    "type": "link out",
+    "z": "tab01_inputs",
+    "name": "ble→T4",
+    "mode": "link",
+    "links": [
+      "li04_ble"
+    ],
+    "x": 620,
+    "y": 620,
+    "wires": []
+  },
+  {
+    "id": "li02_temp",
+    "type": "link in",
+    "z": "tab02_state",
+    "name": "from T1 temp",
+    "links": [
+      "lo01_temp"
+    ],
+    "x": 80,
+    "y": 100,
+    "wires": [
+      [
+        "fn02_tempst",
+        "fn02_directled"
+      ]
+    ]
+  },
+  {
+    "id": "li02_hum",
+    "type": "link in",
+    "z": "tab02_state",
+    "name": "from T1 hum",
+    "links": [
+      "lo01_hum"
+    ],
+    "x": 80,
+    "y": 220,
+    "wires": [
+      [
+        "fn02_humst",
+        "fn02_directled"
+      ]
+    ]
+  },
+  {
+    "id": "li02_s1",
+    "type": "link in",
+    "z": "tab02_state",
+    "name": "from T1 s1",
+    "links": [
+      "lo01_s1"
+    ],
+    "x": 80,
+    "y": 340,
+    "wires": [
+      [
+        "fn02_s1st"
+      ]
+    ]
+  },
+  {
+    "id": "li02_s2",
+    "type": "link in",
+    "z": "tab02_state",
+    "name": "from T1 s2",
+    "links": [
+      "lo01_s2"
+    ],
+    "x": 80,
+    "y": 460,
+    "wires": [
+      [
+        "fn02_s2st"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_tempst",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Temp State Classifier",
+    "func": "// Temperature State Classifier\n// SAFE / WARNING / CRITICAL against the configurable limits, plus Mean Kinetic\n// Temperature and an accelerated vaccine-potency model. Emits on state changes only.\nvar val = Number(msg.payload);\nvar now = Date.now();\nvar warnLimit = Number(global.get(\"tempWarningLimit\") == null ? 30 : global.get(\"tempWarningLimit\"));\nvar critLimit = Number(global.get(\"tempCriticalLimit\") == null ? 32 : global.get(\"tempCriticalLimit\"));\nvar prevState = global.get(\"tempState\") || \"SAFE\";\nvar state = val < warnLimit ? \"SAFE\" : val < critLimit ? \"WARNING\" : \"CRITICAL\";\nvar severity = state === \"SAFE\" ? \"INFO\" : state === \"WARNING\" ? \"MEDIUM\" : \"HIGH\";\nglobal.set(\"tempState\", state);\nglobal.set(\"tempValue\", val);\n\n// Mean Kinetic Temperature over the last 20 readings (USP <1079>):\n// MKT = (dH/R) / -ln(mean(exp(-dH / (R*T)))), with dH = 83.144 kJ/mol, so dH/R = 10000 K\nvar EA_OVER_R = 10000;\nvar history = global.get(\"tempHistory\") || [];\nvar previous = history[history.length - 1];\nhistory.push({ t: val, time: now });\nif (history.length > 20) history.shift();\nglobal.set(\"tempHistory\", history);\nvar mean = history.reduce(function (sum, h) { return sum + Math.exp(-EA_OVER_R / (h.t + 273.15)); }, 0) / history.length;\nglobal.set(\"mktTemp\", Math.round((EA_OVER_R / -Math.log(mean) - 273.15) * 10) / 10);\n\n// Potency: Arrhenius loss while above the warning limit. The rate is accelerated\n// (0.4 % per second at 30 C) so that a demo shows it. Lost potency never returns;\n// it is reset by starting a new batch.\nvar potency = global.get(\"vaccinePotencyPct\") == null ? 100 : global.get(\"vaccinePotencyPct\");\nif (state !== \"SAFE\" && previous) {\n    var seconds = Math.min(15, (now - previous.time) / 1000);\n    var rate = 0.4 * Math.exp(EA_OVER_R * (1 / 303.15 - 1 / (val + 273.15)));\n    potency = Math.max(0, Math.round((potency - rate * seconds) * 100) / 100);\n}\nglobal.set(\"vaccinePotencyPct\", potency);\n\nif (state === \"CRITICAL\" && prevState !== \"CRITICAL\") global.set(\"tempCriticalSince\", now);\nelse if (state !== \"CRITICAL\") global.set(\"tempCriticalSince\", null);\n\nif (state === prevState) return null;\nvar counter = (global.get(\"eventCounter\") || 0) + 1;\nglobal.set(\"eventCounter\", counter);\nvar recovered = prevState === \"CRITICAL\";\nreturn { payload: {\n    eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n    eventType: recovered ? \"ENVIRONMENT_RECOVERY\" : \"ENVIRONMENT_STATE_CHANGE\",\n    source: \"TEMPERATURE\",\n    timestamp: now,\n    severity: recovered ? \"INFO\" : severity,\n    data: { previousState: prevState, currentState: state, value: val, unit: \"°C\" }\n} };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 310,
+    "y": 100,
+    "wires": [
+      [
+        "lo02_events"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_humst",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Humidity State Classifier",
+    "func": "// Humidity Semantic State Classifier\n// Reads dynamic thresholds, deduplicates by state transition\nvar val = msg.payload;\nvar warnLimit = global.get(\"humWarningLimit\") == null ? 70 : global.get(\"humWarningLimit\");\nvar critLimit = global.get(\"humCriticalLimit\") == null ? 80 : global.get(\"humCriticalLimit\");\nvar prevState = global.get(\"humState\") || \"SAFE\";\nvar state, severity;\nif (val < warnLimit) { state = \"SAFE\"; severity = \"INFO\"; }\nelse if (val <= critLimit) { state = \"WARNING\"; severity = \"MEDIUM\"; }\nelse { state = \"CRITICAL\"; severity = \"HIGH\"; }\nglobal.set(\"humState\", state);\nglobal.set(\"humValue\", val);\nif (state === \"CRITICAL\" && prevState !== \"CRITICAL\") {\n    global.set(\"humCriticalSince\", Date.now());\n} else if (state !== \"CRITICAL\") {\n    global.set(\"humCriticalSince\", null);\n}\nif (state !== prevState) {\n    var counter = (global.get(\"eventCounter\") || 0) + 1;\n    global.set(\"eventCounter\", counter);\n    var evt = {\n        eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n        eventType: \"ENVIRONMENT_STATE_CHANGE\",\n        source: \"HUMIDITY\",\n        timestamp: Date.now(),\n        severity: severity,\n        data: { previousState: prevState, currentState: state, value: val, unit: \"%\" }\n    };\n    if (prevState === \"CRITICAL\" && state !== \"CRITICAL\") {\n        evt.eventType = \"ENVIRONMENT_RECOVERY\";\n        evt.severity = \"INFO\";\n    }\n    return { payload: evt };\n}\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 310,
+    "y": 220,
+    "wires": [
+      [
+        "lo02_events"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_directled",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Direct LED Controller",
+    "func": "// LED Controller\n// Red (on1) while a critical incident is open or the climate is critical, otherwise green (on2).\n// Sent on change and repeated every 10 s, because anyone on the public broker can overwrite the topic.\nvar REPEAT_MS = 10000;\nfunction isActive(i) { return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\"; }\nvar alarm = (global.get(\"incidents\") || []).some(function (i) {\n    return isActive(i) && (i.severity === \"CRITICAL\" || i.severity === \"HIGH\") && i.type !== \"SENSOR_OFFLINE\";\n}) || global.get(\"tempState\") === \"CRITICAL\" || global.get(\"humState\") === \"CRITICAL\";\n\nvar state = alarm ? \"ALERT\" : \"SAFE\";\nnode.status({ fill: alarm ? \"red\" : \"green\", shape: \"dot\", text: alarm ? \"ALERT: on1 (Red)\" : \"SAFE: on2 (Green)\" });\nif (global.get(\"lastSentLedState\") === state && Date.now() - (global.get(\"lastLedAt\") || 0) < REPEAT_MS) return null;\nglobal.set(\"lastSentLedState\", state);\nglobal.set(\"lastLedAt\", Date.now());\nreturn [{ payload: alarm ? \"on1\" : \"on2\", topic: \"bkl/LED\" }];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 160,
+    "wires": [
+      [
+        "lo02_directled"
+      ]
+    ]
+  },
+  {
+    "id": "lo02_directled",
+    "type": "link out",
+    "z": "tab02_state",
+    "name": "directLed→T4",
+    "mode": "link",
+    "links": [
+      "li04_led"
+    ],
+    "x": 740,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "fn02_s1st",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Shelf 1 Inventory Classifier",
+    "func": "// Shelf 1 Inventory Classifier\n// Converts distance to a fill level (near = full, far = empty) and emits an event for each\n// real change. Changes are measured against the last confirmed level rather than the previous\n// reading, so stock that is removed a little at a time is still noticed.\nvar SHELF = \"SHELF_1\", KEY = \"shelf1\", ITEM = \"Vaccines (Insulin)\";\nvar CHANGE_CM = 5; // smaller differences are sensor noise\nvar val = Number(msg.payload);\nvar now = Date.now();\nvar prevState = global.get(KEY + \"State\") || \"FULL\";\nvar baseline = global.get(KEY + \"PrevDistance\");\nvar maxDepth = global.get(KEY + \"MaxDepth\") != null ? global.get(KEY + \"MaxDepth\") : 30;\nvar minDepth = global.get(KEY + \"MinDepth\") != null ? global.get(KEY + \"MinDepth\") : 5;\nvar range = maxDepth - minDepth > 0 ? maxDepth - minDepth : 25;\n\nvar pct = Math.max(0, Math.min(100, Math.round((1 - (val - minDepth) / range) * 100)));\nif (val <= minDepth + 1 || pct >= 95) pct = 100;\nelse if (val >= maxDepth - 1 || pct <= 5) pct = 0;\nvar state = pct >= 80 ? \"FULL\" : pct >= 20 ? \"LOW\" : \"EMPTY\";\nglobal.set(KEY + \"State\", state);\nglobal.set(KEY + \"Pct\", pct);\nglobal.set(KEY + \"Value\", val);\n\n// One open purchase order per shelf while it is below full\nvar orders = global.get(\"reorderPOs\") || [];\nvar openOrder = orders.find(function (o) { return o.shelf === SHELF && o.status !== \"FULFILLED\"; });\nif (state === \"FULL\") {\n    if (openOrder) { openOrder.status = \"FULFILLED\"; openOrder.fulfilledAt = now; }\n} else if (openOrder) {\n    openOrder.neededQty = Math.max(openOrder.neededQty, Math.round((100 - pct) / 10));\n} else {\n    var poCounter = (global.get(\"poCounter\") || 0) + 1;\n    global.set(\"poCounter\", poCounter);\n    orders.unshift({\n        poId: \"PO-\" + String(poCounter).padStart(4, \"0\"), shelf: SHELF, item: ITEM,\n        neededQty: Math.round((100 - pct) / 10), generatedAt: now, status: \"AUTO_APPROVED\"\n    });\n}\nglobal.set(\"reorderPOs\", orders.slice(0, 20));\n\nvar counter = global.get(\"eventCounter\") || 0;\nvar events = [];\nfunction emit(type, severity, data) {\n    counter++;\n    events.push({ payload: { eventId: \"EVT-\" + String(counter).padStart(4, \"0\"), eventType: type, source: SHELF, timestamp: now, severity: severity, data: data } });\n}\nif (state !== prevState) {\n    var change = { previousState: prevState, currentState: state, distance: val, pct: pct };\n    if (prevState === \"EMPTY\") emit(\"SHELF_RESTOCKED\", \"INFO\", change);\n    else emit(\"INVENTORY_STATE_CHANGE\", state === \"EMPTY\" ? \"HIGH\" : state === \"LOW\" ? \"MEDIUM\" : \"INFO\", change);\n}\nif (baseline == null) {\n    global.set(KEY + \"PrevDistance\", val);\n} else {\n    var delta = Math.round(Math.abs(val - baseline) * 100) / 100;\n    if (delta >= CHANGE_CM) {\n        var magnitude = delta < 10 ? \"MINOR_STOCK_CHANGE\" : delta <= 20 ? \"SIGNIFICANT_STOCK_CHANGE\" : \"MAJOR_STOCK_CHANGE\";\n        emit(val > baseline ? \"INVENTORY_DECREASE\" : \"INVENTORY_INCREASE\",\n            val < baseline ? \"INFO\" : magnitude === \"MAJOR_STOCK_CHANGE\" ? \"HIGH\" : magnitude === \"SIGNIFICANT_STOCK_CHANGE\" ? \"MEDIUM\" : \"LOW\",\n            { previousDistance: baseline, currentDistance: val, delta: delta, magnitude: magnitude, isDecrease: val > baseline, pct: pct });\n        global.set(KEY + \"PrevDistance\", val);\n    }\n}\nglobal.set(\"eventCounter\", counter);\nreturn events.length ? [events] : null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 320,
+    "y": 340,
+    "wires": [
+      [
+        "lo02_events"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_s2st",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Shelf 2 Inventory Classifier",
+    "func": "// Shelf 2 Inventory Classifier\n// Converts distance to a fill level (near = full, far = empty) and emits an event for each\n// real change. Changes are measured against the last confirmed level rather than the previous\n// reading, so stock that is removed a little at a time is still noticed.\nvar SHELF = \"SHELF_2\", KEY = \"shelf2\", ITEM = \"Controlled Narcotics\";\nvar CHANGE_CM = 5; // smaller differences are sensor noise\nvar val = Number(msg.payload);\nvar now = Date.now();\nvar prevState = global.get(KEY + \"State\") || \"FULL\";\nvar baseline = global.get(KEY + \"PrevDistance\");\nvar maxDepth = global.get(KEY + \"MaxDepth\") != null ? global.get(KEY + \"MaxDepth\") : 30;\nvar minDepth = global.get(KEY + \"MinDepth\") != null ? global.get(KEY + \"MinDepth\") : 5;\nvar range = maxDepth - minDepth > 0 ? maxDepth - minDepth : 25;\n\nvar pct = Math.max(0, Math.min(100, Math.round((1 - (val - minDepth) / range) * 100)));\nif (val <= minDepth + 1 || pct >= 95) pct = 100;\nelse if (val >= maxDepth - 1 || pct <= 5) pct = 0;\nvar state = pct >= 80 ? \"FULL\" : pct >= 20 ? \"LOW\" : \"EMPTY\";\nglobal.set(KEY + \"State\", state);\nglobal.set(KEY + \"Pct\", pct);\nglobal.set(KEY + \"Value\", val);\n\n// One open purchase order per shelf while it is below full\nvar orders = global.get(\"reorderPOs\") || [];\nvar openOrder = orders.find(function (o) { return o.shelf === SHELF && o.status !== \"FULFILLED\"; });\nif (state === \"FULL\") {\n    if (openOrder) { openOrder.status = \"FULFILLED\"; openOrder.fulfilledAt = now; }\n} else if (openOrder) {\n    openOrder.neededQty = Math.max(openOrder.neededQty, Math.round((100 - pct) / 10));\n} else {\n    var poCounter = (global.get(\"poCounter\") || 0) + 1;\n    global.set(\"poCounter\", poCounter);\n    orders.unshift({\n        poId: \"PO-\" + String(poCounter).padStart(4, \"0\"), shelf: SHELF, item: ITEM,\n        neededQty: Math.round((100 - pct) / 10), generatedAt: now, status: \"AUTO_APPROVED\"\n    });\n}\nglobal.set(\"reorderPOs\", orders.slice(0, 20));\n\nvar counter = global.get(\"eventCounter\") || 0;\nvar events = [];\nfunction emit(type, severity, data) {\n    counter++;\n    events.push({ payload: { eventId: \"EVT-\" + String(counter).padStart(4, \"0\"), eventType: type, source: SHELF, timestamp: now, severity: severity, data: data } });\n}\nif (state !== prevState) {\n    var change = { previousState: prevState, currentState: state, distance: val, pct: pct };\n    if (prevState === \"EMPTY\") emit(\"SHELF_RESTOCKED\", \"INFO\", change);\n    else emit(\"INVENTORY_STATE_CHANGE\", state === \"EMPTY\" ? \"HIGH\" : state === \"LOW\" ? \"MEDIUM\" : \"INFO\", change);\n}\nif (baseline == null) {\n    global.set(KEY + \"PrevDistance\", val);\n} else {\n    var delta = Math.round(Math.abs(val - baseline) * 100) / 100;\n    if (delta >= CHANGE_CM) {\n        var magnitude = delta < 10 ? \"MINOR_STOCK_CHANGE\" : delta <= 20 ? \"SIGNIFICANT_STOCK_CHANGE\" : \"MAJOR_STOCK_CHANGE\";\n        emit(val > baseline ? \"INVENTORY_DECREASE\" : \"INVENTORY_INCREASE\",\n            val < baseline ? \"INFO\" : magnitude === \"MAJOR_STOCK_CHANGE\" ? \"HIGH\" : magnitude === \"SIGNIFICANT_STOCK_CHANGE\" ? \"MEDIUM\" : \"LOW\",\n            { previousDistance: baseline, currentDistance: val, delta: delta, magnitude: magnitude, isDecrease: val > baseline, pct: pct });\n        global.set(KEY + \"PrevDistance\", val);\n    }\n}\nglobal.set(\"eventCounter\", counter);\nreturn events.length ? [events] : null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 320,
+    "y": 460,
+    "wires": [
+      [
+        "lo02_events"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_pinj",
+    "type": "inject",
+    "z": "tab02_state",
+    "name": "Persistence Timer (10s)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "10",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "15",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 120,
+    "y": 560,
+    "wires": [
+      [
+        "fn02_pchk"
+      ]
+    ]
+  },
+  {
+    "id": "fn02_pchk",
+    "type": "function",
+    "z": "tab02_state",
+    "name": "Persistence Check",
+    "func": "// Environmental Persistence Detection\n// Checks how long critical conditions have persisted\n// Generates SUSTAINED_RISK event if critical > threshold (20s for demo)\nvar now = Date.now();\nvar DEMO_THRESHOLD = 20000; // 20 seconds for demo\nvar counter = global.get(\"eventCounter\") || 0;\nvar tempSince = global.get(\"tempCriticalSince\");\nvar humSince = global.get(\"humCriticalSince\");\nvar tempPersistFired = global.get(\"tempPersistFired\") || false;\nvar humPersistFired = global.get(\"humPersistFired\") || false;\nvar events = [];\nif (tempSince && (now - tempSince > DEMO_THRESHOLD) && !tempPersistFired) {\n    counter++;\n    global.set(\"tempPersistFired\", true);\n    events.push({\n        eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n        eventType: \"SUSTAINED_ENVIRONMENTAL_RISK\",\n        source: \"TEMPERATURE\", timestamp: now, severity: \"CRITICAL\",\n        data: { durationMs: now - tempSince, sensor: \"Temperature\" }\n    });\n}\nif (!tempSince) { global.set(\"tempPersistFired\", false); }\nif (humSince && (now - humSince > DEMO_THRESHOLD) && !humPersistFired) {\n    counter++;\n    global.set(\"humPersistFired\", true);\n    events.push({\n        eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n        eventType: \"SUSTAINED_ENVIRONMENTAL_RISK\",\n        source: \"HUMIDITY\", timestamp: now, severity: \"CRITICAL\",\n        data: { durationMs: now - humSince, sensor: \"Humidity\" }\n    });\n}\nif (!humSince) { global.set(\"humPersistFired\", false); }\nglobal.set(\"eventCounter\", counter);\nif (events.length > 0) {\n    return [events.map(function(e) { return { payload: e }; })];\n}\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 560,
+    "wires": [
+      [
+        "lo02_events"
+      ]
+    ]
+  },
+  {
+    "id": "lo02_events",
+    "type": "link out",
+    "z": "tab02_state",
+    "name": "events→T3",
+    "mode": "link",
+    "links": [
+      "li03_events"
+    ],
+    "x": 560,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "li03_events",
+    "type": "link in",
+    "z": "tab03_correlation",
+    "name": "from T2 events",
+    "links": [
+      "lo02_events",
+      "lo01_healthevt",
+      "lo04_threshreeval",
+      "lo04_events"
+    ],
+    "x": 80,
+    "y": 200,
+    "wires": [
+      [
+        "fn03_corr",
+        "fn03_evtlog"
+      ]
+    ]
+  },
+  {
+    "id": "fn03_corr",
+    "type": "function",
+    "z": "tab03_correlation",
+    "name": "Correlation Engine",
+    "func": "// Correlation Engine\n// A distance sensor only knows that something moved. This node decides whether the\n// movement was legitimate by combining four facts: operating mode, active pick tasks,\n// registered workers detected over BLE, and each worker's shelf clearance.\n//\n//   Mode         Task  Worker near the shelf     Result                         Severity\n//   LOCKDOWN     any   any                       RESTRICTED_STOCK_MOVEMENT      CRITICAL\n//   MAINTENANCE  any   any                       MAINTENANCE_MOVEMENT           INFO (log only)\n//   NORMAL       yes   the assigned worker       AUTHORIZED_PICK                INFO (log only)\n//   NORMAL       yes   someone else, or nobody   TASK_PERSONNEL_MISMATCH        WARNING\n//   NORMAL       no    worker with clearance     UNPLANNED_MOVEMENT             WARNING\n//   NORMAL       no    worker without clearance  UNAUTHORIZED_SHELF_ACCESS      CRITICAL\n//   NORMAL       no    nobody                    POSSIBLE_UNAUTHORIZED_REMOVAL  CRITICAL\nvar PRESENCE_MS = 15000; // a badge counts as \"present\" for 15 s after its last advertisement\nvar event = msg.payload || {};\nvar now = Date.now();\n\nfunction same(a, b) { return String(a || \"\").toUpperCase() === String(b || \"\").toUpperCase(); }\n\nfunction openIncident(fields) {\n    var counter = (global.get(\"incidentCounter\") || 0) + 1;\n    global.set(\"incidentCounter\", counter);\n    var incident = Object.assign({\n        id: \"INC-\" + String(counter).padStart(4, \"0\"),\n        status: \"OPEN\",\n        openedAt: now,\n        acknowledgedAt: null,\n        resolvedAt: null,\n        resolutionNotes: null,\n        source: event.source,\n        eventData: event.data\n    }, fields);\n    var list = global.get(\"incidents\") || [];\n    list.unshift(incident);\n    global.set(\"incidents\", list.slice(0, 100));\n    msg.payload = incident;\n    msg.topic = \"incident\";\n    return [msg];\n}\nfunction isActive(i) { return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\"; }\nfunction hasActive(type) {\n    return (global.get(\"incidents\") || []).some(function (i) { return isActive(i) && i.type === type && i.source === event.source; });\n}\nfunction resolveActive(type, note) {\n    var list = global.get(\"incidents\") || [];\n    list.forEach(function (i) {\n        if (isActive(i) && i.type === type && i.source === event.source) {\n            i.status = \"RESOLVED\";\n            i.resolvedAt = now;\n            i.resolutionNotes = note;\n        }\n    });\n    global.set(\"incidents\", list);\n}\nfunction passthrough() { msg.topic = \"passthrough\"; return [msg]; } // refresh health score and LED\n\n// ---------------------------------------------------------------- sensor and climate events\nvar label = { SHELF_1: \"Shelf 1 (Vaccines)\", SHELF_2: \"Shelf 2 (Narcotics)\", TEMPERATURE: \"Temperature\", HUMIDITY: \"Humidity\", BLE_SCANNER: \"BLE scanner\" }[event.source] || event.source;\n\nif (event.eventType === \"SENSOR_OFFLINE\" && !hasActive(\"SENSOR_OFFLINE\")) {\n    return openIncident({\n        type: \"SENSOR_OFFLINE\", severity: \"HIGH\", evidenceScore: 100,\n        recommendation: \"Check \" + label + \" wiring, power and network connection.\",\n        details: label + \" has stopped reporting.\"\n    });\n}\nif (event.eventType === \"SENSOR_RECOVERED\") {\n    resolveActive(\"SENSOR_OFFLINE\", \"Sensor telemetry recovered.\");\n    return passthrough();\n}\nif (event.eventType === \"SUSTAINED_ENVIRONMENTAL_RISK\" && !hasActive(\"SPOILAGE_RISK\")) {\n    return openIncident({\n        type: \"SPOILAGE_RISK\", severity: \"CRITICAL\", evidenceScore: 100,\n        recommendation: \"Inspect cooling and move temperature-sensitive stock.\",\n        details: label + \" has stayed at a critical level for \" + Math.round(((event.data || {}).durationMs || 0) / 1000) + \" s.\"\n    });\n}\nif (event.eventType === \"ENVIRONMENT_RECOVERY\") {\n    resolveActive(\"SPOILAGE_RISK\", label + \" returned below the critical limit.\");\n    return passthrough();\n}\nif (event.eventType !== \"INVENTORY_DECREASE\") return passthrough();\n\n// ---------------------------------------------------------------- who is near the shelf?\nvar whitelist = global.get(\"bleWhitelist\") || [];\nfunction workerRecord(id) { return whitelist.find(function (w) { return same(w.workerId, id); }); }\nfunction hasClearance(id) {\n    var w = workerRecord(id);\n    if (!w) return false;\n    var shelves = w.allowedShelves || (w.role === \"JUNIOR\" ? [\"SHELF_1\"] : [\"SHELF_1\", \"SHELF_2\"]);\n    return shelves.indexOf(event.source) !== -1;\n}\nvar bleState = global.get(\"bleState\") || {};\nvar present = (global.get(\"detectedDevices\") || []).concat([bleState]).filter(function (d) {\n    return d.workerId && workerRecord(d.workerId) && now - (d.lastSeen || 0) <= PRESENCE_MS;\n}).sort(function (a, b) { return (b.rssi == null ? -100 : b.rssi) - (a.rssi == null ? -100 : a.rssi); });\n\n// ---------------------------------------------------------------- is there a task for it?\nvar activePicks = (global.get(\"activePicks\") || []).filter(function (p) {\n    return p.status === \"ACTIVE\" && !(p.expiresAt && now > p.expiresAt);\n});\nvar shelfTasks = activePicks.filter(function (p) {\n    var target = p.targetShelf || p.shelfId;\n    return target === event.source || target === \"ALL\";\n});\nfunction assigneePresent(task) {\n    return present.find(function (d) {\n        return same(d.workerId, task.workerId) || (task.workerId === \"AUTO\" && hasClearance(d.workerId));\n    });\n}\nvar task = shelfTasks.find(assigneePresent) || shelfTasks[0] || null;\nvar assignee = task ? assigneePresent(task) : null;\nvar worker = assignee ? assignee.workerId : (present[0] ? present[0].workerId : null);\n\n// ---------------------------------------------------------------- classify\nvar mode = global.get(\"operatingMode\") || \"NORMAL\";\nvar type, severity, details, recommendation;\n\nif (mode === \"LOCKDOWN\") {\n    type = \"RESTRICTED_STOCK_MOVEMENT\";\n    severity = \"CRITICAL\";\n    details = \"Stock removed from \" + label + \" during lockdown. \" + (worker ? \"Worker \" + worker + \" detected nearby.\" : \"No registered worker detected.\");\n    recommendation = \"Lockdown is active. Verify the shelf immediately.\";\n} else if (mode === \"MAINTENANCE\") {\n    type = \"MAINTENANCE_MOVEMENT\";\n    severity = \"INFO\";\n    details = \"Stock movement on \" + label + \" during maintenance.\";\n    recommendation = \"No action needed.\";\n} else if (task && assignee) {\n    type = \"AUTHORIZED_PICK\";\n    severity = \"INFO\";\n    details = \"Worker \" + worker + \" picked from \" + label + \" for task \" + task.taskId + \".\";\n    recommendation = \"Pick confirmed.\";\n} else if (task) {\n    type = \"TASK_PERSONNEL_MISMATCH\";\n    severity = \"WARNING\";\n    details = \"Task \" + task.taskId + \" on \" + label + \" is assigned to \" + task.workerId + \", but \" + (worker ? worker + \" was detected.\" : \"no registered badge was detected.\");\n    recommendation = \"Confirm who handled task \" + task.taskId + \".\";\n} else if (worker && hasClearance(worker)) {\n    type = \"UNPLANNED_MOVEMENT\";\n    severity = \"WARNING\";\n    details = \"Worker \" + worker + \" removed stock from \" + label + \" without an active task.\";\n    recommendation = \"Ask \" + worker + \" to confirm the movement and raise a task for it.\";\n} else if (worker) {\n    type = \"UNAUTHORIZED_SHELF_ACCESS\";\n    severity = \"CRITICAL\";\n    details = \"Stock removed from \" + label + \" while \" + worker + \" was nearby. Their access to this shelf is revoked.\";\n    recommendation = \"Investigate immediately: \" + worker + \" has no clearance for \" + label + \".\";\n} else {\n    type = \"POSSIBLE_UNAUTHORIZED_REMOVAL\";\n    severity = \"CRITICAL\";\n    details = \"Stock removed from \" + label + \" with no active task and no registered worker nearby.\";\n    recommendation = \"Count the stock on \" + label + \" immediately.\";\n}\n\n// Rule-weighted evidence score: how strongly the facts point to an illegitimate movement\nvar score = 35;\nif (!task) score += 25;\nif (!worker) score += 25;\nelse if (!task && !hasClearance(worker)) score += 25;\nif (event.data && event.data.magnitude === \"MAJOR_STOCK_CHANGE\") score += 15;\nif (mode === \"LOCKDOWN\") score = 100;\n\n// Kept for the dashboard: the facts behind the latest verdict, and a count per verdict\nvar decisionStats = global.get(\"decisionStats\") || {};\ndecisionStats[type] = (decisionStats[type] || 0) + 1;\nglobal.set(\"decisionStats\", decisionStats);\nglobal.set(\"lastDecision\", {\n    at: now, shelf: event.source, mode: mode, result: type, severity: severity, details: details,\n    task: task ? { taskId: task.taskId, workerId: task.workerId } : null,\n    worker: worker, clearance: worker ? hasClearance(worker) : null,\n    evidenceScore: severity === \"INFO\" ? 0 : score,\n    previousDistance: (event.data || {}).previousDistance, currentDistance: (event.data || {}).currentDistance\n});\n\n// ---------------------------------------------------------------- shift analytics\nvar authorized = type === \"AUTHORIZED_PICK\";\nvar dwellSec = null; // time between the badge arriving and the stock moving\nif (worker && same(bleState.workerId, worker) && bleState.firstSeen) {\n    dwellSec = Math.min(300, Math.max(1, Math.round((now - bleState.firstSeen) / 1000)));\n}\nfunction addDwell(s) {\n    if (dwellSec === null) return;\n    s.totalDwellSec = (s.totalDwellSec || 0) + dwellSec;\n    s.dwellSamples = (s.dwellSamples || 0) + 1;\n    s.avgDwellSec = Math.round(s.totalDwellSec / s.dwellSamples);\n}\nvar shelfStats = global.get(\"shelfStats\") || {};\n[\"SHELF_1\", \"SHELF_2\"].forEach(function (k) {\n    shelfStats[k] = shelfStats[k] || { totalMovements: 0, authorizedPicks: 0, totalDwellSec: 0, avgDwellSec: 0 };\n});\nshelfStats[event.source].totalMovements++;\nif (authorized) shelfStats[event.source].authorizedPicks++;\naddDwell(shelfStats[event.source]);\nglobal.set(\"shelfStats\", shelfStats);\n\nif (worker && mode === \"NORMAL\") {\n    var workerStats = global.get(\"workerStats\") || {};\n    var ws = workerStats[worker] = workerStats[worker] || { authorizedPicks: 0, unplannedMovements: 0, personnelMismatches: 0, totalDwellSec: 0, avgDwellSec: 0 };\n    if (authorized) ws.authorizedPicks++;\n    else if (type === \"TASK_PERSONNEL_MISMATCH\") ws.personnelMismatches++;\n    else ws.unplannedMovements++;\n    addDwell(ws);\n    ws.accuracyPct = Math.round(100 * ws.authorizedPicks / (ws.authorizedPicks + ws.unplannedMovements + ws.personnelMismatches));\n    ws.rating = ws.accuracyPct >= 90 ? \"HIGH\" : ws.accuracyPct >= 70 ? \"MEDIUM\" : \"NEEDS_RETRAINING\";\n    global.set(\"workerStats\", workerStats);\n}\n\n// ---------------------------------------------------------------- complete the task\nif (authorized) {\n    task.expectedCount = (task.expectedCount || 1) - 1;\n    if (task.expectedCount <= 0) activePicks = activePicks.filter(function (p) { return p !== task; });\n}\nglobal.set(\"activePicks\", activePicks);\nglobal.set(\"activePick\", activePicks[0] || null);\n\n// ---------------------------------------------------------------- log it, or open an incident\nif (severity !== \"INFO\") {\n    return openIncident({ type: type, severity: severity, evidenceScore: score, recommendation: recommendation, details: details });\n}\nvar evtCounter = (global.get(\"eventCounter\") || 0) + 1;\nglobal.set(\"eventCounter\", evtCounter);\nvar log = global.get(\"eventLog\") || [];\nlog.unshift({\n    time: new Date(now).toLocaleTimeString(),\n    date: new Date(now).toLocaleDateString(),\n    timestamp: now,\n    eventId: \"EVT-\" + String(evtCounter).padStart(4, \"0\"),\n    eventType: type,\n    source: event.source,\n    severity: severity,\n    data: event.data\n});\nglobal.set(\"eventLog\", log.slice(0, 100));\nmsg.payload = { type: type, severity: severity, source: event.source, details: details };\nreturn passthrough();",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 320,
+    "y": 160,
+    "wires": [
+      [
+        "fn03_hscore",
+        "fn03_dedup",
+        "fn03_ledctrl"
+      ]
+    ]
+  },
+  {
+    "id": "fn03_evtlog",
+    "type": "function",
+    "z": "tab03_correlation",
+    "name": "Event Logger",
+    "func": "// Centralized Event Logger\n// Stores all events in chronological order (newest first)\n// Timeline is NEVER severity-sorted, only chronological\nvar event = msg.payload;\nif (!event || !event.eventId) return null;\nvar log = global.get(\"eventLog\") || [];\nlog.unshift({\n    time: new Date(event.timestamp).toLocaleTimeString(),\n    date: new Date(event.timestamp).toLocaleDateString(),\n    timestamp: event.timestamp,\n    eventId: event.eventId,\n    eventType: event.eventType,\n    source: event.source,\n    severity: event.severity,\n    data: event.data\n});\nlog = log.slice(0, 100);\nlog.sort(function(a, b) {\n    var numA = parseInt((a.eventId || \"\").replace(/\\D/g, \"\") || 0, 10);\n    var numB = parseInt((b.eventId || \"\").replace(/\\D/g, \"\") || 0, 10);\n    return numB - numA;\n});\nglobal.set(\"eventLog\", log);\nmsg.payload = log;\nmsg.topic = \"timeline\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 300,
+    "y": 300,
+    "wires": [
+      [
+        "lo03_outputs",
+        "lo03_tamper"
+      ]
+    ]
+  },
+  {
+    "id": "inj_healthtick01",
+    "type": "inject",
+    "z": "tab03_correlation",
+    "name": "Active Alerts & Health Tick (3s)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "3",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 320,
+    "y": 100,
+    "wires": [
+      [
+        "fn03_hscore"
+      ]
+    ]
+  },
+  {
+    "id": "fn03_hscore",
+    "type": "function",
+    "z": "tab03_correlation",
+    "name": "Health & Recommendations",
+    "func": "// Warehouse Health Score Calculator\n// Reads current states from global context\n// Computes health, recommendations, and active alerts summary\nvar tempState = global.get(\"tempState\") || \"SAFE\";\nvar humState = global.get(\"humState\") || \"SAFE\";\nvar shelf1State = global.get(\"shelf1State\") || \"FULL\";\nvar shelf2State = global.get(\"shelf2State\") || \"FULL\";\nvar sc = global.get(\"shelfConfig\") || { s1Id: \"Shelf 1\", s2Id: \"Shelf 2\" };\nvar tempValue = global.get(\"tempValue\");\nvar humValue = global.get(\"humValue\");\nvar shelf1Pct = global.get(\"shelf1Pct\") == null ? 100 : global.get(\"shelf1Pct\"); // 0 is a real value: empty\nvar shelf2Pct = global.get(\"shelf2Pct\") == null ? 100 : global.get(\"shelf2Pct\");\nvar shelf1Value = global.get(\"shelf1Value\");\nvar shelf2Value = global.get(\"shelf2Value\");\nvar incidents = global.get(\"incidents\") || [];\nvar activeIncs = incidents.filter(function(i) { return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\"; });\n\n// Health Score computation\nvar health = 100;\nvar deductions = [];\nif (tempState === \"CRITICAL\") { health -= 20; deductions.push(\"Temperature Critical: -20\"); }\nelse if (tempState === \"WARNING\") { health -= 10; deductions.push(\"Temperature Warning: -10\"); }\nif (humState === \"CRITICAL\") { health -= 20; deductions.push(\"Humidity Critical: -20\"); }\nelse if (humState === \"WARNING\") { health -= 10; deductions.push(\"Humidity Warning: -10\"); }\nif (shelf1State === \"EMPTY\") { health -= 10; deductions.push(\"Shelf 1 Empty: -10\"); }\nelse if (shelf1State === \"LOW\") { health -= 5; deductions.push(\"Shelf 1 Low Stock: -5\"); }\nif (shelf2State === \"EMPTY\") { health -= 10; deductions.push(\"Shelf 2 Empty: -10\"); }\nelse if (shelf2State === \"LOW\") { health -= 5; deductions.push(\"Shelf 2 Low Stock: -5\"); }\n// REMEDIATION 2: Deduct for offline sensors (current-state, not cumulative)\nvar sensorHealthArr = global.get(\"sensorHealth\") || [];\nvar offlineSensorCount = 0;\nsensorHealthArr.forEach(function(sh) {\n    if (sh.status === \"OFFLINE\") {\n        offlineSensorCount++;\n        deductions.push(sh.sensor + \" Offline: -15\");\n    }\n});\nif (offlineSensorCount > 0) { health -= offlineSensorCount * 15; }\n// Deduct for active critical incidents (excludes SENSOR_OFFLINE type to avoid double counting)\nvar critCount = activeIncs.filter(function(i) { return i.severity === \"CRITICAL\" && i.type !== \"SENSOR_OFFLINE\"; }).length;\nif (critCount > 0) { health -= critCount * 15; deductions.push(\"Critical Incidents (\" + critCount + \"): -\" + (critCount * 15)); }\nhealth = Math.max(0, health);\n\nvar healthRating, healthColor;\nif (health >= 80) { healthRating = \"Excellent\"; healthColor = \"#4CAF50\"; }\nelse if (health >= 50) { healthRating = \"Warning\"; healthColor = \"#FF9800\"; }\nelse { healthRating = \"Critical\"; healthColor = \"#F44336\"; }\nglobal.set(\"healthScore\", health);\nglobal.set(\"healthRating\", healthRating);\nglobal.set(\"healthDeductions\", deductions);\n\n// Recommendations\nvar recommendations = [];\nif (tempState === \"CRITICAL\") recommendations.push({ action: \"Check Cooling System Immediately\", priority: \"CRITICAL\", icon: \"❄️\" });\nif (tempState === \"WARNING\") recommendations.push({ action: \"Monitor Temperature Trends\", priority: \"MEDIUM\", icon: \"🌡️\" });\nif (humState === \"CRITICAL\") recommendations.push({ action: \"Inspect Ventilation System\", priority: \"CRITICAL\", icon: \"💨\" });\nif (humState === \"WARNING\") recommendations.push({ action: \"Check Dehumidifiers\", priority: \"MEDIUM\", icon: \"💧\" });\nif (shelf1State === \"EMPTY\") recommendations.push({ action: \"Restock Shelf 1 Immediately\", priority: \"HIGH\", icon: \"📦\" });\nif (shelf2State === \"EMPTY\") recommendations.push({ action: \"Restock Shelf 2 Immediately\", priority: \"HIGH\", icon: \"📦\" });\nif (shelf1State === \"LOW\") recommendations.push({ action: \"Plan Shelf 1 Restocking\", priority: \"LOW\", icon: \"📋\" });\nif (shelf2State === \"LOW\") recommendations.push({ action: \"Plan Shelf 2 Restocking\", priority: \"LOW\", icon: \"📋\" });\nactiveIncs.forEach(function(i) {\n    if (i.recommendation) recommendations.push({ action: i.recommendation, priority: i.severity, icon: \"⚠️\" });\n});\nif (recommendations.length === 0) recommendations.push({ action: \"All Systems Normal\", priority: \"INFO\", icon: \"✅\" });\nvar RANK = { CRITICAL: 0, HIGH: 1, WARNING: 2, MEDIUM: 2, LOW: 3, INFO: 4 };\nfunction rank(s) { return RANK[s] === undefined ? 4 : RANK[s]; }\nrecommendations.sort(function(a,b) { return rank(a.priority) - rank(b.priority); });\n\n// Active Incident Queue (severity sorted, OPEN and ACKNOWLEDGED only)\nactiveIncs.sort(function(a,b) { return rank(a.severity) - rank(b.severity); });\n\n// Build output messages\nvar healthMsg = { payload: { score: health, rating: healthRating, color: healthColor, deductions: deductions,\n    tempState: tempState, humState: humState, shelf1State: shelf1State, shelf2State: shelf2State,\n    tempValue: tempValue, humValue: humValue, shelf1Pct: shelf1Pct, shelf2Pct: shelf2Pct,\n    shelf1Value: shelf1Value, shelf2Value: shelf2Value, activeIncidents: activeIncs.length\n}, topic: \"health\" };\nvar recommendMsg = { payload: recommendations, topic: \"recommendations\" };\nvar activeQMsg = { payload: activeIncs, topic: \"active_queue\" };\nvar alertMsg = { payload: { tempState: tempState, tempValue: tempValue, humState: humState, humValue: humValue,\n    shelf1State: shelf1State, shelf1Pct: shelf1Pct, shelf1Value: shelf1Value, s1Id: sc.s1Id,\n    shelf2State: shelf2State, shelf2Pct: shelf2Pct, shelf2Value: shelf2Value, s2Id: sc.s2Id,\n    healthScore: health, healthRating: healthRating, healthColor: healthColor\n}, topic: \"alerts\" };\n\n// Send all on output 1 sequentially\nreturn [[healthMsg, recommendMsg, activeQMsg, alertMsg]];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 570,
+    "y": 100,
+    "wires": [
+      [
+        "lo03_outputs"
+      ]
+    ]
+  },
+  {
+    "id": "fn03_dedup",
+    "type": "function",
+    "z": "tab03_correlation",
+    "name": "Alert Deduplication",
+    "func": "// Alert Deduplication Engine\n// Only sends email on meaningful incident transition\n// Prevents repeated emails for the same condition\n// The recipient comes from the ALERT_EMAIL_TO environment variable, so no address is stored in the flow\nvar incident = msg.payload;\nif (!incident || !incident.type) return null;\n// Only email for CRITICAL severity incidents\nif (incident.severity !== \"CRITICAL\") return null;\nvar recipient = env.get(\"ALERT_EMAIL_TO\");\nif (!recipient) {\n    node.status({ fill: \"grey\", shape: \"ring\", text: \"ALERT_EMAIL_TO is not set: e-mail off\" });\n    return null;\n}\n// Check if we already emailed for this type recently\nvar lastEmailKey = \"lastEmail_\" + incident.type + \":\" + incident.source;\nvar lastEmail = global.get(lastEmailKey) || 0;\nvar now = Date.now();\n// Deduplicate: only send if >60s since last email of same type\nif (now - lastEmail < 60000) return null;\nglobal.set(lastEmailKey, now);\nmsg.to = recipient;\nmsg.topic = \"⚠️ Warehouse Alert: \" + incident.type;\nmsg.payload = \"CRITICAL ALERT\\n\\n\" +\n    \"Incident: \" + incident.id + \"\\n\" +\n    \"Type: \" + incident.type + \"\\n\" +\n    \"Source: \" + incident.source + \"\\n\" +\n    \"Details: \" + incident.details + \"\\n\" +\n    \"Evidence Score: \" + incident.evidenceScore + \"/100\\n\" +\n    \"Recommendation: \" + incident.recommendation + \"\\n\" +\n    \"Time: \" + new Date().toLocaleString() + \"\\n\\n\" +\n    \"Please investigate immediately.\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 200,
+    "wires": [
+      [
+        "lo03_outputs"
+      ]
+    ]
+  },
+  {
+    "id": "fn03_ledctrl",
+    "type": "function",
+    "z": "tab03_correlation",
+    "name": "LED Controller",
+    "func": "// LED Controller\n// Red (on1) while a critical incident is open or the climate is critical, otherwise green (on2).\n// Sent on change and repeated every 10 s, because anyone on the public broker can overwrite the topic.\nvar REPEAT_MS = 10000;\nfunction isActive(i) { return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\"; }\nvar alarm = (global.get(\"incidents\") || []).some(function (i) {\n    return isActive(i) && (i.severity === \"CRITICAL\" || i.severity === \"HIGH\") && i.type !== \"SENSOR_OFFLINE\";\n}) || global.get(\"tempState\") === \"CRITICAL\" || global.get(\"humState\") === \"CRITICAL\";\n\nvar state = alarm ? \"ALERT\" : \"SAFE\";\nnode.status({ fill: alarm ? \"red\" : \"green\", shape: \"dot\", text: alarm ? \"ALERT: on1 (Red)\" : \"SAFE: on2 (Green)\" });\nif (global.get(\"lastSentLedState\") === state && Date.now() - (global.get(\"lastLedAt\") || 0) < REPEAT_MS) return null;\nglobal.set(\"lastSentLedState\", state);\nglobal.set(\"lastLedAt\", Date.now());\nreturn [{ payload: alarm ? \"on1\" : \"on2\", topic: \"bkl/LED\" }];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 300,
+    "wires": [
+      [
+        "lo03_led"
+      ]
+    ]
+  },
+  {
+    "id": "lo03_led",
+    "type": "link out",
+    "z": "tab03_correlation",
+    "name": "led→T4",
+    "mode": "link",
+    "links": [
+      "li04_led"
+    ],
+    "x": 740,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "lo03_outputs",
+    "type": "link out",
+    "z": "tab03_correlation",
+    "name": "outputs→T4",
+    "mode": "link",
+    "links": [
+      "li04_outputs"
+    ],
+    "x": 760,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "lo03_tamper",
+    "type": "link out",
+    "z": "tab03_correlation",
+    "name": "tamper→T4",
+    "mode": "link",
+    "links": [
+      "li04_tamper"
+    ],
+    "x": 460,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "li04_temp",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "raw temp",
+    "links": [
+      "lo01_temp"
+    ],
+    "x": 80,
+    "y": 60,
+    "wires": [
+      [
+        "fn04_dyntemp",
+        "a9a82446c94a43a8",
+        "6929aa15314cd471"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_dyntemp",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Dyn Temp Gauge",
+    "func": "var val = parseFloat(msg.payload);\nif (!isNaN(val)) {\n    var min = Math.min(15, Math.floor(val / 5) * 5);\n    var max = Math.max(40, Math.ceil(val / 5) * 5);\n    msg.ui_control = { min: min, max: max };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 200,
+    "y": 30,
+    "wires": [
+      [
+        "81ea11a679bb3acf"
+      ]
+    ]
+  },
+  {
+    "id": "li04_hum",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "raw hum",
+    "links": [
+      "lo01_hum"
+    ],
+    "x": 80,
+    "y": 120,
+    "wires": [
+      [
+        "fn04_dynhum",
+        "1762495435440167",
+        "7a1ca9f9328ed359"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_dynhum",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Dyn Hum Gauge",
+    "func": "var val = parseFloat(msg.payload);\nif (!isNaN(val)) {\n    var min = Math.min(20, Math.floor(val / 10) * 10);\n    var max = Math.max(100, Math.ceil(val / 10) * 10);\n    msg.ui_control = { min: min, max: max };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 200,
+    "y": 90,
+    "wires": [
+      [
+        "489d62fdc9487fd4"
+      ]
+    ]
+  },
+  {
+    "id": "li04_s1",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "raw s1",
+    "links": [
+      "lo01_s1"
+    ],
+    "x": 80,
+    "y": 180,
+    "wires": [
+      [
+        "32534bd440de9f94",
+        "1d32c45ab6a68170",
+        "5c8b3316ecddd1cb",
+        "fn04_s1prep"
+      ]
+    ]
+  },
+  {
+    "id": "li04_s2",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "raw s2",
+    "links": [
+      "lo01_s2"
+    ],
+    "x": 80,
+    "y": 240,
+    "wires": [
+      [
+        "dd18fd12f13d0549",
+        "fn04_s2prep",
+        "gauge_s201",
+        "text_s201"
+      ]
+    ]
+  },
+  {
+    "id": "li04_ble",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "from BLE scan",
+    "links": [
+      "lo01_ble"
+    ],
+    "x": 80,
+    "y": 300,
+    "wires": [
+      [
+        "tmpl_bledet01"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_s1prep",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "S1 Card Prep",
+    "func": "// S1 Card Prep: display values only. The classifier in Tab 2 owns the shelf state.\nvar sc = global.get(\"shelfConfig\") || {};\nvar dist = Number(msg.payload);\nvar min = global.get(\"shelf1MinDepth\") == null ? 5 : global.get(\"shelf1MinDepth\");\nvar max = global.get(\"shelf1MaxDepth\") == null ? 30 : global.get(\"shelf1MaxDepth\");\nvar range = max - min > 0 ? max - min : 25;\nvar pct = Math.max(0, Math.min(100, Math.round((1 - (dist - min) / range) * 100)));\nif (dist <= min + 1 || pct >= 95) pct = 100;\nelse if (dist >= max - 1 || pct <= 5) pct = 0;\nmsg.payload = {\n    distance: Math.round(dist * 100) / 100,\n    pct: pct,\n    state: pct >= 80 ? \"FULL\" : pct >= 20 ? \"LOW\" : \"EMPTY\",\n    color: pct >= 80 ? \"#4CAF50\" : pct >= 20 ? \"#FF9800\" : \"#F44336\",\n    barWidth: pct + \"%\",\n    shelfId: sc.s1Id || \"Shelf 1\",\n    drugName: sc.s1Drug || \"\"\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 300,
+    "y": 660,
+    "wires": [
+      [
+        "tmpl_shelf101"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_s2prep",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "S2 Card Prep",
+    "func": "// S2 Card Prep: display values only. The classifier in Tab 2 owns the shelf state.\nvar sc = global.get(\"shelfConfig\") || {};\nvar dist = Number(msg.payload);\nvar min = global.get(\"shelf2MinDepth\") == null ? 5 : global.get(\"shelf2MinDepth\");\nvar max = global.get(\"shelf2MaxDepth\") == null ? 30 : global.get(\"shelf2MaxDepth\");\nvar range = max - min > 0 ? max - min : 25;\nvar pct = Math.max(0, Math.min(100, Math.round((1 - (dist - min) / range) * 100)));\nif (dist <= min + 1 || pct >= 95) pct = 100;\nelse if (dist >= max - 1 || pct <= 5) pct = 0;\nmsg.payload = {\n    distance: Math.round(dist * 100) / 100,\n    pct: pct,\n    state: pct >= 80 ? \"FULL\" : pct >= 20 ? \"LOW\" : \"EMPTY\",\n    color: pct >= 80 ? \"#4CAF50\" : pct >= 20 ? \"#FF9800\" : \"#F44336\",\n    barWidth: pct + \"%\",\n    shelfId: sc.s2Id || \"Shelf 2\",\n    drugName: sc.s2Drug || \"\"\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 300,
+    "y": 700,
+    "wires": [
+      [
+        "tmpl_shelf201"
+      ]
+    ]
+  },
+  {
+    "id": "li04_health",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "sensor health",
+    "links": [
+      "lo01_health"
+    ],
+    "x": 80,
+    "y": 300,
+    "wires": [
+      [
+        "tmpl_sensorhp01"
+      ]
+    ]
+  },
+  {
+    "id": "li04_outputs",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "from T3 outputs",
+    "links": [
+      "lo03_outputs"
+    ],
+    "x": 80,
+    "y": 380,
+    "wires": [
+      [
+        "fn04_router",
+        "fn_analytics01"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_router",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Output Router",
+    "func": "// Output Router: sends each Tab 3 result to its dashboard widget.\n// Outputs: health, recommendations, active queue, alerts, timeline, LED, e-mail, incident card\nvar topic = msg.topic || \"\";\nvar ports = { health: 0, recommendations: 1, active_queue: 2, alerts: 3, timeline: 4, led: 5 };\nvar out = [null, null, null, null, null, null, null, null];\nif (ports[topic] !== undefined) out[ports[topic]] = msg;\nelse if (topic.indexOf(\"Warehouse Alert\") >= 0) out[6] = msg;\n// The management card always shows the head of the queue, which is what its buttons act on\nif (topic === \"active_queue\") out[7] = { payload: (msg.payload || [])[0] || { status: \"RESOLVED\" } };\nreturn out;",
+    "outputs": 8,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 290,
+    "y": 380,
+    "wires": [
+      [
+        "tmpl_health01"
+      ],
+      [
+        "tmpl_recom01"
+      ],
+      [
+        "tmpl_activeq01"
+      ],
+      [
+        "tmpl_alerts01"
+      ],
+      [
+        "tmpl_timeline01"
+      ],
+      [
+        "b6975263579d6e4d"
+      ],
+      [
+        "d47795e087942dc1"
+      ],
+      [
+        "tmpl_incmgmt01"
+      ]
+    ]
+  },
+  {
+    "id": "81ea11a679bb3acf",
+    "type": "ui_gauge",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "294f0fbe81b10232",
+    "order": 1,
+    "width": "3",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": "15",
+    "max": "40",
+    "colors": [
+      "#4CAF50",
+      "#FF9800",
+      "#F44336"
+    ],
+    "seg1": "30",
+    "seg2": "32",
+    "diff": false,
+    "className": "",
+    "x": 300,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "489d62fdc9487fd4",
+    "type": "ui_gauge",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "294f0fbe81b10232",
+    "order": 2,
+    "width": "3",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%",
+    "format": "{{value}}",
+    "min": "20",
+    "max": "100",
+    "colors": [
+      "#4CAF50",
+      "#FF9800",
+      "#F44336"
+    ],
+    "seg1": "70",
+    "seg2": "80",
+    "diff": false,
+    "className": "",
+    "x": 300,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "32534bd440de9f94",
+    "type": "ui_gauge",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "294f0fbe81b10232",
+    "order": 3,
+    "width": "3",
+    "height": "3",
+    "gtype": "wave",
+    "title": "Distance S1",
+    "label": "cm",
+    "format": "{{value}}",
+    "min": 0,
+    "max": "100",
+    "colors": [
+      "#4CAF50",
+      "#FF9800",
+      "#F44336"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "diff": false,
+    "className": "",
+    "x": 300,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "gauge_s201",
+    "type": "ui_gauge",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "294f0fbe81b10232",
+    "order": 4,
+    "width": "3",
+    "height": "3",
+    "gtype": "wave",
+    "title": "Distance S2",
+    "label": "cm",
+    "format": "{{value}}",
+    "min": 0,
+    "max": "100",
+    "colors": [
+      "#4CAF50",
+      "#FF9800",
+      "#F44336"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "diff": false,
+    "className": "",
+    "x": 300,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "a9a82446c94a43a8",
+    "type": "ui_chart",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "a31169a993f23ba8",
+    "order": 1,
+    "width": "6",
+    "height": "4",
+    "label": "Temperature History",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "bezier",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#F44336",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#ff0000",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 540,
+    "y": 60,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "1762495435440167",
+    "type": "ui_chart",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "a31169a993f23ba8",
+    "order": 2,
+    "width": "6",
+    "height": "4",
+    "label": "Humidity History",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "bezier",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#2196F3",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 540,
+    "y": 120,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "1d32c45ab6a68170",
+    "type": "ui_chart",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "a31169a993f23ba8",
+    "order": 3,
+    "width": "6",
+    "height": "4",
+    "label": "Shelf 1 Distance History",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "bezier",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#FF9800",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 540,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "dd18fd12f13d0549",
+    "type": "ui_chart",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "a31169a993f23ba8",
+    "order": 4,
+    "width": "6",
+    "height": "4",
+    "label": "Shelf 2 Distance History",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "bezier",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#9C27B0",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 540,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "6929aa15314cd471",
+    "type": "ui_text",
+    "z": "tab04_dashboard",
+    "group": "ae24c53a10a63e6e",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "name": "",
+    "label": "🌡️ Current Temperature",
+    "format": "{{msg.payload}} °C",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "16",
+    "color": "#2c3e50",
+    "x": 540,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "7a1ca9f9328ed359",
+    "type": "ui_text",
+    "z": "tab04_dashboard",
+    "group": "ae24c53a10a63e6e",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "name": "",
+    "label": "💧 Current Humidity",
+    "format": "{{msg.payload}} %",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "16",
+    "color": "#2c3e50",
+    "x": 540,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "5c8b3316ecddd1cb",
+    "type": "ui_text",
+    "z": "tab04_dashboard",
+    "group": "ae24c53a10a63e6e",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "name": "",
+    "label": "📏 Current Distance S1",
+    "format": "{{msg.payload}} cm",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "16",
+    "color": "#2c3e50",
+    "x": 540,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "text_s201",
+    "type": "ui_text",
+    "z": "tab04_dashboard",
+    "group": "ae24c53a10a63e6e",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "name": "",
+    "label": "📏 Current Distance S2",
+    "format": "{{msg.payload}} cm",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "16",
+    "color": "#2c3e50",
+    "x": 540,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "li04_led",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "led from T2+T3",
+    "links": [
+      "lo03_led",
+      "lo02_directled"
+    ],
+    "x": 380,
+    "y": 440,
+    "wires": [
+      [
+        "b6975263579d6e4d"
+      ]
+    ]
+  },
+  {
+    "id": "b6975263579d6e4d",
+    "type": "mqtt out",
+    "z": "tab04_dashboard",
+    "name": "LED Control",
+    "topic": "bkl/LED",
+    "qos": "1",
+    "retain": "true",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "82b0e432ab44a08a",
+    "x": 540,
+    "y": 440,
+    "wires": []
+  },
+  {
+    "id": "d47795e087942dc1",
+    "type": "e-mail",
+    "z": "tab04_dashboard",
+    "server": "smtp.gmail.com",
+    "port": "465",
+    "authtype": "BASIC",
+    "saslformat": true,
+    "token": "oauth2Response.access_token",
+    "secure": true,
+    "tls": false,
+    "name": "",
+    "dname": "Critical alert e-mail",
+    "x": 540,
+    "y": 520,
+    "wires": []
+  },
+  {
+    "id": "tmpl_health01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_summary01",
+    "name": "Warehouse Health Card",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<style>.hc{background:#ffffff;border:1px solid #cfd8dc;border-radius:16px;padding:16px;margin:2px;position:relative;box-shadow:0 4px 12px rgba(0,0,0,0.05);height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}.hc::before{content:\"\";position:absolute;top:0;left:0;right:0;height:4px;background:{{msg.payload.color || '#4CAF50'}}}.hs{font-size:44px;font-weight:800;letter-spacing:-1px;margin:4px 0;color:#2c3e50}.hl{font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:1.5px}.hr{font-size:15px;font-weight:600;margin-top:2px}.hd{font-size:11px;color:#546E7A;padding:4px 0;border-bottom:1px solid #eceff1;line-height:1.3}</style><div class=\"hc\"><div><div style=\"display:flex;justify-content:space-between;align-items:flex-start\"><div><div class=\"hl\">Warehouse Health</div><div class=\"hs\" style=\"color:{{msg.payload.color || '#4CAF50'}}\">{{msg.payload.score !== undefined ? msg.payload.score : 100}}%</div><div class=\"hr\" style=\"color:{{msg.payload.color || '#4CAF50'}}\">{{msg.payload.rating || 'Excellent'}}</div></div><div style=\"font-size:44px;opacity:0.3\">🏭</div></div></div><div ng-if=\"msg.payload.deductions.length > 0\" style=\"margin-top:8px;padding-top:6px;border-top:1px solid #eceff1;max-height:140px;overflow-y:auto\"><div class=\"hd\" ng-repeat=\"d in msg.payload.deductions\">⚠️ {{d}}</div></div><div ng-if=\"!msg.payload || msg.payload.deductions.length === 0\" style=\"margin-top:8px;padding-top:6px;border-top:1px solid #eceff1\"><div style=\"font-size:12px;color:#4CAF50\">✅ No issues detected</div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 580,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fn_analytics01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Analytics Parser",
+    "func": "var workerStats = global.get(\"workerStats\") || {};\nvar shelfStats = global.get(\"shelfStats\") || {};\nvar sc = global.get(\"shelfConfig\") || {s1Id:\"Shelf 1\",s2Id:\"Shelf 2\"};\nmsg.payload = { workerStats: workerStats, shelfStats: shelfStats, shelfConfig: sc };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 290,
+    "y": 500,
+    "wires": [
+      [
+        "tmpl_analytics01"
+      ]
+    ]
+  },
+  {
+    "id": "tmpl_analytics01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_summary01",
+    "name": "Warehouse Analytics Card",
+    "order": 2,
+    "width": "6",
+    "height": "5",
+    "format": "<style>  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');  .analytics-panel {    font-family: 'Inter', system-ui, -apple-system, sans-serif;    color: #334155;    height: 100%;    display: flex;    flex-direction: column;    box-sizing: border-box;  }  .section-title {    font-size: 11px;    font-weight: 700;    text-transform: uppercase;    letter-spacing: 0.5px;    color: #64748b;    margin-bottom: 8px;    border-bottom: 1px solid #e2e8f0;    padding-bottom: 4px;  }  .stat-row {    display: flex;    justify-content: space-between;    align-items: center;    padding: 6px 0;    font-size: 13px;  }  .stat-val {    font-weight: 600;    color: #0f172a;  }  .stat-sub {    font-size: 11px;    color: #64748b;  }</style><div class=\"analytics-panel\">  <div style=\"font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px;\">    📊 Operations & Productivity Analytics  </div>  <div style=\"flex-grow: 1; overflow-y: auto;\">    <div>      <div class=\"section-title\">Worker Activity</div>      <div style=\"margin-bottom: 12px;\">        <div ng-repeat=\"(worker, stats) in msg.payload.workerStats\" class=\"stat-row\">          <div>            <span style=\"font-weight: 600;\">{{worker}}</span>            <div class=\"stat-sub\">Picks: {{stats.authorizedPicks}} | Dwell: {{stats.avgDwellSec}}s</div>          </div>          <div class=\"stat-val\" ng-style=\"{'color': stats.unplannedMovements > 0 || stats.personnelMismatches > 0 ? '#ef4444' : '#10b981'}\">            {{stats.accuracyPct}}% correct          </div>        </div>        <div ng-if=\"!msg.payload.workerStats || (msg.payload.workerStats | json) === '{}'\" style=\"text-align: center; padding: 20px; color: #94a3b8; font-size: 12px;\">          No worker activity logged.        </div>      </div>    </div>    <div>      <div class=\"section-title\">Shelf Traffic</div>      <div style=\"margin-bottom: 12px;\">        <div ng-repeat=\"(shelf, stats) in msg.payload.shelfStats\" class=\"stat-row\">          <div>            <span style=\"font-weight: 600;\">{{shelf === 'SHELF_1' ? (msg.payload.shelfConfig.s1Id || 'Shelf 1') : shelf === 'SHELF_2' ? (msg.payload.shelfConfig.s2Id || 'Shelf 2') : shelf}}</span>            <div class=\"stat-sub\">Avg Dwell: {{stats.avgDwellSec}}s</div>          </div>          <div class=\"stat-val\" style=\"color: #10b981;\">            Picks: {{stats.authorizedPicks}}          </div>        </div>        <div ng-if=\"!msg.payload.shelfStats || (msg.payload.shelfStats | json) === '{}'\" style=\"text-align: center; padding: 20px; color: #94a3b8; font-size: 12px;\">          No traffic logged.        </div>      </div>    </div>  </div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 500,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_alerts01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_alerts01",
+    "name": "Active Alerts Card",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<style>.ag{display:flex;flex-wrap:wrap;gap:8px;padding:5px}.ai{flex:1 1 calc(50% - 8px);min-width:130px;background:#ffffff;border:1px solid #cfd8dc;border-radius:12px;padding:14px;transition:transform 0.2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)}.ai:hover{transform:translateY(-2px)}.al{font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}.av{font-size:22px;font-weight:700;color:#2c3e50}.as{font-size:12px;font-weight:600;margin-top:4px}</style><div class=\"ag\"><div class=\"ai\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':(msg.payload.tempState || 'SAFE')==='CRITICAL'?'#F44336':(msg.payload.tempState || 'SAFE')==='WARNING'?'#FF9800':'#4CAF50'}\"><div class=\"al\">🌡️ Temperature</div><div class=\"av\">{{msg.payload.tempValue !== undefined ? msg.payload.tempValue : 0}}°C</div><div class=\"as\" ng-style=\"{color:(msg.payload.tempState || 'SAFE')==='CRITICAL'?'#F44336':(msg.payload.tempState || 'SAFE')==='WARNING'?'#FF9800':'#4CAF50'}\">{{msg.payload.tempState || 'SAFE'}}</div></div><div class=\"ai\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':(msg.payload.humState || 'SAFE')==='CRITICAL'?'#F44336':(msg.payload.humState || 'SAFE')==='WARNING'?'#FF9800':'#4CAF50'}\"><div class=\"al\">💧 Humidity</div><div class=\"av\">{{msg.payload.humValue !== undefined ? msg.payload.humValue : 0}}%</div><div class=\"as\" ng-style=\"{color:(msg.payload.humState || 'SAFE')==='CRITICAL'?'#F44336':(msg.payload.humState || 'SAFE')==='WARNING'?'#FF9800':'#4CAF50'}\">{{msg.payload.humState || 'SAFE'}}</div></div><div class=\"ai\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':(msg.payload.shelf1State || 'FULL')==='EMPTY'?'#F44336':(msg.payload.shelf1State || 'FULL')==='LOW'?'#FF9800':'#4CAF50'}\"><div class=\"al\">📦 {{msg.payload.s1Id || 'Shelf 1'}}</div><div class=\"av\">{{msg.payload.shelf1Pct !== undefined ? msg.payload.shelf1Pct : 100}}%</div><div class=\"as\" ng-style=\"{color:(msg.payload.shelf1State || 'FULL')==='EMPTY'?'#F44336':(msg.payload.shelf1State || 'FULL')=='LOW'?'#FF9800':'#4CAF50'}\">{{msg.payload.shelf1State || 'FULL'}}</div></div><div class=\"ai\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':(msg.payload.shelf2State || 'FULL')==='EMPTY'?'#F44336':(msg.payload.shelf2State || 'FULL')==='LOW'?'#FF9800':'#4CAF50'}\"><div class=\"al\">📦 {{msg.payload.s2Id || 'Shelf 2'}}</div><div class=\"av\">{{msg.payload.shelf2Pct !== undefined ? msg.payload.shelf2Pct : 100}}%</div><div class=\"as\" ng-style=\"{color:(msg.payload.shelf2State || 'FULL')==='EMPTY'?'#F44336':(msg.payload.shelf2State || 'FULL')==='LOW'?'#FF9800':'#4CAF50'}\">{{msg.payload.shelf2State || 'FULL'}}</div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 620,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_shelf101",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "415040b4d3cbb6c1",
+    "name": "Vaccine Storage Card",
+    "order": 1,
+    "width": "3",
+    "height": 4,
+    "format": "<style>.sc1{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;text-align:center;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.sc1 .sp{font-size:24px;font-weight:800}.pb1{height:6px;background:#eceff1;border-radius:3px;margin-top:8px;overflow:hidden}.pf1{height:100%;border-radius:3px;transition:width 0.5s ease}</style><div class=\"sc1\"><div style=\"font-size:24px;margin-bottom:4px\">📦</div><div style=\"font-size:10px;color:#78909C;text-transform:uppercase;letter-spacing:1px\">{{msg.payload.shelfId}}</div><div style=\"font-size:12px;font-weight:700;color:#1565C0;margin-bottom:2px\">{{msg.payload.drugName}}</div><div class=\"sp\" ng-style=\"{color:msg.payload.color || '#4CAF50'}\">{{msg.payload.pct !== undefined ? msg.payload.pct : 100}}%</div><div style=\"font-size:12px;font-weight:600;margin-top:2px;color:#2c3e50\" ng-style=\"{color:msg.payload.color || '#4CAF50'}\">{{msg.payload.state || 'FULL'}}</div><div class=\"pb1\"><div class=\"pf1\" ng-style=\"{width:msg.payload.barWidth || '100%',background:msg.payload.color || '#4CAF50'}\"></div></div><div style=\"font-size:10px;color:#78909C;margin-top:4px\">Dist: {{msg.payload.distance !== undefined ? msg.payload.distance : 8}} cm</div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 660,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_shelf201",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "415040b4d3cbb6c1",
+    "name": "Controlled Substances Card",
+    "order": 2,
+    "width": "3",
+    "height": 4,
+    "format": "<style>.sc2{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;text-align:center;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.sc2 .sp2{font-size:24px;font-weight:800}.pb2{height:6px;background:#eceff1;border-radius:3px;margin-top:8px;overflow:hidden}.pf2{height:100%;border-radius:3px;transition:width 0.5s ease}</style><div class=\"sc2\"><div style=\"font-size:24px;margin-bottom:4px\">📦</div><div style=\"font-size:10px;color:#78909C;text-transform:uppercase;letter-spacing:1px\">{{msg.payload.shelfId}}</div><div style=\"font-size:12px;font-weight:700;color:#1565C0;margin-bottom:2px\">{{msg.payload.drugName}}</div><div class=\"sp2\" ng-style=\"{color:msg.payload.color || '#4CAF50'}\">{{msg.payload.pct !== undefined ? msg.payload.pct : 100}}%</div><div style=\"font-size:12px;font-weight:600;margin-top:2px;color:#2c3e50\" ng-style=\"{color:msg.payload.color || '#4CAF50'}\">{{msg.payload.state || 'FULL'}}</div><div class=\"pb2\"><div class=\"pf2\" ng-style=\"{width:msg.payload.barWidth || '100%',background:msg.payload.color || '#4CAF50'}\"></div></div><div style=\"font-size:10px;color:#78909C;margin-top:4px\">Dist: {{msg.payload.distance !== undefined ? msg.payload.distance : 8}} cm</div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 700,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_recom01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_recommend01",
+    "name": "Recommendations Card",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<style>.rc{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.ri{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:6px;transition:background 0.2s;background:#fafbfc;border:1px solid #f0f2f5}.ri:hover{background:#f0f2f5}.ricon{font-size:22px;flex-shrink:0}.rtxt{font-size:13px;color:#2c3e50;flex-grow:1}.rb{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0}</style><div class=\"rc\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:8px 12px\">💡 Recommended Actions</div><div ng-repeat=\"r in msg.payload\" class=\"ri\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':r.priority==='CRITICAL'?'#F44336':r.priority==='HIGH'?'#FF5722':r.priority==='MEDIUM'?'#FF9800':r.priority==='LOW'?'#FFC107':'#4CAF50'}\"><div class=\"ricon\">{{r.icon}}</div><div class=\"rtxt\">{{r.action}}</div><div class=\"rb\" ng-style=\"{'background':r.priority==='CRITICAL'?'#F4433620':r.priority==='HIGH'?'#FF572220':'#FF980020', 'color':r.priority==='CRITICAL'?'#F44336':r.priority==='HIGH'?'#FF5722':'#FF9800'}\">{{r.priority}}</div></div><div ng-if=\"!msg.payload||msg.payload.length===0\" style=\"text-align:center;color:#4CAF50;padding:20px\">✅ All Systems Normal</div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 740,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_activeq01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_activeq01",
+    "name": "Active Incident Queue",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<style>.aqc{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;max-height:350px;overflow-y:auto;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.aqi{padding:10px 12px;border-radius:10px;margin-bottom:6px;background:#fafbfc;border:1px solid #eceff1;transition:background 0.2s}.aqi:hover{background:#f0f2f5}.aqtitle{font-size:13px;font-weight:700;color:#2c3e50;flex:1;min-width:0;word-break:break-word;padding-right:8px}.aqbadge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}</style><div class=\"aqc\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:8px 12px;display:flex;justify-content:space-between\"><span>🚨 Active Incident Queue (Severity Sorted)</span><span style=\"color:#546E7A\">{{(msg.payload && msg.payload.length) || 0}} active</span></div><div ng-repeat=\"i in msg.payload track by i.id\" class=\"aqi\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':i.severity==='CRITICAL'?'#F44336':i.severity==='HIGH'?'#FF5722':'#FF9800'}\"><div style=\"display:flex;justify-content:space-between;align-items:flex-start;gap:8px\"><div class=\"aqtitle\">{{i.id || i.incidentId || \"INC-????\"}} — {{i.type}}</div><div class=\"aqbadge\" ng-style=\"{background:i.severity==='CRITICAL'?'#F4433620':'#FF572220',color:i.severity==='CRITICAL'?'#F44336':i.severity==='HIGH'?'#FF5722':'#FF9800'}\">{{i.severity}}</div></div><div style=\"font-size:11px;color:#546e7a;margin-top:4px\">{{i.details}}</div><div style=\"display:flex;justify-content:space-between;margin-top:6px\"><div style=\"font-size:10px;color:#78909c\">Confidence: {{i.evidenceScore !== undefined ? i.evidenceScore : (i.confidence !== undefined ? i.confidence : 85)}}/100</div><div style=\"font-size:10px;font-weight:600\" ng-style=\"{color:i.status==='OPEN'?'#F44336':'#FF9800'}\">{{i.status}}</div></div></div><div ng-if=\"!msg.payload || !msg.payload.length\" style=\"text-align:center;padding:30px\"><div style=\"font-size:40px;margin-bottom:10px\">✅</div><div style=\"color:#4CAF50;font-size:14px;font-weight:600\">No Active Incidents</div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 780,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_timeline01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_timeline01",
+    "name": "Incident Timeline",
+    "order": 1,
+    "width": "6",
+    "height": "8",
+    "format": "<style>.tlc{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;max-height:350px;overflow-y:auto;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.tlc::-webkit-scrollbar{width:4px}.tlc::-webkit-scrollbar-thumb{background:#cfd8dc;border-radius:2px}.tli{display:flex;gap:10px;padding:8px 10px;border-left:2px solid #cfd8dc;margin-left:8px;transition:background 0.2s}.tli:hover{background:#fafbfc}.tld{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;margin-left:-13px}</style><div class=\"tlc\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:8px 12px;display:flex;justify-content:space-between\"><span>📋 Event Timeline (Chronological)</span><span style=\"color:#546E7A\">{{msg.payload.length || 0}} events</span></div><div ng-repeat=\"e in msg.payload | limitTo:25\" class=\"tli\" ng-style=\"{'border-left-color':e.severity==='CRITICAL'?'#F44336':e.severity==='HIGH'?'#FF5722':e.severity==='MEDIUM'?'#FF9800':'#4CAF50'}\"><div class=\"tld\" ng-style=\"{background:e.severity==='CRITICAL'?'#F44336':e.severity==='HIGH'?'#FF5722':e.severity==='MEDIUM'?'#FF9800':'#4CAF50'}\"></div><div style=\"flex-grow:1\"><div style=\"display:flex;justify-content:space-between;align-items:center\"><div style=\"font-size:12px;color:#2c3e50;font-weight:600\">{{e.eventId}} {{e.eventType}}</div><div style=\"font-size:8px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase\" ng-style=\"{background:e.severity==='CRITICAL'?'#F4433625':'#FF980025',color:e.severity==='CRITICAL'?'#F44336':e.severity==='HIGH'?'#FF5722':'#FF9800'}\">{{e.severity}}</div></div><div style=\"display:flex;justify-content:space-between\"><div style=\"font-size:10px;color:#78909C\">{{e.source}}</div><div style=\"font-size:10px;color:#546E7A\">{{e.time}}</div></div></div></div><div ng-if=\"!msg.payload||msg.payload.length===0\" style=\"text-align:center;color:#546E7A;padding:30px\">No events recorded yet</div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 820,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_incmgmt01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_incmgmt01",
+    "name": "Incident Management",
+    "order": 1,
+    "width": "6",
+    "height": "5",
+    "format": "<style>.imc{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.imbtn{padding:8px 16px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin:4px;text-transform:uppercase}</style><div class=\"imc\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px\">🔧 Incident Management</div><div ng-if=\"msg.payload && msg.payload.type && msg.payload.status !== 'RESOLVED'\"><div style=\"font-size:14px;font-weight:600;color:#2c3e50;margin-bottom:8px\">{{msg.payload.id || msg.payload.incidentId}} — {{msg.payload.type}}</div><div style=\"font-size:11px;color:#546e7a;margin-bottom:4px\">Source: {{msg.payload.source}} | Confidence: {{msg.payload.evidenceScore !== undefined ? msg.payload.evidenceScore : (msg.payload.confidence !== undefined ? msg.payload.confidence : 85)}}/100</div><div style=\"font-size:11px;color:#37474f;margin-bottom:8px\">{{msg.payload.details}}</div><div style=\"font-size:11px;color:#37474f;margin-bottom:8px\">Recommendation: {{msg.payload.recommendation}}</div><div style=\"font-size:12px;font-weight:600;margin-bottom:8px\" ng-style=\"{color:msg.payload.status==='OPEN'?'#F44336':msg.payload.status==='ACKNOWLEDGED'?'#FF9800':'#4CAF50'}\">Status: {{msg.payload.status}}</div></div><div ng-if=\"!msg.payload || !msg.payload.type || msg.payload.status === 'RESOLVED'\" style=\"text-align:center;color:#4CAF50;padding:20px\"><div style=\"font-size:36px;margin-bottom:8px\">✅</div><div style=\"font-size:13px;font-weight:600\">All Incidents Resolved — Systems Secure</div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 860,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_sensorhp01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_sensorhp01",
+    "name": "Sensor Health Panel",
+    "order": 1,
+    "width": "6",
+    "height": "5",
+    "format": "<style>.shc{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.shi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:4px;background:#fafbfc;border:1px solid #f0f2f5}.shi:hover{background:#f0f2f5}</style><div class=\"shc\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:8px 12px\">🔌 Sensor Health</div><div ng-repeat=\"s in msg.payload\" class=\"shi\" style=\"border-left:3px solid\" ng-style=\"{'border-left-color':s.status==='ONLINE'?'#4CAF50':s.status==='OFFLINE'?'#F44336':'#78909C'}\"><div style=\"font-size:20px\">{{s.status===\"ONLINE\"?\"🟢\":s.status===\"OFFLINE\"?\"🔴\":\"⚪\"}}</div><div style=\"flex-grow:1\"><div style=\"font-size:13px;color:#2c3e50\">{{s.sensor}}</div><div style=\"font-size:10px;color:#78909C\">{{s.status}} {{s.timeSinceS !== null ? \"(\" + s.timeSinceS + \"s ago)\" : \"\"}}</div></div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 900,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_tamper01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "94102756711a1427",
+    "name": "Tamper Log Table",
+    "order": 1,
+    "width": "12",
+    "height": "8",
+    "format": "<style>.tc2{background:#ffffff;border:1px solid #cfd8dc;border-radius:14px;padding:10px;overflow-x:auto;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.tt2{width:100%;border-collapse:collapse;font-size:12px}.tt2 th{background:#1565C0;color:white;padding:10px 8px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px}.tt2 th:first-child{border-radius:8px 0 0 0}.tt2 th:last-child{border-radius:0 8px 0 0}.tt2 td{padding:8px;border-bottom:1px solid #eceff1;color:#2c3e50}.tt2 tr:hover td{background:#fafbfc}</style><div class=\"tc2\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:8px 4px 12px;display:flex;justify-content:space-between\"><span>🔐 Movement History</span><span style=\"color:#546E7A\">{{msg.payload.length || 0}} records</span></div><table class=\"tt2\"><thead><tr><th>Time</th><th>Shelf</th><th>Before</th><th>After</th><th>Event</th><th>Severity</th></tr></thead><tbody><tr ng-repeat=\"x in msg.payload\"><td style=\"color:#78909C\">{{x.time}}</td><td>{{x.shelf}}</td><td>{{x.previous === null ? '—' : x.previous + ' cm'}}</td><td>{{x.current === null ? '—' : x.current + ' cm'}}</td><td>{{x.status}}</td><td ng-style=\"{color:x.severity==='CRITICAL'?'#F44336':x.severity==='HIGH'?'#FF5722':'#546E7A','font-weight':700}\">{{x.severity}}</td></tr></tbody></table><div ng-if=\"!msg.payload||msg.payload.length===0\" style=\"text-align:center;color:#546E7A;padding:30px\"><div style=\"font-size:30px;margin-bottom:8px\">🔒</div><div>No stock movements recorded</div></div></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 940,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmpl_bledet01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_blereg01",
+    "name": "Detected BLE Devices",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<style>.bld{background:#fff;border:1px solid #cfd8dc;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}.bldi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#fafbfc;border:1px solid #f0f2f5;transition:all 0.2s}.bldi:hover{background:#e3f2fd}.bldi.sel{background:#e3f2fd;border-color:#2196F3}.blreg{background:#e8f5e9;border-color:#4CAF50}.bsig{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}.bsel{padding:4px 10px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-transform:uppercase}</style><div class=\"bld\"><div style=\"font-size:11px;color:#78909C;text-transform:uppercase;letter-spacing:2px;padding:6px 8px;display:flex;justify-content:space-between\"><span>📡 Detected BLE Devices</span><span style=\"color:#546E7A\">{{msg.payload.length || 0}} nearby</span></div><div ng-repeat=\"d in msg.payload track by d.mac\" class=\"bldi\" ng-class=\"{sel: d.mac === msg.selectedMac, blreg: d.registered}\"><div class=\"bsig\" ng-style=\"{background: d.rssi > -75 ? '#4CAF50' : d.rssi > -85 ? '#FF9800' : '#F44336'}\">{{d.rssi}}</div><div style=\"flex-grow:1\"><div style=\"font-size:12px;color:#2c3e50;font-weight:600\">{{d.name || 'Unknown'}}</div><div style=\"font-size:10px;color:#78909C;font-family:monospace\">{{d.mac}}</div><div ng-if=\"d.registered\" style=\"font-size:10px;color:#4CAF50;font-weight:600\">✅ {{d.workerId}}</div></div><button ng-if=\"!d.registered\" class=\"bsel\" style=\"background:#2196F3;color:#fff\" ng-click=\"msg.selectedMac=d.mac;send({payload:{action:'select',mac:d.mac}})\">Select</button><span ng-if=\"d.registered\" style=\"font-size:10px;color:#4CAF50;font-weight:700\">REGISTERED</span></div><div ng-if=\"!msg.payload||msg.payload.length===0\" style=\"text-align:center;color:#78909C;padding:20px\"><div style=\"font-size:28px;margin-bottom:6px\">📡</div><div style=\"font-size:12px\">No BLE devices detected. Make sure your ESP32 BLE scanner is running.</div></div></div>",
+    "storeOutMessages": false,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 980,
+    "wires": [
+      [
+        "fn04_blereg"
+      ]
+    ]
+  },
+  {
+    "id": "tmpl_blewl01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "group": "grp_blereg01",
+    "name": "Registered Workers",
+    "order": 5,
+    "width": "6",
+    "height": "7",
+    "format": "<style>\n.blw-wrap { width: 100%; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; overflow-x: hidden; }\n.blw-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }\n.blw-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }\n.blw-title { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; }\n.blw-wid { font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; }\n.blw-name { font-size: 11px; color: #0284c7; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }\n.blw-role { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: #e0f2fe; color: #0369a1; text-transform: uppercase; white-space: nowrap; }\n.blw-mac { font-size: 10px; color: #94a3b8; font-family: monospace; margin-bottom: 8px; }\n.blw-perms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; }\n.btn-perm { font-size: 11px; font-weight: 700; padding: 7px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; outline: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s ease; user-select: none; }\n.btn-perm:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.06); }\n.btn-perm:active { transform: scale(0.97); }\n.btn-perm-on-s1 { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }\n.btn-perm-on-s1:hover { background: #bbf7d0 !important; }\n.btn-perm-on-s2 { background: #e0f2fe !important; color: #075985 !important; border-color: #7dd3fc !important; }\n.btn-perm-on-s2:hover { background: #bae6fd !important; }\n.btn-perm-off { background: #fef2f2 !important; color: #991b1b !important; border-color: #fecaca !important; border-style: dashed !important; }\n.btn-perm-off:hover { background: #fee2e2 !important; }\n.btn-del { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; line-height: 1; transition: all 0.15s; }\n.btn-del:hover { color: #ef4444; background: #fee2e2; }\n</style>\n<div class=\"blw-wrap\" ng-init=\"defaultWorkers = [\n  { mac: 'AA:BB:CC:DD:EE:01', workerId: 'W-104', customName: 'Senior Operator', role: 'SENIOR', allowedShelves: ['SHELF_1', 'SHELF_2'] },\n  { mac: 'AA:BB:CC:DD:EE:02', workerId: 'W-105', customName: 'Junior Operator', role: 'JUNIOR', allowedShelves: ['SHELF_1'] },\n  { mac: 'AA:BB:CC:DD:EE:03', workerId: 'W-101', customName: 'Store Manager', role: 'ADMIN', allowedShelves: ['SHELF_1', 'SHELF_2'] }\n]\">\n  <div ng-repeat=\"w in (msg.payload || defaultWorkers) track by (w.workerId + '_' + w.mac + '_' + (w.allowedShelves ? w.allowedShelves.join('-') : 'none'))\" class=\"blw-card\">\n    <div class=\"blw-top\">\n      <div class=\"blw-title\">\n        <span class=\"blw-wid\">👤 {{w.workerId}}</span>\n        <span ng-if=\"w.customName\" class=\"blw-name\">({{w.customName}})</span>\n        <span class=\"blw-role\">{{w.role || \"OPERATOR\"}}</span>\n      </div>\n      <button class=\"btn-del\" \n              onclick=\"var wid=this.getAttribute('data-wid'); var mac=this.getAttribute('data-mac'); if(confirm('Remove worker ' + wid + '?')){ this.closest('.blw-card').remove(); fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remove_worker',workerId:wid,mac:mac})}); }\" \n              data-wid=\"{{w.workerId}}\" \n              data-mac=\"{{w.mac}}\" \n              title=\"Remove Worker Access\">✕</button>\n    </div>\n    <div class=\"blw-mac\">MAC: {{w.mac || 'N/A'}}</div>\n    <div class=\"blw-perms\">\n      <button class=\"btn-perm\" \n              ng-class=\"(w.allowedShelves && w.allowedShelves.indexOf('SHELF_1') !== -1) ? 'btn-perm-on-s1' : 'btn-perm-off'\" \n              onclick=\"var b=this; var wid=b.getAttribute('data-wid'); var isOff=b.classList.contains('btn-perm-off'); if(isOff){ b.classList.remove('btn-perm-off'); b.classList.add('btn-perm-on-s1'); b.innerText='🟢 Shelf 1: Vaccines'; } else { b.classList.remove('btn-perm-on-s1'); b.classList.add('btn-perm-off'); b.innerText='🚫 Shelf 1: Revoked'; } fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'toggle_shelf_access',workerId:wid,shelf:'SHELF_1'})});\" \n              data-wid=\"{{w.workerId}}\" \n              title=\"Click to toggle access\">\n        {{ (w.allowedShelves && w.allowedShelves.indexOf('SHELF_1') !== -1) ? '🟢 Shelf 1: Vaccines' : '🚫 Shelf 1: Revoked' }}\n      </button>\n      <button class=\"btn-perm\" \n              ng-class=\"(w.allowedShelves && w.allowedShelves.indexOf('SHELF_2') !== -1) ? 'btn-perm-on-s2' : 'btn-perm-off'\" \n              onclick=\"var b=this; var wid=b.getAttribute('data-wid'); var isOff=b.classList.contains('btn-perm-off'); if(isOff){ b.classList.remove('btn-perm-off'); b.classList.add('btn-perm-on-s2'); b.innerText='🟢 Shelf 2: Narcotics'; } else { b.classList.remove('btn-perm-on-s2'); b.classList.add('btn-perm-off'); b.innerText='🚫 Shelf 2: Revoked'; } fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'toggle_shelf_access',workerId:wid,shelf:'SHELF_2'})});\" \n              data-wid=\"{{w.workerId}}\" \n              title=\"Click to toggle access\">\n        {{ (w.allowedShelves && w.allowedShelves.indexOf('SHELF_2') !== -1) ? '🟢 Shelf 2: Narcotics' : '🚫 Shelf 2: Revoked' }}\n      </button>\n    </div>\n  </div>\n</div>",
+    "storeOutMessages": false,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 540,
+    "y": 1020,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_blewkdd01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "BLE Worker ID",
+    "label": "👷 Assign Worker ID",
+    "tooltip": "",
+    "group": "grp_blereg01",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "ble_worker",
+    "className": "",
+    "x": 160,
+    "y": 1060,
+    "wires": [
+      [
+        "fn04_blewkstore"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_blewkstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Worker Store",
+    "func": "global.set(\"bleRegWorker\", msg.payload);\nnode.status({fill: \"blue\", shape: \"dot\", text: \"Worker: \" + msg.payload});\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 1060,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_blename01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "Device Name",
+    "label": "📝 Device Name",
+    "tooltip": "",
+    "group": "grp_blereg01",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "ble_name",
+    "className": "",
+    "x": 160,
+    "y": 1080,
+    "wires": [
+      [
+        "fn04_blenamestore"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_blenamestore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Name Store",
+    "func": "global.set(\"bleRegName\", msg.payload);\nnode.status({fill: \"blue\", shape: \"dot\", text: \"Name: \" + msg.payload});\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 1080,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_bleregbtn01",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_blereg01",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "passthru": false,
+    "label": "✓ REGISTER WORKER",
+    "tooltip": "Register the selected BLE device as a worker",
+    "color": "#ffffff",
+    "bgcolor": "#4CAF50",
+    "className": "",
+    "icon": "",
+    "payload": "register",
+    "payloadType": "str",
+    "topic": "ble_register",
+    "topicType": "str",
+    "x": 160,
+    "y": 1100,
+    "wires": [
+      [
+        "fn04_blereg"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_blereg",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Registration",
+    "func": "// BLE Worker Registration Handler\nfunction sameMac(a, b) { return String(a || \"\").toUpperCase() === String(b || \"\").toUpperCase(); }\nvar action = \"\";\nvar mac = \"\";\nif (msg.payload && typeof msg.payload === \"object\" && msg.payload.action) {\n    action = msg.payload.action;\n    mac = msg.payload.mac || \"\";\n} else if (msg.payload === \"register\" || msg.topic === \"ble_register\") {\n    action = \"register\";\n}\n\nvar whitelist = global.get(\"bleWhitelist\") || [];\n\nif (action === \"select\") {\n    global.set(\"selectedBleMac\", mac);\n    node.status({fill: \"blue\", shape: \"dot\", text: \"Selected: \" + mac});\n    return null;\n}\n\nif (action === \"register\") {\n    mac = String(global.get(\"selectedBleMac\") || \"\").toUpperCase();\n    var workerId = String(global.get(\"bleRegWorker\") || (\"W-\" + (100 + whitelist.length + 1))).trim();\n    var customName = String(global.get(\"bleRegName\") || \"\").slice(0, 40);\n    if (!/^[A-Za-z0-9_-]{1,20}$/.test(workerId)) {\n        node.status({ fill: \"red\", shape: \"ring\", text: \"Worker ID may only contain letters, digits, - and _\" });\n        return null;\n    }\n    \n    // Auto-detect nearby BLE tag if none manually selected\n    if (!mac) {\n        var detected = global.get(\"detectedDevices\") || [];\n        var unreg = detected.filter(function(d) {\n            return (Date.now() - (d.lastSeen || 0)) <= 30000 && !whitelist.some(function(w) { return sameMac(w.mac, d.mac); });\n        });\n        if (unreg.length > 0) {\n            unreg.sort(function(a, b) { return (b.rssi || -100) - (a.rssi || -100); });\n            mac = unreg[0].mac;\n        } else {\n            // Generate unique virtual MAC for the worker ID\n            var cleanId = String(workerId).replace(/[^A-Za-z0-9]/g, \"\").toUpperCase();\n            mac = \"TAG:\" + (cleanId.length >= 4 ? cleanId : (\"W\" + cleanId.padStart(3, \"0\")));\n        }\n    }\n\n    var role = (workerId === \"W-105\" || customName.toLowerCase().indexOf(\"junior\") !== -1) ? \"JUNIOR\" : \n               (workerId === \"W-101\" || customName.toLowerCase().indexOf(\"manager\") !== -1) ? \"ADMIN\" : \"OPERATOR\";\n    \n    var allowedShelves = (role === \"JUNIOR\") ? [\"SHELF_1\"] : [\"SHELF_1\", \"SHELF_2\"];\n\n    // Update existing or add new worker\n    whitelist = whitelist.filter(function(w) { return !sameMac(w.mac, mac) && w.workerId !== workerId; });\n    whitelist.push({\n        mac: mac,\n        workerId: workerId,\n        customName: customName || (\"Worker \" + workerId),\n        role: role,\n        allowedShelves: allowedShelves,\n        registeredAt: Date.now()\n    });\n\n    global.set(\"bleWhitelist\", whitelist);\n    global.set(\"selectedBleMac\", null);\n    node.status({fill: \"green\", shape: \"dot\", text: \"Registered: \" + workerId + \" (\" + (customName || mac) + \")\"});\n}\n\n// Clone whitelist and output to template\nmsg.payload = JSON.parse(JSON.stringify(whitelist));\nmsg.topic = \"ble_whitelist\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 760,
+    "y": 980,
+    "wires": [
+      [
+        "tmpl_blewl01"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_blerem",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Remove Worker",
+    "func": "// Worker permission toggle and removal (Node-RED dashboard)\nvar request = msg.payload || {};\nvar whitelist = global.get(\"bleWhitelist\") || [];\nvar worker = whitelist.find(function (w) {\n    return request.workerId ? w.workerId === request.workerId : request.mac && w.mac === request.mac;\n});\nif (worker && request.action === \"toggle_shelf_access\") {\n    var shelf = request.shelf || \"SHELF_2\";\n    var shelves = worker.allowedShelves || [\"SHELF_1\", \"SHELF_2\"];\n    var had = shelves.indexOf(shelf) !== -1;\n    worker.allowedShelves = had ? shelves.filter(function (s) { return s !== shelf; }) : shelves.concat([shelf]);\n    node.status({ fill: had ? \"yellow\" : \"green\", shape: \"dot\", text: (had ? \"Revoked \" : \"Granted \") + shelf + \" for \" + worker.workerId });\n} else if (worker && request.action === \"remove\") {\n    whitelist = whitelist.filter(function (w) { return w !== worker; });\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Removed \" + worker.workerId });\n}\nglobal.set(\"bleWhitelist\", whitelist);\nmsg.payload = JSON.parse(JSON.stringify(whitelist));\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 760,
+    "y": 1020,
+    "wires": [
+      [
+        "tmpl_blewl01"
+      ]
+    ]
+  },
+  {
+    "id": "ui_mode01",
+    "type": "ui_dropdown",
+    "z": "tab04_dashboard",
+    "name": "Operating Mode",
+    "label": "🔒 Operating Mode",
+    "tooltip": "",
+    "place": "Select mode",
+    "group": "grp_config01",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "multiple": false,
+    "options": [
+      {
+        "label": "NORMAL",
+        "value": "NORMAL",
+        "type": "str"
+      },
+      {
+        "label": "MAINTENANCE",
+        "value": "MAINTENANCE",
+        "type": "str"
+      },
+      {
+        "label": "LOCKDOWN",
+        "value": "LOCKDOWN",
+        "type": "str"
+      }
+    ],
+    "payload": "",
+    "topic": "mode",
+    "topicType": "str",
+    "className": "",
+    "x": 300,
+    "y": 1000,
+    "wires": [
+      [
+        "fn04_modestore"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_modestore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Mode Store",
+    "func": "// Operating Mode Store\nif ([\"NORMAL\", \"MAINTENANCE\", \"LOCKDOWN\"].indexOf(msg.payload) === -1) return null;\nglobal.set(\"operatingMode\", msg.payload);\nnode.status({ fill: msg.payload === \"LOCKDOWN\" ? \"red\" : msg.payload === \"MAINTENANCE\" ? \"yellow\" : \"green\", shape: \"dot\", text: msg.payload });\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 500,
+    "y": 1000,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_twarn01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "",
+    "label": "🌡️ Temp Warning (°C)",
+    "tooltip": "",
+    "group": "grp_config01",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "number",
+    "delay": 300,
+    "topic": "twarn",
+    "className": "",
+    "x": 300,
+    "y": 1050,
+    "wires": [
+      [
+        "fn04_threshstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_tcrit01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "",
+    "label": "🌡️ Temp Critical (°C)",
+    "tooltip": "",
+    "group": "grp_config01",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "number",
+    "delay": 300,
+    "topic": "tcrit",
+    "className": "",
+    "x": 300,
+    "y": 1090,
+    "wires": [
+      [
+        "fn04_threshstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_hwarn01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "",
+    "label": "💧 Hum Warning (%)",
+    "tooltip": "",
+    "group": "grp_config01",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "number",
+    "delay": 300,
+    "topic": "hwarn",
+    "className": "",
+    "x": 300,
+    "y": 1130,
+    "wires": [
+      [
+        "fn04_threshstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_hcrit01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "",
+    "label": "💧 Hum Critical (%)",
+    "tooltip": "",
+    "group": "grp_config01",
+    "order": 5,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "number",
+    "delay": 300,
+    "topic": "hcrit",
+    "className": "",
+    "x": 300,
+    "y": 1170,
+    "wires": [
+      [
+        "fn04_threshstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_resetbtn01",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_config01",
+    "order": 6,
+    "width": "6",
+    "height": "1",
+    "passthru": false,
+    "label": "🧹 RESET ALL SYSTEM DATA",
+    "tooltip": "Wipe all recorded incidents, logs, analytics, and reset system to clean state",
+    "color": "#ffffff",
+    "bgcolor": "#D32F2F",
+    "className": "",
+    "icon": "delete_forever",
+    "payload": "reset_all",
+    "payloadType": "str",
+    "topic": "reset",
+    "topicType": "str",
+    "x": 300,
+    "y": 1200,
+    "wires": [
+      [
+        "fn_resetdata01"
+      ]
+    ]
+  },
+  {
+    "id": "fn_resetdata01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Reset All Data",
+    "func": "// Reset All Data: clears logs, incidents, tasks, statistics and orders.\n// Registered workers, limits and calibration are settings, so they are kept.\n[\"incidents\", \"eventLog\", \"tamperHistory\", \"sensorHealth\", \"activePicks\", \"reorderPOs\", \"tempHistory\"].forEach(function (k) { global.set(k, []); });\n[\"workerStats\", \"shelfStats\", \"decisionStats\", \"prevSensorHealthStates\"].forEach(function (k) { global.set(k, {}); });\n[\"eventCounter\", \"incidentCounter\", \"taskCounter\", \"poCounter\"].forEach(function (k) { global.set(k, 0); });\n[\"activePick\", \"lastDecision\", \"tempCriticalSince\", \"humCriticalSince\", \"mktTemp\"].forEach(function (k) { global.set(k, null); });\n[\"tempPersistFired\", \"humPersistFired\"].forEach(function (k) { global.set(k, false); });\n[\"tempState\", \"humState\", \"lastSentLedState\"].forEach(function (k) { global.set(k, \"SAFE\"); });\nglobal.set(\"vaccinePotencyPct\", 100);\nnode.status({ fill: \"green\", shape: \"dot\", text: \"All data reset\" });\nreturn [\n    { payload: \"on2\" },\n    { payload: \"System data and incident history reset.\" },\n    { payload: { eventType: \"SYSTEM_TRIGGER\" }, topic: \"passthrough\" },\n    { payload: [] }\n];",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 500,
+    "y": 1200,
+    "wires": [
+      [
+        "b6975263579d6e4d"
+      ],
+      [
+        "ui_fda_toast01"
+      ],
+      [
+        "lo04_events"
+      ],
+      [
+        "tmpl_activeq01",
+        "tmpl_incmgmt01",
+        "tmpl_timeline01",
+        "tmpl_tamper01"
+      ]
+    ]
+  },
+  {
+    "id": "ui_fda_form01",
+    "type": "ui_form",
+    "z": "tab04_dashboard",
+    "name": "Drug Auto-Config",
+    "label": "Drug Auto-Config (OpenFDA)",
+    "group": "ui_grp_fda01",
+    "order": 1,
+    "width": "6",
+    "height": "3",
+    "options": [
+      {
+        "label": "Drug Name (e.g. insulin)",
+        "value": "drug",
+        "type": "text",
+        "required": true,
+        "rows": null
+      }
+    ],
+    "formValue": {
+      "drug": ""
+    },
+    "payload": "",
+    "submit": "Fetch",
+    "cancel": "",
+    "topic": "fda_lookup",
+    "className": "",
+    "x": 300,
+    "y": 1210,
+    "wires": [
+      [
+        "fn_fda_req01"
+      ]
+    ]
+  },
+  {
+    "id": "fn_fda_req01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Format FDA URL",
+    "func": "if (!msg.payload || !msg.payload.drug) return null;\nvar drug = String(msg.payload.drug).trim();\nmsg.url = \"https://api.fda.gov/drug/label.json?search=openfda.generic_name:\\\"\" + encodeURIComponent(drug) + \"\\\"+AND+_exists_:storage_and_handling&limit=1\";\nreturn [msg, { payload: \"Fetching OpenFDA data for \" + drug + \"...\" }];",
+    "outputs": 2,
+    "x": 500,
+    "y": 1210,
+    "wires": [
+      [
+        "http_fda01"
+      ],
+      [
+        "ui_fda_toast01"
+      ]
+    ]
+  },
+  {
+    "id": "http_fda01",
+    "type": "http request",
+    "z": "tab04_dashboard",
+    "name": "OpenFDA API",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 680,
+    "y": 1210,
+    "wires": [
+      [
+        "fn_fda_parse01"
+      ]
+    ]
+  },
+  {
+    "id": "fn_fda_parse01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Parse FDA Storage",
+    "func": "// OpenFDA Parser: reads the storage temperature from a drug label.\n// Outputs: 1 warning limit, 2 critical limit, 3 notification\nvar results = msg.payload && msg.payload.results;\nif (!results || !results.length) return [null, null, { payload: \"OpenFDA: drug not found or no storage information.\" }];\nvar text = [].concat(results[0].storage_and_handling || []).join(\" \").replace(/[º˚]/g, \"°\").replace(/[–—]/g, \"-\");\n\nvar UNIT = \"\\\\s*(?:°|degrees?)?\\\\s*(C|F)(?:elsius|ahrenheit)?\\\\b\";\nfunction limits(pattern) {\n    var re = new RegExp(pattern, \"gi\"), m, found = [];\n    while ((m = re.exec(text))) found.push({ value: parseFloat(m[1]), unit: m[2].toUpperCase() });\n    return found;\n}\n// \"20° to 25°C\", \"36°F to 46°F\", \"between 15 and 30 degrees C\"; otherwise \"below 30°C\"\nvar found = limits(\"\\\\d+(?:\\\\.\\\\d+)?\\\\s*(?:°|degrees?)?\\\\s*[CF]?\\\\s*(?:to|-|and)\\\\s*(\\\\d+(?:\\\\.\\\\d+)?)\" + UNIT);\nif (!found.length) found = limits(\"(?:at|below|under|exceed(?:ing)?|above|up to)\\\\s*(\\\\d+(?:\\\\.\\\\d+)?)\" + UNIT);\nvar best = found.find(function (f) { return f.unit === \"C\"; }) || found[0];\nif (!best) return [null, null, { payload: \"OpenFDA: the label does not state a storage temperature.\" }];\n\nvar warn = best.unit === \"C\" ? best.value : Math.round((best.value - 32) * 5 / 9);\nreturn [\n    { payload: warn, topic: \"twarn\" },\n    { payload: warn + 2, topic: \"tcrit\" },\n    { payload: \"OpenFDA: warning at \" + warn + \"°C, critical at \" + (warn + 2) + \"°C\" }\n];",
+    "outputs": 3,
+    "x": 860,
+    "y": 1210,
+    "wires": [
+      [
+        "ui_twarn01",
+        "fn04_threshstore"
+      ],
+      [
+        "ui_tcrit01",
+        "fn04_threshstore"
+      ],
+      [
+        "ui_fda_toast01"
+      ]
+    ]
+  },
+  {
+    "id": "ui_fda_toast01",
+    "type": "ui_toast",
+    "z": "tab04_dashboard",
+    "position": "top right",
+    "displayTime": "3",
+    "highlight": "",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "",
+    "name": "FDA Notification",
+    "x": 1080,
+    "y": 1210,
+    "wires": []
+  },
+  {
+    "id": "fn04_threshstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Threshold Store",
+    "func": "// Dynamic Threshold Store\n// Saves slider values to global context\n// REMEDIATION 4: Re-evaluates semantic state immediately using latest stored sensor value\nvar topic = msg.topic || \"\";\nvar nextValue = parseFloat(msg.payload);\nif (!Number.isFinite(nextValue)) return null;\nif (topic === \"twarn\") global.set(\"tempWarningLimit\", nextValue);\nif (topic === \"tcrit\") global.set(\"tempCriticalLimit\", nextValue);\nif (topic === \"hwarn\") global.set(\"humWarningLimit\", nextValue);\nif (topic === \"hcrit\") global.set(\"humCriticalLimit\", nextValue);\nnode.status({text: topic + \": \" + nextValue});\n\n// Immediate re-evaluation for temperature thresholds\nif (topic === \"twarn\" || topic === \"tcrit\") {\n    var tVal = global.get(\"tempValue\");\n    if (tVal != null) {\n        tVal = Number(tVal);\n        var tWarn = Number(global.get(\"tempWarningLimit\") == null ? 30 : global.get(\"tempWarningLimit\"));\n        var tCrit = Number(global.get(\"tempCriticalLimit\") == null ? 32 : global.get(\"tempCriticalLimit\"));\n        var tPrevState = global.get(\"tempState\") || \"SAFE\";\n        var tState, tSev;\n        if (tVal < tWarn) { tState = \"SAFE\"; tSev = \"INFO\"; }\n        else if (tVal < tCrit) { tState = \"WARNING\"; tSev = \"MEDIUM\"; }\n        else { tState = \"CRITICAL\"; tSev = \"HIGH\"; }\n        global.set(\"tempState\", tState);\n        if (tState !== tPrevState) {\n            if (tState === \"CRITICAL\" && tPrevState !== \"CRITICAL\") {\n                global.set(\"tempCriticalSince\", Date.now());\n            } else if (tState !== \"CRITICAL\") {\n                global.set(\"tempCriticalSince\", null);\n                global.set(\"tempPersistFired\", false);\n            }\n            var counter = (global.get(\"eventCounter\") || 0) + 1;\n            global.set(\"eventCounter\", counter);\n            var evt = {\n                eventId: \"EVT-\" + String(counter).padStart(4, \"0\"),\n                eventType: (tPrevState === \"CRITICAL\" && tState !== \"CRITICAL\") ? \"ENVIRONMENT_RECOVERY\" : \"ENVIRONMENT_STATE_CHANGE\",\n                source: \"TEMPERATURE\",\n                timestamp: Date.now(),\n                severity: (tPrevState === \"CRITICAL\" && tState !== \"CRITICAL\") ? \"INFO\" : tSev,\n                data: { previousState: tPrevState, currentState: tState, value: tVal, unit: \"°C\", trigger: \"THRESHOLD_CHANGE\" }\n            };\n            return { payload: evt };\n        }\n    }\n}\n// Immediate re-evaluation for humidity thresholds\nif (topic === \"hwarn\" || topic === \"hcrit\") {\n    var hVal = global.get(\"humValue\");\n    if (hVal !== undefined && hVal !== null) {\n        var hWarn = global.get(\"humWarningLimit\") == null ? 70 : global.get(\"humWarningLimit\");\n        var hCrit = global.get(\"humCriticalLimit\") == null ? 80 : global.get(\"humCriticalLimit\");\n        var hPrevState = global.get(\"humState\") || \"SAFE\";\n        var hState, hSev;\n        if (hVal < hWarn) { hState = \"SAFE\"; hSev = \"INFO\"; }\n        else if (hVal <= hCrit) { hState = \"WARNING\"; hSev = \"MEDIUM\"; }\n        else { hState = \"CRITICAL\"; hSev = \"HIGH\"; }\n        if (hState !== hPrevState) {\n            global.set(\"humState\", hState);\n            if (hState === \"CRITICAL\" && hPrevState !== \"CRITICAL\") {\n                global.set(\"humCriticalSince\", Date.now());\n            } else if (hState !== \"CRITICAL\") {\n                global.set(\"humCriticalSince\", null);\n                global.set(\"humPersistFired\", false);\n            }\n            var counter2 = (global.get(\"eventCounter\") || 0) + 1;\n            global.set(\"eventCounter\", counter2);\n            var evt2 = {\n                eventId: \"EVT-\" + String(counter2).padStart(4, \"0\"),\n                eventType: (hPrevState === \"CRITICAL\" && hState !== \"CRITICAL\") ? \"ENVIRONMENT_RECOVERY\" : \"ENVIRONMENT_STATE_CHANGE\",\n                source: \"HUMIDITY\",\n                timestamp: Date.now(),\n                severity: (hPrevState === \"CRITICAL\" && hState !== \"CRITICAL\") ? \"INFO\" : hSev,\n                data: { previousState: hPrevState, currentState: hState, value: hVal, unit: \"%\", trigger: \"THRESHOLD_CHANGE\" }\n            };\n            return { payload: evt2 };\n        }\n    }\n}\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 1090,
+    "wires": [
+      [
+        "lo04_threshreeval"
+      ]
+    ]
+  },
+  {
+    "id": "lo04_threshreeval",
+    "type": "link out",
+    "z": "tab04_dashboard",
+    "name": "threshEvt→T2events",
+    "mode": "link",
+    "links": [
+      "li03_events"
+    ],
+    "x": 740,
+    "y": 1090,
+    "wires": []
+  },
+  {
+    "id": "ui_workerdd01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "name": "Worker Select",
+    "label": "👷 Worker ID (e.g. W-106)",
+    "tooltip": "",
+    "group": "grp_picksim01",
+    "order": 1,
+    "width": "6",
+    "height": "2",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "worker",
+    "className": "",
+    "x": 140,
+    "y": 1260,
+    "wires": [
+      [
+        "fn04_wkstore"
+      ]
+    ],
+    "format": "<style>\n.worker-auto-wrap { width: 100%; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; margin-bottom: 4px; }\n.worker-auto-label { font-size: 11px; color: #475569; font-weight: 600; display: block; margin-bottom: 4px; }\n.worker-auto-input { width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; color: #1e293b; outline: none; transition: border-color 0.15s; font-family: inherit; }\n.worker-auto-input:focus { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.15); }\n</style>\n<div class=\"worker-auto-wrap\">\n  <label class=\"worker-auto-label\">👷 Worker Select (Type to search registered workers)</label>\n  <input class=\"worker-auto-input\" list=\"nr-registered-workers-list\" ng-model=\"selectedWorker\" ng-change=\"onWorkerChange()\" placeholder=\"Search or select worker (e.g. W-104)\">\n  <datalist id=\"nr-registered-workers-list\">\n    <option value=\"AUTO\">📡 AUTO — Nearest Worker by BLE Signal</option>\n    <option ng-repeat=\"w in registeredWorkers track by $index\" value=\"{{w.workerId}}\">{{w.workerId}} — {{w.customName || \"Worker\"}} ({{w.role || \"OPERATOR\"}})</option>\n  </datalist>\n</div>\n<script>\n(function(scope) {\n  scope.registeredWorkers = [];\n  scope.selectedWorker = \"W-104\";\n  function fetchWorkers() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.get(\"/api/dashboard\").then(function(res) {\n      if (res.data && res.data.bleWhitelist) {\n        scope.registeredWorkers = res.data.bleWhitelist;\n      }\n    });\n  }\n  scope.onWorkerChange = function() {\n    var wid = scope.selectedWorker ? scope.selectedWorker.split(\" \")[0].trim() : \"W-104\";\n    scope.send({ payload: wid, topic: \"worker\" });\n  };\n  scope.$watch(\"msg\", function(msg) {\n    fetchWorkers();\n  });\n  setInterval(fetchWorkers, 3000);\n  fetchWorkers();\n})(scope);\n</script>"
+  },
+  {
+    "id": "fn04_wkstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Worker Store",
+    "func": "global.set(\"simWorker\", msg.payload);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 1260,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_shelfdd01",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "name": "Shelf Select",
+    "label": "📦 Target Shelf",
+    "tooltip": "",
+    "place": "Select shelf",
+    "group": "grp_picksim01",
+    "order": 2,
+    "width": "6",
+    "height": "2",
+    "passthru": true,
+    "multiple": false,
+    "options": [
+      {
+        "label": "Shelf 1",
+        "value": "SHELF_1",
+        "type": "str"
+      },
+      {
+        "label": "Shelf 2",
+        "value": "SHELF_2",
+        "type": "str"
+      }
+    ],
+    "payload": "",
+    "topic": "shelf",
+    "topicType": "str",
+    "className": "",
+    "x": 140,
+    "y": 1310,
+    "wires": [
+      [
+        "fn04_shstore"
+      ]
+    ],
+    "format": "<style>\n.shelf-dd-wrap { width: 100%; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; margin-bottom: 4px; }\n.shelf-dd-label { font-size: 11px; color: #475569; font-weight: 600; display: block; margin-bottom: 4px; }\n.shelf-dd-select { width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; color: #1e293b; outline: none; transition: border-color 0.15s; font-family: inherit; }\n.shelf-dd-select:focus { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.15); }\n</style>\n<div class=\"shelf-dd-wrap\">\n  <label class=\"shelf-dd-label\">📦 Target Shelf / Bay</label>\n  <select class=\"shelf-dd-select\" ng-model=\"selectedShelf\" ng-change=\"onShelfChange()\">\n    <option value=\"ALL\">🌐 ALL SHELVES (Multi-Bay Warehouse Pick)</option>\n    <option value=\"SHELF_1\">📦 {{shelfConfig.s1Id || \"Shelf 1\"}} — {{shelfConfig.s1Drug || \"Vaccines\"}}</option>\n    <option value=\"SHELF_2\">📦 {{shelfConfig.s2Id || \"Shelf 2\"}} — {{shelfConfig.s2Drug || \"Narcotics\"}}</option>\n  </select>\n</div>\n<script>\n(function(scope) {\n  scope.selectedShelf = \"SHELF_1\";\n  scope.shelfConfig = { s1Id: \"Shelf 1\", s1Drug: \"Vaccines (Insulin)\", s2Id: \"Shelf 2\", s2Drug: \"Narcotics (Morphine)\" };\n  function fetchConfig() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.get(\"/api/dashboard\").then(function(res) {\n      if (res.data && res.data.shelfConfig) {\n        scope.shelfConfig = res.data.shelfConfig;\n      }\n    });\n  }\n  scope.onShelfChange = function() {\n    scope.send({ payload: scope.selectedShelf, topic: \"shelf\" });\n  };\n  scope.$watch(\"msg\", function(msg) {\n    fetchConfig();\n  });\n  setInterval(fetchConfig, 3000);\n  fetchConfig();\n  // Initialize default\n  scope.send({ payload: \"SHELF_1\", topic: \"shelf\" });\n})(scope);\n</script>"
+  },
+  {
+    "id": "fn04_shstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Shelf Store",
+    "func": "global.set(\"simShelf\", msg.payload);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 1310,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_pickduration01",
+    "type": "ui_dropdown",
+    "z": "tab04_dashboard",
+    "name": "Duration Select",
+    "label": "⏳ Task Duration",
+    "tooltip": "Select task validity duration",
+    "place": "Select duration",
+    "group": "grp_picksim01",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "multiple": false,
+    "options": [
+      {
+        "label": "⏱️ 5 Minutes",
+        "value": 300000,
+        "type": "num"
+      },
+      {
+        "label": "⏱��� 15 Minutes",
+        "value": 900000,
+        "type": "num"
+      },
+      {
+        "label": "⏱️ 1 Hour",
+        "value": 3600000,
+        "type": "num"
+      },
+      {
+        "label": "♾️ Permanent (No Expiration)",
+        "value": 0,
+        "type": "num"
+      }
+    ],
+    "payload": "",
+    "topic": "duration",
+    "topicType": "str",
+    "className": "",
+    "x": 140,
+    "y": 1335,
+    "wires": [
+      [
+        "fn04_durstore"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_durstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Duration Store",
+    "func": "global.set(\"simPickDuration\", Number(msg.payload));\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 1335,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_startpick01",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_picksim01",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "passthru": false,
+    "label": "▶ START PICK",
+    "tooltip": "Create an active pick session",
+    "color": "#ffffff",
+    "bgcolor": "#4CAF50",
+    "className": "",
+    "icon": "",
+    "payload": "true",
+    "payloadType": "bool",
+    "topic": "start_pick",
+    "topicType": "str",
+    "x": 140,
+    "y": 1360,
+    "wires": [
+      [
+        "fn04_pickfunc"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_pickfunc",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Pick Session Creator",
+    "func": "// Pick Session Creator (Node-RED dashboard): adds a task to the concurrent pick queue\nvar worker = global.get(\"simWorker\") || \"W-104\";\nvar shelf = global.get(\"simShelf\") || \"SHELF_1\";\nvar known = worker === \"AUTO\" || (global.get(\"bleWhitelist\") || []).some(function (w) { return w.workerId === worker; });\nif (!known) return [null, { payload: \"Worker \" + worker + \" is not registered.\" }];\n\nvar durMs = global.get(\"simPickDuration\") == null ? 300000 : Number(global.get(\"simPickDuration\"));\nvar permanent = durMs === 0;\nvar now = Date.now();\nvar counter = (global.get(\"taskCounter\") || 0) + 1;\nglobal.set(\"taskCounter\", counter);\nvar task = {\n    taskId: \"PICK-\" + String(counter).padStart(3, \"0\"),\n    workerId: worker, shelfId: shelf, targetShelf: shelf,\n    startedAt: now, assignedAt: now,\n    expiresAt: permanent ? null : now + durMs, isPermanent: permanent,\n    expectedCount: 1, status: \"ACTIVE\"\n};\nvar picks = (global.get(\"activePicks\") || []).concat([task]);\nglobal.set(\"activePicks\", picks);\nglobal.set(\"activePick\", picks[0]);\nnode.status({ fill: \"green\", shape: \"dot\", text: task.taskId + \" \" + worker + \" → \" + shelf + \" (queue: \" + picks.length + \")\" });\nvar shelfName = { SHELF_1: \"Shelf 1\", SHELF_2: \"Shelf 2\", ALL: \"all shelves\" }[shelf] || shelf;\nreturn [{ payload: task }, { payload: task.taskId + \" queued: \" + worker + \" on \" + shelfName + \" (\" + (permanent ? \"no expiry\" : Math.round(durMs / 60000) + \" min\") + \")\" }];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1360,
+    "wires": [
+      [
+        "tmpl_activepick_status"
+      ],
+      [
+        "ui_fda_toast01"
+      ]
+    ]
+  },
+  {
+    "id": "ui_bletog01",
+    "type": "ui_switch",
+    "z": "tab04_dashboard",
+    "name": "BLE Toggle",
+    "label": "📡 BLE Beacon Nearby",
+    "tooltip": "Simulate worker BLE beacon",
+    "group": "grp_picksim01",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "decouple": "false",
+    "topic": "ble",
+    "topicType": "str",
+    "style": "",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "#4CAF50",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "#F44336",
+    "animate": true,
+    "className": "",
+    "x": 160,
+    "y": 1410,
+    "wires": [
+      [
+        "fn04_blefunc"
+      ]
+    ]
+  },
+  {
+    "id": "ui_s1_id01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "Shelf 1 ID",
+    "label": "📦 Shelf 1 ID",
+    "tooltip": "",
+    "group": "grp_shelfcfg01",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "s1Id",
+    "className": "",
+    "x": 300,
+    "y": 1450,
+    "wires": [
+      [
+        "fn04_shelfcfgstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_s1_drug01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "Shelf 1 Drug",
+    "label": "💊 Shelf 1 Drug",
+    "tooltip": "",
+    "group": "grp_shelfcfg01",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "s1Drug",
+    "className": "",
+    "x": 300,
+    "y": 1490,
+    "wires": [
+      [
+        "fn04_shelfcfgstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_s2_id01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "Shelf 2 ID",
+    "label": "📦 Shelf 2 ID",
+    "tooltip": "",
+    "group": "grp_shelfcfg01",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "s2Id",
+    "className": "",
+    "x": 300,
+    "y": 1530,
+    "wires": [
+      [
+        "fn04_shelfcfgstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_s2_drug01",
+    "type": "ui_text_input",
+    "z": "tab04_dashboard",
+    "name": "Shelf 2 Drug",
+    "label": "⚕️ Shelf 2 Drug",
+    "tooltip": "",
+    "group": "grp_shelfcfg01",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "passthru": true,
+    "mode": "text",
+    "delay": 300,
+    "topic": "s2Drug",
+    "className": "",
+    "x": 300,
+    "y": 1570,
+    "wires": [
+      [
+        "fn04_shelfcfgstore"
+      ]
+    ]
+  },
+  {
+    "id": "ui_calib_s1_e",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_shelfcalib01",
+    "order": 1,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "📥 S1 Set Empty",
+    "tooltip": "Sets S1 empty depth to current sensor value",
+    "color": "#ffffff",
+    "bgcolor": "#F44336",
+    "className": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "s1_empty",
+    "topicType": "str",
+    "x": 140,
+    "y": 1600,
+    "wires": [
+      [
+        "fn04_shelfcalib"
+      ]
+    ]
+  },
+  {
+    "id": "ui_calib_s1_f",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_shelfcalib01",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "📥 S1 Set Full",
+    "tooltip": "Sets S1 full depth to current sensor value",
+    "color": "#ffffff",
+    "bgcolor": "#4CAF50",
+    "className": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "s1_full",
+    "topicType": "str",
+    "x": 140,
+    "y": 1640,
+    "wires": [
+      [
+        "fn04_shelfcalib"
+      ]
+    ]
+  },
+  {
+    "id": "ui_calib_s2_e",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_shelfcalib01",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "📥 S2 Set Empty",
+    "tooltip": "Sets S2 empty depth to current sensor value",
+    "color": "#ffffff",
+    "bgcolor": "#F44336",
+    "className": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "s2_empty",
+    "topicType": "str",
+    "x": 140,
+    "y": 1680,
+    "wires": [
+      [
+        "fn04_shelfcalib"
+      ]
+    ]
+  },
+  {
+    "id": "ui_calib_s2_f",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_shelfcalib01",
+    "order": 4,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "📥 S2 Set Full",
+    "tooltip": "Sets S2 full depth to current sensor value",
+    "color": "#ffffff",
+    "bgcolor": "#4CAF50",
+    "className": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "s2_full",
+    "topicType": "str",
+    "x": 140,
+    "y": 1720,
+    "wires": [
+      [
+        "fn04_shelfcalib"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_shelfcalib",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Shelf Calibration",
+    "func": "// Shelf Calibration: stores the current distance as the \"full\" or \"empty\" level,\n// then re-runs the classifier for that shelf. Outputs: 1 shelf 1, 2 shelf 2\nvar m = /^s([12])_(full|empty)$/.exec(msg.topic || \"\");\nif (!m) return null;\nvar key = \"shelf\" + m[1];\nvar current = global.get(key + \"Value\");\nif (current == null) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Shelf \" + m[1] + \" has not reported yet\" });\n    return null;\n}\nvar min = m[2] === \"full\" ? current : (global.get(key + \"MinDepth\") == null ? 5 : global.get(key + \"MinDepth\"));\nvar max = m[2] === \"empty\" ? current : (global.get(key + \"MaxDepth\") == null ? 30 : global.get(key + \"MaxDepth\"));\nif (max <= min) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Rejected: empty (\" + max + \") must exceed full (\" + min + \")\" });\n    return null;\n}\nglobal.set(key + \"MinDepth\", min);\nglobal.set(key + \"MaxDepth\", max);\nnode.status({ fill: \"green\", shape: \"dot\", text: msg.topic + \" = \" + current + \" cm\" });\nvar again = { payload: current, topic: \"recalculate\" };\nreturn m[1] === \"1\" ? [again, null] : [null, again];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1660,
+    "wires": [
+      [
+        "lo04_sim1"
+      ],
+      [
+        "lo04_sim2"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_shelfcfgstore",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Shelf Config Store",
+    "func": "var sc = global.get(\"shelfConfig\") || { s1Id: \"Shelf 1\", s1Drug: \"Vaccines\", s2Id: \"Shelf 2\", s2Drug: \"Narcotics\" };\nif (msg.topic === \"s1Id\") sc.s1Id = msg.payload;\nif (msg.topic === \"s1Drug\") sc.s1Drug = msg.payload;\nif (msg.topic === \"s2Id\") sc.s2Id = msg.payload;\nif (msg.topic === \"s2Drug\") sc.s2Drug = msg.payload;\nglobal.set(\"shelfConfig\", sc);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 1510,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fn04_blefunc",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Simulator",
+    "func": "// BLE Simulator Store (Manual Override)\n// Tags state with source=SIMULATOR so real hardware can coexist\nvar isActive = msg.payload;\nvar worker = global.get(\"simWorker\") || \"W-104\";\nvar existingBle = global.get(\"bleState\") || {};\nif (isActive) {\n    var firstSeen = (existingBle.workerId === worker && existingBle.firstSeen) ? existingBle.firstSeen : Date.now();\n    global.set(\"bleState\", {\n        active: true,\n        workerId: worker,\n        rssi: -45,\n        firstSeen: firstSeen,\n        lastSeen: Date.now(),\n        source: \"SIMULATOR\"\n    });\n    node.status({fill:\"green\",shape:\"dot\",text:worker + \" NEARBY (Simulated)\"});\n} else {\n    global.set(\"bleState\", { active: false, workerId: null, rssi: -100, firstSeen: 0, lastSeen: 0, source: \"SIMULATOR\" });\n    node.status({fill:\"red\",shape:\"ring\",text:\"No worker nearby (Simulated)\"});\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1410,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "inj_blehb",
+    "type": "inject",
+    "z": "tab04_dashboard",
+    "name": "BLE Heartbeat (5s)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 1450,
+    "wires": [
+      [
+        "fn04_blehb"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_blehb",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "BLE Heartbeat",
+    "func": "// BLE Heartbeat (every 5 s)\n// 1. Keeps the \"BLE Beacon Nearby\" switch active. Real badges are refreshed by real scans only.\n// 2. Drops expired pick tasks.\n// 3. Flags a junior worker lingering at the narcotics shelf without a task.\nvar now = Date.now();\nvar picks = global.get(\"activePicks\") || [];\nvar live = picks.filter(function (p) { return !(p.expiresAt && now > p.expiresAt); });\nif (live.length !== picks.length) {\n    global.set(\"activePicks\", live);\n    global.set(\"activePick\", live[0] || null);\n}\n\nvar bleState = global.get(\"bleState\");\nif (!bleState || !bleState.active || bleState.source !== \"SIMULATOR\") return null;\nbleState.lastSeen = now;\nglobal.set(\"bleState\", bleState);\n\n// One scanner cannot tell shelves apart, so the location comes from the simulator form\nif (global.get(\"simShelf\") !== \"SHELF_2\") return null;\nvar worker = (global.get(\"bleWhitelist\") || []).find(function (w) { return w.workerId === bleState.workerId; });\nif (!worker || worker.role !== \"JUNIOR\") return null;\nvar hasTask = live.some(function (p) { return p.workerId === worker.workerId && (p.targetShelf === \"SHELF_2\" || p.targetShelf === \"ALL\"); });\nvar dwell = now - (bleState.firstSeen || now);\nif (hasTask || dwell < 10000 || now - (global.get(\"lastClearanceWarn\") || 0) < 30000) return null;\n\nglobal.set(\"lastClearanceWarn\", now);\nvar counter = (global.get(\"incidentCounter\") || 0) + 1;\nglobal.set(\"incidentCounter\", counter);\nvar shelfName = (global.get(\"shelfConfig\") || {}).s2Id || \"Shelf 2\";\nvar incidents = global.get(\"incidents\") || [];\nincidents.unshift({\n    id: \"INC-\" + String(counter).padStart(4, \"0\"),\n    type: \"ROLE_CLEARANCE_WARNING\",\n    severity: \"HIGH\",\n    status: \"OPEN\",\n    openedAt: now, acknowledgedAt: null, resolvedAt: null, resolutionNotes: null,\n    source: \"SHELF_2\",\n    evidenceScore: 90,\n    recommendation: \"Verify why \" + worker.workerId + \" is in the controlled substances zone.\",\n    details: \"Junior worker \" + worker.workerId + \" has been near \" + shelfName + \" for \" + Math.round(dwell / 1000) + \" s without a task.\",\n    eventData: { workerId: worker.workerId, role: worker.role, shelf: \"SHELF_2\" }\n});\nglobal.set(\"incidents\", incidents.slice(0, 100));\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1450,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_ackbtn01",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_incmgmt01",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "✓ ACKNOWLEDGE",
+    "tooltip": "Acknowledge the oldest OPEN incident",
+    "color": "#ffffff",
+    "bgcolor": "#FF9800",
+    "className": "",
+    "icon": "",
+    "payload": "acknowledge",
+    "payloadType": "str",
+    "topic": "inc_action",
+    "topicType": "str",
+    "x": 160,
+    "y": 1510,
+    "wires": [
+      [
+        "fn04_incack"
+      ]
+    ]
+  },
+  {
+    "id": "ui_resbtn01",
+    "type": "ui_button",
+    "z": "tab04_dashboard",
+    "name": "",
+    "group": "grp_incmgmt01",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "✓ RESOLVE",
+    "tooltip": "Resolve the oldest active incident",
+    "color": "#ffffff",
+    "bgcolor": "#4CAF50",
+    "className": "",
+    "icon": "",
+    "payload": "resolve",
+    "payloadType": "str",
+    "topic": "inc_action",
+    "topicType": "str",
+    "x": 160,
+    "y": 1560,
+    "wires": [
+      [
+        "fn04_incack"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_incack",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Incident Handler",
+    "func": "// Incident Acknowledge / Resolve Handler (Node-RED dashboard buttons)\n// Acts on the first incident of the severity-sorted queue, which is the one shown on the card.\nvar action = msg.payload;\nvar incidents = global.get(\"incidents\") || [];\nif (action !== \"acknowledge\" && action !== \"resolve\") return null;\n\nvar RANK = { CRITICAL: 0, HIGH: 1, WARNING: 2, MEDIUM: 2, LOW: 3, INFO: 4 };\nfunction rank(i) { return RANK[i.severity] === undefined ? 4 : RANK[i.severity]; }\nfunction queue() {\n    return incidents.filter(function (i) { return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\"; })\n        .sort(function (a, b) { return rank(a) - rank(b); });\n}\nvar target = queue().find(function (i) { return action === \"resolve\" || i.status === \"OPEN\"; });\nif (target && action === \"acknowledge\") {\n    target.status = \"ACKNOWLEDGED\";\n    target.acknowledgedAt = Date.now();\n} else if (target) {\n    target.status = \"RESOLVED\";\n    target.resolvedAt = Date.now();\n    target.resolutionNotes = \"Resolved via dashboard.\";\n}\nglobal.set(\"incidents\", incidents);\n\nvar active = queue();\nmsg.payload = active;\nmsg.topic = \"active_queue\";\nvar mgmtMsg = { payload: active[0] || { status: \"RESOLVED\" } };\n\nvar danger = global.get(\"tempState\") === \"CRITICAL\" || global.get(\"humState\") === \"CRITICAL\" ||\n    active.some(function (i) { return (i.severity === \"CRITICAL\" || i.severity === \"HIGH\") && i.type !== \"SENSOR_OFFLINE\"; });\nglobal.set(\"lastSentLedState\", danger ? \"ALERT\" : \"SAFE\");\nvar ledMsg = { payload: danger ? \"on1\" : \"on2\", topic: \"bkl/LED\" };\nvar trigMsg = { payload: { eventType: \"SYSTEM_TRIGGER\" }, topic: \"passthrough\" };\nreturn [msg, mgmtMsg, ledMsg, trigMsg];",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1530,
+    "wires": [
+      [
+        "tmpl_activeq01"
+      ],
+      [
+        "tmpl_incmgmt01"
+      ],
+      [
+        "b6975263579d6e4d"
+      ],
+      [
+        "lo04_events"
+      ]
+    ]
+  },
+  {
+    "id": "lo04_events",
+    "type": "link out",
+    "z": "tab04_dashboard",
+    "name": "incack→T3",
+    "mode": "link",
+    "links": [
+      "li03_events"
+    ],
+    "x": 560,
+    "y": 1530,
+    "wires": []
+  },
+  {
+    "id": "li04_tamper",
+    "type": "link in",
+    "z": "tab04_dashboard",
+    "name": "from T3 tamper",
+    "links": [
+      "lo03_tamper"
+    ],
+    "x": 80,
+    "y": 940,
+    "wires": [
+      [
+        "fn04_tamphist"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_tamphist",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Tamper History",
+    "func": "// Movement History: keeps the last 20 stock movements for the audit table.\n// Receives the event log (newest first) whenever an event is added.\nvar event = Array.isArray(msg.payload) ? msg.payload[0] : msg.payload;\nvar MOVEMENTS = [\"INVENTORY_DECREASE\", \"INVENTORY_INCREASE\", \"AUTHORIZED_PICK\", \"MAINTENANCE_MOVEMENT\"];\nif (!event || MOVEMENTS.indexOf(event.eventType) === -1) return null;\nvar d = event.data || {};\nvar known = d.previousDistance != null && d.currentDistance != null;\nvar names = global.get(\"shelfConfig\") || {};\nvar history = global.get(\"tamperHistory\") || [];\nhistory.unshift({\n    time: event.time,\n    shelf: { SHELF_1: names.s1Id || \"Shelf 1\", SHELF_2: names.s2Id || \"Shelf 2\" }[event.source] || event.source,\n    previous: known ? d.previousDistance : null,\n    current: known ? d.currentDistance : null,\n    delta: known ? Math.round((d.currentDistance - d.previousDistance) * 100) / 100 : null,\n    eventType: event.eventType,\n    status: d.magnitude || event.eventType,\n    severity: event.severity || \"INFO\"\n});\nglobal.set(\"tamperHistory\", history.slice(0, 20));\nmsg.payload = history.slice(0, 20);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 280,
+    "y": 940,
+    "wires": [
+      [
+        "tmpl_tamper01"
+      ]
+    ]
+  },
+  {
+    "id": "inj_startup01",
+    "type": "inject",
+    "z": "tab04_dashboard",
+    "name": "Startup Init",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 1600,
+    "wires": [
+      [
+        "fn04_startup"
+      ]
+    ]
+  },
+  {
+    "id": "fn04_startup",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Context Initializer",
+    "func": "// Startup Initialization\n// Sets sensible defaults for all global context variables\n// Only sets values that are currently undefined (preserves persisted state)\nvar defaults = {\n    operatingMode: \"NORMAL\",\n    tempWarningLimit: 30,\n    tempCriticalLimit: 32,\n    humWarningLimit: 70,\n    humCriticalLimit: 80,\n    tempState: \"SAFE\",\n    humState: \"SAFE\",\n    shelf1State: \"FULL\",\n    shelf2State: \"FULL\",\n    shelf1Pct: 100,\n    shelf2Pct: 100,\n    shelf1MinDepth: 5,\n    shelf1MaxDepth: 30,\n    shelf2MinDepth: 5,\n    shelf2MaxDepth: 30,\n    vaccinePotencyPct: 100,\n    incidents: [],\n    eventLog: [],\n    tamperHistory: [],\n    eventCounter: 0,\n    incidentCounter: 0,\n    taskCounter: 0,\n    sensorHealth: [],\n    prevSensorHealthStates: {},\n    healthScore: 100,\n    healthRating: \"Excellent\",\n    simWorker: \"W-104\",\n    simShelf: \"SHELF_1\",\n    bleState: { active: false, workerId: null, rssi: -100, lastSeen: 0 },\n    bleWhitelist: [\n        { mac: \"AA:BB:CC:DD:EE:01\", workerId: \"W-104\", customName: \"Senior Operator\", role: \"SENIOR\", allowedShelves: [\"SHELF_1\", \"SHELF_2\"] },\n        { mac: \"AA:BB:CC:DD:EE:02\", workerId: \"W-105\", customName: \"Junior Operator\", role: \"JUNIOR\", allowedShelves: [\"SHELF_1\"] },\n        { mac: \"AA:BB:CC:DD:EE:03\", workerId: \"W-101\", customName: \"Store Manager\", role: \"ADMIN\", allowedShelves: [\"SHELF_1\", \"SHELF_2\"] }\n    ],\n    detectedDevices: [],\n    selectedBleMac: null,\n    bleRegWorker: \"W-104\",\n    bleRegName: \"\",\n    shelfConfig: { s1Id: \"Shelf 1\", s1Drug: \"Vaccines\", s2Id: \"Shelf 2\", s2Drug: \"Narcotics\" },\n    activePick: null,\n    activePicks: [],\n    workerStats: {},\n    reorderPOs: [],\n    warehouseState: { temperature: {}, humidity: {}, shelves: { shelf1: {}, shelf2: {} } },\n    shelfStats: {}\n};\nglobal.set(\"lastLedAt\", 0); // send the LED state again after a restart\nvar keys = Object.keys(defaults);\nvar initialized = [];\nfor (var i = 0; i < keys.length; i++) {\n    var k = keys[i];\n    if (global.get(k) === undefined) {\n        global.set(k, defaults[k]);\n        initialized.push(k);\n    }\n}\nif (initialized.length > 0) {\n    node.log(\"Initialized \" + initialized.length + \" context variables: \" + initialized.join(\", \"));\n} else {\n    node.log(\"All context variables already initialized (persisted state detected).\");\n}",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 1600,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "http_in_dash01",
+    "type": "http in",
+    "z": "tab04_dashboard",
+    "name": "GET /api/dashboard",
+    "url": "/api/dashboard",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 1700,
+    "wires": [
+      [
+        "http_fn_dash01"
+      ]
+    ]
+  },
+  {
+    "id": "http_fn_dash01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Build Dashboard JSON",
+    "func": "// Optional API key protection for deployments that expose Node-RED beyond localhost\nvar apiKey = env.get(\"FLOW_API_KEY\");\nvar suppliedKey = msg.req && msg.req.headers ? msg.req.headers[\"x-api-key\"] : \"\";\nif (apiKey && suppliedKey !== apiKey) {\n    msg.statusCode = 401;\n    msg.payload = { error: \"Unauthorized\" };\n    msg.headers = { \"Content-Type\": \"application/json\", \"Access-Control-Allow-Origin\": env.get(\"FLOW_ALLOWED_ORIGIN\") || \"*\" };\n    return msg;\n}\nvar allowedOrigin = env.get(\"FLOW_ALLOWED_ORIGIN\");\nfunction orNull(key) { var v = global.get(key); return v === undefined ? null : v; } // null = never reported\nfunction or(key, fallback) { var v = global.get(key); return v == null ? fallback : v; }\n// The health check runs every 15 s. Readings arrive in between, so times and status are taken live.\nvar readings = global.get(\"warehouseState\") || {};\nvar sensorHealth = (global.get(\"sensorHealth\") || []).map(function (s) {\n    var seen = ((s.key.indexOf(\"shelf\") === 0 ? (readings.shelves || {})[s.key] : readings[s.key]) || {}).lastSeen || s.lastSeen;\n    return Object.assign({}, s, { lastSeen: seen, status: !seen ? \"NO_DATA\" : Date.now() - seen > s.timeout ? \"OFFLINE\" : \"ONLINE\" });\n});\n// Dashboard API — returns full warehouse state snapshot\nvar response = {\n    health: {\n        score: or(\"healthScore\", 100),\n        rating: global.get(\"healthRating\") || \"Unknown\",\n        deductions: global.get(\"healthDeductions\") || []\n    },\n    environment: {\n        temperature: {\n            value: orNull(\"tempValue\"),\n            state: global.get(\"tempState\") || \"SAFE\",\n            warningLimit: or(\"tempWarningLimit\", 30),\n            criticalLimit: or(\"tempCriticalLimit\", 32)\n        },\n        humidity: {\n            value: orNull(\"humValue\"),\n            state: global.get(\"humState\") || \"SAFE\",\n            warningLimit: or(\"humWarningLimit\", 70),\n            criticalLimit: or(\"humCriticalLimit\", 80)\n        }\n    },\n    inventory: {\n        shelf1: {\n            state: global.get(\"shelf1State\") || \"FULL\",\n            pct: global.get(\"shelf1Pct\") == null ? 100 : global.get(\"shelf1Pct\"),\n            distance: orNull(\"shelf1Value\"),\n            minDepth: or(\"shelf1MinDepth\", 5),\n            maxDepth: or(\"shelf1MaxDepth\", 30)\n        },\n        shelf2: {\n            state: global.get(\"shelf2State\") || \"FULL\",\n            pct: global.get(\"shelf2Pct\") == null ? 100 : global.get(\"shelf2Pct\"),\n            distance: orNull(\"shelf2Value\"),\n            minDepth: or(\"shelf2MinDepth\", 5),\n            maxDepth: or(\"shelf2MaxDepth\", 30)\n        }\n    },\n    incidents: global.get(\"incidents\") || [],\n    eventLog: global.get(\"eventLog\") || [],\n    sensorHealth: sensorHealth,\n    tamperHistory: global.get(\"tamperHistory\") || [],\n    operatingMode: global.get(\"operatingMode\") || \"NORMAL\",\n    bleWhitelist: global.get(\"bleWhitelist\") || [],\n    detectedDevices: (global.get(\"detectedDevices\") || []).map(function(d) {\n        return Object.assign({}, d, { active: Date.now() - (d.lastSeen || 0) <= 15000 });\n    }),\n    bleState: global.get(\"bleState\") || null,\n    activePick: global.get(\"activePick\") || null,\n    activePicks: global.get(\"activePicks\") || (global.get(\"activePick\") ? [global.get(\"activePick\")] : []),\n    led: global.get(\"lastSentLedState\") || \"SAFE\",\n    lastDecision: global.get(\"lastDecision\") || null,\n    decisionStats: global.get(\"decisionStats\") || {},\n    workerStats: global.get(\"workerStats\") || {},\n    shelfStats: global.get(\"shelfStats\") || {},\n    shelfConfig: global.get(\"shelfConfig\") || { s1Id: \"Shelf 1\", s2Id: \"Shelf 2\" },\n    mktTemp: orNull(\"mktTemp\"),\n    vaccinePotencyPct: global.get(\"vaccinePotencyPct\") == null ? 100 : global.get(\"vaccinePotencyPct\"),\n    batchInfo: {\n        shelf1: global.get(\"shelf1Batch\") || { batchId: \"BATCH-V2026\", expDays: 14, drug: \"Insulin Vaccine\" },\n        shelf2: global.get(\"shelf2Batch\") || { batchId: \"BATCH-N2026\", expDays: 180, drug: \"Controlled Narcotics\" }\n    },\n    reorderPOs: global.get(\"reorderPOs\") || [],\n    timestamp: Date.now()\n};\nmsg.payload = response;\nmsg.headers = {\n    \"Access-Control-Allow-Origin\": allowedOrigin || \"*\",\n    \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\",\n    \"Access-Control-Allow-Headers\": \"Content-Type, x-api-key\",\n    \"Content-Type\": \"application/json\"\n};\nmsg.statusCode = 200;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1700,
+    "wires": [
+      [
+        "http_res_dash01"
+      ]
+    ]
+  },
+  {
+    "id": "http_res_dash01",
+    "type": "http response",
+    "z": "tab04_dashboard",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 620,
+    "y": 1700,
+    "wires": []
+  },
+  {
+    "id": "http_in_inc01",
+    "type": "http in",
+    "z": "tab04_dashboard",
+    "name": "GET /api/incidents",
+    "url": "/api/incidents",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 1740,
+    "wires": [
+      [
+        "http_fn_inc01"
+      ]
+    ]
+  },
+  {
+    "id": "http_fn_inc01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Build Incidents JSON",
+    "func": "var apiKey = env.get(\"FLOW_API_KEY\");\nvar suppliedKey = msg.req && msg.req.headers ? msg.req.headers[\"x-api-key\"] : \"\";\nif (apiKey && suppliedKey !== apiKey) { msg.statusCode = 401; msg.payload = { error: \"Unauthorized\" }; msg.headers = { \"Content-Type\": \"application/json\", \"Access-Control-Allow-Origin\": env.get(\"FLOW_ALLOWED_ORIGIN\") || \"*\" }; return msg; }\nvar allowedOrigin = env.get(\"FLOW_ALLOWED_ORIGIN\");\n// Incidents API — returns active incidents only\nvar incidents = global.get(\"incidents\") || [];\nvar active = incidents.filter(function(i) {\n    return i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\";\n});\nmsg.payload = { active: active, total: incidents.length, all: incidents };\nmsg.headers = { \n    \"Access-Control-Allow-Origin\": allowedOrigin || \"*\",\n    \"Content-Type\": \"application/json\", \n    \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\", \n    \"Access-Control-Allow-Headers\": \"Content-Type, x-api-key\" \n};\nmsg.statusCode = 200;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1740,
+    "wires": [
+      [
+        "http_res_inc01"
+      ]
+    ]
+  },
+  {
+    "id": "http_res_inc01",
+    "type": "http response",
+    "z": "tab04_dashboard",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 620,
+    "y": 1740,
+    "wires": []
+  },
+  {
+    "id": "http_in_evt01",
+    "type": "http in",
+    "z": "tab04_dashboard",
+    "name": "GET /api/events",
+    "url": "/api/events",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 1780,
+    "wires": [
+      [
+        "http_fn_evt01"
+      ]
+    ]
+  },
+  {
+    "id": "http_fn_evt01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Build Events JSON",
+    "func": "var apiKey = env.get(\"FLOW_API_KEY\");\nvar suppliedKey = msg.req && msg.req.headers ? msg.req.headers[\"x-api-key\"] : \"\";\nif (apiKey && suppliedKey !== apiKey) { msg.statusCode = 401; msg.payload = { error: \"Unauthorized\" }; msg.headers = { \"Content-Type\": \"application/json\", \"Access-Control-Allow-Origin\": env.get(\"FLOW_ALLOWED_ORIGIN\") || \"*\" }; return msg; }\nvar allowedOrigin = env.get(\"FLOW_ALLOWED_ORIGIN\");\n// Events API — returns event timeline\nvar eventLog = global.get(\"eventLog\") || [];\nmsg.payload = { events: eventLog, count: eventLog.length };\nmsg.headers = { \n    \"Access-Control-Allow-Origin\": allowedOrigin || \"*\",\n    \"Content-Type\": \"application/json\",\n    \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\",\n    \"Access-Control-Allow-Headers\": \"Content-Type, x-api-key\"\n};\nmsg.statusCode = 200;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1780,
+    "wires": [
+      [
+        "http_res_evt01"
+      ]
+    ]
+  },
+  {
+    "id": "http_res_evt01",
+    "type": "http response",
+    "z": "tab04_dashboard",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 620,
+    "y": 1780,
+    "wires": []
+  },
+  {
+    "id": "http_in_action01",
+    "type": "http in",
+    "z": "tab04_dashboard",
+    "name": "POST /api/action",
+    "url": "/api/action",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 1860,
+    "wires": [
+      [
+        "http_fn_action01"
+      ]
+    ]
+  },
+  {
+    "id": "http_fn_action01",
+    "type": "function",
+    "z": "tab04_dashboard",
+    "name": "Handle Action Request",
+    "func": "// Handle Action Request: POST /api/action { \"action\": \"...\", ... }\n// Outputs: 1 HTTP response, 2 LED, 3 simulated shelf 1, 4 simulated shelf 2,\n//          5 threshold change, 6 shelf calibration, 7 worker list for the Node-RED dashboard\nvar allowedOrigin = env.get(\"FLOW_ALLOWED_ORIGIN\") || \"*\";\nmsg.headers = {\n    \"Access-Control-Allow-Origin\": allowedOrigin,\n    \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\",\n    \"Access-Control-Allow-Headers\": \"Content-Type, x-api-key\",\n    \"Content-Type\": \"application/json\"\n};\nvar apiKey = env.get(\"FLOW_API_KEY\");\nvar suppliedKey = msg.req && msg.req.headers ? msg.req.headers[\"x-api-key\"] : \"\";\nif (apiKey && suppliedKey !== apiKey) {\n    msg.statusCode = 401;\n    msg.payload = { success: false, error: \"Unauthorized\" };\n    return [msg];\n}\n\nvar body = msg.payload;\nif (typeof body === \"string\") {\n    try { body = JSON.parse(body); } catch (e) { body = {}; }\n}\nif (!body || typeof body !== \"object\") body = {};\n\nvar now = Date.now();\nvar SHELVES = [\"SHELF_1\", \"SHELF_2\"];\nvar out = { success: true, timestamp: now };\nvar simulated = {}, thresholdMsg = null, calibrationMsg = null, workersMsg = null;\n\nfunction fail(reason) { out.success = false; out.error = reason; }\nfunction list(key) { var v = global.get(key); return Array.isArray(v) ? v : []; }\nfunction findWorker(id) {\n    return list(\"bleWhitelist\").find(function (w) { return String(w.workerId).toUpperCase() === String(id || \"\").toUpperCase(); });\n}\nfunction shelvesFrom(value, fallback) {\n    if (typeof value === \"string\") value = value.split(\",\");\n    if (!Array.isArray(value)) return fallback;\n    return SHELVES.filter(function (s) { return value.some(function (v) { return String(v).trim().toUpperCase() === s; }); });\n}\nfunction savePicks(picks) {\n    global.set(\"activePicks\", picks);\n    global.set(\"activePick\", picks[0] || null);\n    out.activePicks = picks;\n}\nfunction saveWorkers(workers) {\n    global.set(\"bleWhitelist\", workers);\n    out.bleWhitelist = workers;\n    workersMsg = { payload: JSON.parse(JSON.stringify(workers)), topic: \"ble_whitelist\" };\n}\nfunction setIncidentStatus(status, stamp, from) {\n    var id = body.incidentId;\n    var hits = list(\"incidents\").filter(function (i) { return (!id || i.id === id) && from.indexOf(i.status) !== -1; });\n    if (id && !hits.length) return fail(\"Incident \" + id + \" is not \" + from.join(\" or \").toLowerCase());\n    hits.forEach(function (i) {\n        i.status = status;\n        i[stamp] = now;\n        if (status === \"RESOLVED\") i.resolutionNotes = String(body.notes || \"Resolved via dashboard.\").slice(0, 300);\n    });\n    out.message = hits.length ? (status === \"RESOLVED\" ? \"Resolved \" : \"Acknowledged \") + (id || hits.length + \" incident(s)\") : \"Nothing to update\";\n}\n\nvar actions = {\n    assign_task: function () {\n        var workerId = body.workerId, shelf = body.targetShelf || \"SHELF_1\";\n        var count = body.expectedCount === undefined ? 1 : Number(body.expectedCount);\n        if (SHELVES.concat(\"ALL\").indexOf(shelf) === -1) return fail(\"Unknown shelf: \" + shelf);\n        if (!Number.isInteger(count) || count < 1 || count > 100) return fail(\"Quantity must be a whole number from 1 to 100\");\n        if (workerId === \"AUTO\") {\n            var nearest = list(\"detectedDevices\").concat([global.get(\"bleState\") || {}]).filter(function (d) {\n                return d.workerId && findWorker(d.workerId) && now - (d.lastSeen || 0) <= 15000;\n            }).sort(function (a, b) { return b.rssi - a.rssi; })[0];\n            if (!nearest) return fail(\"No registered worker is in range. Choose a worker manually.\");\n            workerId = nearest.workerId;\n        }\n        var worker = findWorker(workerId);\n        if (!worker) return fail(\"Worker \" + (workerId || \"(none)\") + \" is not registered\");\n        var counter = (global.get(\"taskCounter\") || 0) + 1;\n        global.set(\"taskCounter\", counter);\n        var task = {\n            taskId: \"PICK-\" + String(counter).padStart(3, \"0\"), workerId: worker.workerId,\n            targetShelf: shelf, shelfId: shelf, expectedCount: count,\n            assignedAt: now, startedAt: now, isPermanent: true, status: \"ACTIVE\"\n        };\n        savePicks(list(\"activePicks\").concat([task]));\n        out.activePick = task;\n        out.message = task.taskId + \": \" + task.workerId + \" to \" + shelf + \" (qty \" + count + \")\";\n    },\n    clear_pick: function () {\n        var filters = [[\"taskId\", body.taskId], [\"targetShelf\", body.targetShelf], [\"workerId\", body.workerId]].filter(function (f) { return f[1]; });\n        var before = list(\"activePicks\");\n        savePicks(before.filter(function (p) {\n            return filters.length && !filters.every(function (f) { return p[f[0]] === f[1]; });\n        }));\n        out.message = \"Cleared \" + (before.length - out.activePicks.length) + \" task(s)\";\n    },\n    set_mode: function () {\n        var mode = String(body.mode || \"\").toUpperCase();\n        if ([\"NORMAL\", \"MAINTENANCE\", \"LOCKDOWN\"].indexOf(mode) === -1) return fail(\"Mode must be NORMAL, MAINTENANCE or LOCKDOWN\");\n        global.set(\"operatingMode\", mode);\n        out.operatingMode = mode;\n        out.message = \"Operating mode set to \" + mode;\n    },\n    calibrate: function () {\n        var topic = body.topic;\n        if ([\"twarn\", \"tcrit\", \"hwarn\", \"hcrit\"].indexOf(topic) !== -1) {\n            var limit = parseFloat(body.value);\n            if (!isFinite(limit)) return fail(\"A numeric value is required\");\n            thresholdMsg = { topic: topic, payload: limit };\n            out.message = { twarn: \"Temperature warning\", tcrit: \"Temperature critical\", hwarn: \"Humidity warning\", hcrit: \"Humidity critical\" }[topic] + \" limit set to \" + limit;\n            return;\n        }\n        var m = /^s([12])_(full|empty)$/.exec(topic || \"\");\n        if (!m) return fail(\"Unknown calibration topic: \" + topic);\n        var key = \"shelf\" + m[1];\n        var sensor = ((global.get(\"warehouseState\") || {}).shelves || {})[key];\n        if (!sensor || !sensor.lastSeen) return fail(\"Shelf \" + m[1] + \" has not reported a distance yet\");\n        var min = m[2] === \"full\" ? sensor.distance : (global.get(key + \"MinDepth\") == null ? 5 : global.get(key + \"MinDepth\"));\n        var max = m[2] === \"empty\" ? sensor.distance : (global.get(key + \"MaxDepth\") == null ? 30 : global.get(key + \"MaxDepth\"));\n        if (max <= min) return fail(\"The empty distance (\" + max + \" cm) must be greater than the full distance (\" + min + \" cm)\");\n        calibrationMsg = { topic: topic, payload: \"\" };\n        out.message = \"Shelf \" + m[1] + \" \" + m[2] + \" level set to \" + sensor.distance + \" cm\";\n    },\n    set_sim_presence: function () {\n        if (body.active === false) {\n            var current = global.get(\"bleState\") || {};\n            if (current.source === \"API\") global.set(\"bleState\", { active: false, workerId: null, rssi: -100, lastSeen: 0 });\n            out.message = \"Simulated presence cleared\";\n            return;\n        }\n        var worker = findWorker(body.workerId);\n        if (!worker) return fail(\"Worker \" + (body.workerId || \"(none)\") + \" is not registered\");\n        global.set(\"bleState\", { active: true, workerId: worker.workerId, rssi: -45, firstSeen: now, lastSeen: now, source: \"API\" });\n        out.message = worker.workerId + \" simulated nearby for 15 s\";\n    },\n    simulate_distance: function () {\n        var cm = parseFloat(body.distance);\n        if (SHELVES.indexOf(body.shelf) === -1) return fail(\"Unknown shelf: \" + body.shelf);\n        if (!isFinite(cm) || cm < 0 || cm > 400) return fail(\"Distance must be between 0 and 400 cm\");\n        simulated[body.shelf] = { payload: cm, topic: \"simulated\" };\n        out.message = body.shelf + \" simulated at \" + cm + \" cm\";\n    },\n    register_worker: function () {\n        var mac = String(body.mac || \"\").trim().toUpperCase();\n        var id = String(body.workerId || \"W-\" + (100 + list(\"bleWhitelist\").length + 1)).trim();\n        if (!/^[0-9A-Z:_-]{2,32}$/.test(mac)) return fail(\"A valid MAC address is required\");\n        if (!/^[A-Za-z0-9_-]{1,20}$/.test(id)) return fail(\"Worker ID may only contain letters, digits, - and _\");\n        var role = [\"JUNIOR\", \"OPERATOR\", \"SENIOR\", \"ADMIN\"].indexOf(body.role) !== -1 ? body.role : (id === \"W-105\" ? \"JUNIOR\" : \"OPERATOR\");\n        var worker = {\n            mac: mac, workerId: id, customName: String(body.name || body.customName || \"Worker \" + id).slice(0, 40), role: role,\n            allowedShelves: shelvesFrom(body.allowedShelves, role === \"JUNIOR\" ? [\"SHELF_1\"] : SHELVES.slice()), addedAt: now\n        };\n        saveWorkers(list(\"bleWhitelist\").filter(function (w) { return String(w.mac).toUpperCase() !== mac && w.workerId !== id; }).concat([worker]));\n        out.message = \"Registered \" + id + \" with access to \" + (worker.allowedShelves.join(\", \") || \"no shelves\");\n    },\n    update_permissions: function () {\n        var worker = findWorker(body.workerId);\n        if (!worker) return fail(\"Worker not found\");\n        var shelves = shelvesFrom(body.allowedShelves, null);\n        if (!shelves) return fail(\"allowedShelves is required\");\n        worker.allowedShelves = shelves;\n        saveWorkers(list(\"bleWhitelist\"));\n        out.message = worker.workerId + \" may now access \" + (shelves.join(\", \") || \"no shelves\");\n    },\n    toggle_shelf_access: function () {\n        var worker = findWorker(body.workerId);\n        if (!worker) return fail(\"Worker not found\");\n        if (SHELVES.indexOf(body.shelf) === -1) return fail(\"Unknown shelf: \" + body.shelf);\n        var shelves = worker.allowedShelves || SHELVES.slice();\n        var granted = shelves.indexOf(body.shelf) === -1;\n        worker.allowedShelves = SHELVES.filter(function (s) { return s === body.shelf ? granted : shelves.indexOf(s) !== -1; });\n        saveWorkers(list(\"bleWhitelist\"));\n        out.message = (granted ? \"Granted \" : \"Revoked \") + body.shelf + \" for \" + worker.workerId;\n    },\n    remove_worker: function () {\n        var mac = String(body.mac || \"\").toUpperCase();\n        var worker = body.workerId ? findWorker(body.workerId) : list(\"bleWhitelist\").find(function (w) { return mac && String(w.mac).toUpperCase() === mac; });\n        if (!worker) return fail(\"Worker not found\");\n        saveWorkers(list(\"bleWhitelist\").filter(function (w) { return w !== worker; }));\n        savePicks(list(\"activePicks\").filter(function (p) { return p.workerId !== worker.workerId; }));\n        out.message = \"Removed \" + worker.workerId;\n    },\n    acknowledge_incident: function () { setIncidentStatus(\"ACKNOWLEDGED\", \"acknowledgedAt\", [\"OPEN\"]); },\n    resolve_incident: function () { setIncidentStatus(\"RESOLVED\", \"resolvedAt\", [\"OPEN\", \"ACKNOWLEDGED\"]); },\n    reset_analytics: function () {\n        global.set(\"workerStats\", {});\n        global.set(\"shelfStats\", {});\n        global.set(\"decisionStats\", {});\n        out.message = \"Shift analytics reset. Incidents and logs were kept.\";\n    },\n    start_new_batch: function () {\n        global.set(\"vaccinePotencyPct\", 100);\n        global.set(\"tempHistory\", []);\n        out.message = \"New vaccine batch started at 100 % potency\";\n    }\n};\nactions.complete_pick = actions.clear_pick;\nactions.revoke_worker = actions.remove_worker;\nactions.acknowledge = actions.acknowledge_incident;\nactions.resolve = actions.resolve_incident;\n\nvar action = String(body.action || \"\");\nif (Object.prototype.hasOwnProperty.call(actions, action)) actions[action]();\nelse fail(\"Unknown action: \" + (action || \"(empty)\"));\n\nvar danger = global.get(\"tempState\") === \"CRITICAL\" || global.get(\"humState\") === \"CRITICAL\" ||\n    list(\"incidents\").some(function (i) {\n        return (i.status === \"OPEN\" || i.status === \"ACKNOWLEDGED\") && (i.severity === \"CRITICAL\" || i.severity === \"HIGH\") && i.type !== \"SENSOR_OFFLINE\";\n    });\nglobal.set(\"lastSentLedState\", danger ? \"ALERT\" : \"SAFE\");\n\nmsg.payload = out;\nmsg.statusCode = out.success ? 200 : 400;\nreturn [msg, { payload: danger ? \"on1\" : \"on2\", topic: \"bkl/LED\" }, simulated.SHELF_1 || null, simulated.SHELF_2 || null, thresholdMsg, calibrationMsg, workersMsg];",
+    "outputs": 7,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1860,
+    "wires": [
+      [
+        "http_res_action01"
+      ],
+      [
+        "b6975263579d6e4d"
+      ],
+      [
+        "lo04_sim1"
+      ],
+      [
+        "lo04_sim2"
+      ],
+      [
+        "fn04_threshstore"
+      ],
+      [
+        "fn04_shelfcalib"
+      ],
+      [
+        "tmpl_blewl01"
+      ]
+    ]
+  },
+  {
+    "id": "http_res_action01",
+    "type": "http response",
+    "z": "tab04_dashboard",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 620,
+    "y": 1860,
+    "wires": []
+  },
+  {
+    "id": "tmpl_activepick_status",
+    "type": "ui_template",
+    "z": "tab04_dashboard",
+    "name": "Active Pick Order Status",
+    "group": "grp_picksim01",
+    "order": 6,
+    "width": "6",
+    "height": "6",
+    "format": "<style>\n.actpick-wrap { width: 100%; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; overflow-x: hidden; }\n.actpick-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding: 2px 2px; }\n.actpick-title { font-size: 11px; font-weight: 700; color: #166534; text-transform: uppercase; letter-spacing: 1px; }\n.actpick-clear-all { font-size: 10px; font-weight: 700; color: #dc2626; background: #fee2e2; border: 1px solid #fca5a5; padding: 2px 6px; border-radius: 4px; cursor: pointer; }\n.actpick-clear-all:hover { background: #dc2626; color: #fff; }\n.actpick-item { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }\n.actpick-top-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }\n.actpick-id { font-size: 11px; font-weight: 700; color: #15803d; }\n.actpick-btn-done { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 4px; font-size: 10px; font-weight: 700; padding: 2px 6px; cursor: pointer; }\n.actpick-btn-done:hover { background: #dc2626; color: #fff; }\n.actpick-details { font-size: 12px; color: #0f172a; font-weight: 600; margin: 3px 0 2px; }\n.actpick-meta { font-size: 10px; color: #64748b; font-family: monospace; }\n.actpick-idle { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; color: #94a3b8; font-size: 11px; font-weight: 500; }\n</style>\n<div class=\"actpick-wrap\">\n  <div ng-if=\"activePicks.length > 0\" class=\"actpick-header\">\n    <span class=\"actpick-title\">📋 ACTIVE PICKS QUEUE ({{activePicks.length}})</span>\n    <button class=\"actpick-clear-all\" ng-click=\"clearAll()\">✕ Clear All</button>\n  </div>\n  <div ng-repeat=\"p in activePicks track by p.taskId\" class=\"actpick-item\">\n    <div class=\"actpick-top-row\">\n      <span class=\"actpick-id\">TASK #{{p.taskId || \"ACTIVE\"}}</span>\n      <button class=\"actpick-btn-done\" ng-click=\"clearTask(p.taskId)\">✕ Complete</button>\n    </div>\n    <div class=\"actpick-details\">\n      👷 <strong>{{p.workerId}}</strong> assigned to 📦 <strong>{{p.targetShelf || p.shelfId}}</strong>\n    </div>\n    <div class=\"actpick-meta\">\n      Qty: {{p.expectedCount || 1}} | Started: {{formatTime(p.assignedAt || p.startedAt)}}\n    </div>\n  </div>\n  <div ng-if=\"!activePicks || activePicks.length === 0\" class=\"actpick-idle\">\n    <span>⏸️ No active pick orders — Warehouse idle</span>\n  </div>\n</div>\n<script>\n(function(scope) {\n  scope.activePicks = [];\n  function poll() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.get(\"/api/dashboard\").then(function(res) {\n      if (res.data) {\n        scope.activePicks = res.data.activePicks || (res.data.activePick ? [res.data.activePick] : []);\n      }\n    });\n  }\n  scope.formatTime = function(ts) {\n    if (!ts) return \"Just now\";\n    return new Date(ts).toLocaleTimeString();\n  };\n  scope.clearTask = function(taskId) {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.post(\"/api/action\", { action: \"clear_pick\", taskId: taskId }).then(function(res) {\n      if (res.data && res.data.activePicks) scope.activePicks = res.data.activePicks;\n      else poll();\n    });\n  };\n  scope.clearAll = function() {\n    var http = angular.element(document.body).injector().get(\"$http\");\n    http.post(\"/api/action\", { action: \"clear_pick\" }).then(function(res) {\n      scope.activePicks = [];\n      poll();\n    });\n  };\n  scope.$watch(\"msg\", function(msg) {\n    poll();\n  });\n  setInterval(poll, 2000);\n  poll();\n})(scope);\n</script>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 350,
+    "y": 1360,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "inject_init_led",
+    "type": "inject",
+    "z": "tab04_dashboard",
+    "name": "Startup LED Sync",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "",
+    "payload": "{\"eventType\":\"SYSTEM_TRIGGER\"}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 1080,
+    "wires": [
+      [
+        "lo04_events"
+      ]
+    ]
+  },
+  {
+    "id": "lo04_sim1",
+    "type": "link out",
+    "z": "tab04_dashboard",
+    "name": "s1 override→T1",
+    "mode": "link",
+    "links": [
+      "li01_sim1"
+    ],
+    "x": 680,
+    "y": 1880,
+    "wires": []
+  },
+  {
+    "id": "li01_sim1",
+    "type": "link in",
+    "z": "tab01_inputs",
+    "name": "from T4 s1 override",
+    "links": [
+      "lo04_sim1"
+    ],
+    "x": 215,
+    "y": 350,
+    "wires": [
+      [
+        "fn01_s1val"
+      ]
+    ]
+  },
+  {
+    "id": "lo04_sim2",
+    "type": "link out",
+    "z": "tab04_dashboard",
+    "name": "s2 override→T1",
+    "mode": "link",
+    "links": [
+      "li01_sim2"
+    ],
+    "x": 680,
+    "y": 1920,
+    "wires": []
+  },
+  {
+    "id": "li01_sim2",
+    "type": "link in",
+    "z": "tab01_inputs",
+    "name": "from T4 s2 override",
+    "links": [
+      "lo04_sim2"
+    ],
+    "x": 215,
+    "y": 450,
+    "wires": [
+      [
+        "fn01_s2val"
+      ]
+    ]
+  }
+]

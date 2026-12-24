@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#09090b">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src https://cdn.fontshare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src *; object-src 'none'; base-uri 'none'">
+    <title>3D view, Pharma Vault</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2318181b'/><path d='M7 9h18M7 23h18M7 9v14M25 9v14' stroke='%23d97706' stroke-width='3'/><rect x='12' y='14' width='8' height='7' fill='%23f4f4f5'/></svg>">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="twin">
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h24M4 25h24M4 7v18M28 7v18" /><rect x="11" y="13" width="10" height="9" /></svg>
+            <h1>Pharma Vault</h1>
+        </div>
+        <span class="status" id="connection" role="status">Connecting</span>
+        <nav class="actions" aria-label="View">
+            <button type="button" class="btn quiet" data-do="view" data-view="corner">Corner</button>
+            <button type="button" class="btn quiet" data-do="view" data-view="front">Front</button>
+            <button type="button" class="btn quiet" data-do="view" data-view="top">Top</button>
+            <a class="btn" href="index.html" id="dashboard-link">Dashboard</a>
+        </nav>
+    </header>
+    <main id="main">
+        <div class="stage" id="stage" role="img" aria-label="3D model of the two shelves, the sensors, the status light and nearby workers"></div>
+        <div class="labels" id="labels"></div>
+        <section class="stage-panel" aria-label="Latest decision" id="verdict" aria-live="polite"></section>
+        <section class="stage-controls" aria-label="Scenarios" id="scenario-buttons"></section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+    <script src="core.js"></script>
+    <script src="flow-runtime.js"></script>
+    <script src="demo.js"></script>
+    <script src="scenarios.js"></script>
+    <script src="client.js"></script>
+    <script src="twin.js"></script>
+</body>
+</html>

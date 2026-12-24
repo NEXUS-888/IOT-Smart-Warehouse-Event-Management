@@ -1,0 +1,2 @@
+# Wi-Fi + BLE does not fit in the default 1.2 MB app partition.
+default_fqbn: esp32:esp32:esp32:PartitionScheme=huge_app
