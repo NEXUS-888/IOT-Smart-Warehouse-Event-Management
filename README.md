@@ -1,5 +1,10 @@
 # IoT Smart Warehouse Event Management
 
+[![CI](https://github.com/NEXUS-888/IOT-Smart-Warehouse-Event-Management/actions/workflows/ci.yml/badge.svg)](https://github.com/NEXUS-888/IOT-Smart-Warehouse-Event-Management/actions/workflows/ci.yml)
+![Hardware](https://img.shields.io/badge/hardware-ESP32%20%C2%B7%20BLE%20%C2%B7%20Ultrasonic%20%C2%B7%20DHT11-0f766e)
+![Stack](https://img.shields.io/badge/stack-MQTT%20%C2%B7%20Node--RED%20%C2%B7%20MCP-1d4ed8)
+[![License: BSD-2-Clause](https://img.shields.io/badge/license-BSD--2--Clause-lightgrey.svg)](LICENSE)
+
 An ESP32 warehouse monitor that decides whether a stock movement was legitimate, and shows why.
 
 ![Dashboard after stock was removed with no task and nobody nearby](docs/images/dashboard.png)
@@ -8,9 +13,11 @@ A shelf sensor only knows that something moved. This system combines the movemen
 
 ## Watch it work
 
-[![Demo video on YouTube](https://img.youtube.com/vi/flkTTnvgp90/maxresdefault.jpg)](https://youtu.be/flkTTnvgp90)
+| Real shelf removal → live incident alert | Full prototype walkthrough (YouTube) |
+|---|---|
+| ![Box removed from monitored shelf triggers unauthorized removal alert](docs/images/shelf-to-alert.gif) | [![Demo video on YouTube](https://img.youtube.com/vi/flkTTnvgp90/maxresdefault.jpg)](https://youtu.be/flkTTnvgp90) |
 
-The video shows the prototype with the first version of the dashboard.
+The clip on the left shows a physical box removal captured from the shelf bay transitioning into a live critical alert; the YouTube video shows the full prototype walkthrough with the first version of the dashboard.
 
 ## Try it
 
@@ -51,6 +58,8 @@ Before a rule is chosen, the engine makes sure that the facts are complete:
 Each rule and step is a short file in [`node-red/functions/`](node-red/functions/). Start with [`decision-engine.js`](node-red/functions/decision-engine.js).
 
 ## Architecture
+
+![End-to-end system architecture: sensors, ESP32 edge node, MQTT broker, Node-RED decision engine, dashboard and alerts](docs/capstone/system-architecture.png)
 
 ```mermaid
 flowchart LR
@@ -119,6 +128,8 @@ If Node-RED already runs on your computer, `npm run deploy` sends the flow to it
 ## Hardware
 
 ![Prototype with ESP32, distance sensors, climate sensor and LEDs](docs/images/hardware-prototype.png)
+
+![Pinout and circuit schematic for the Bharat Pi ESP32 node, dual ultrasonic sensors, DHT11, and status LEDs](docs/images/circuit-schematic.png)
 
 [Parts, wiring and flashing](docs/hardware.md)
 
